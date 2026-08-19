@@ -1,0 +1,32 @@
+Package: hsgen
+Title: dbGaP Phenotype Harmonization Script Generator
+Version: 0.1.0
+Authors@R: person("Alisa", "Manning", email = "amanning@broadinstitute.org", role = c("aut", "cre"))
+Description: Shiny app and supporting library that ingests dbGaP data dictionary
+    and variable report XML metadata into a searchable local catalog, and generates
+    parameterized R Markdown extraction and cleaning scripts for phenotype
+    harmonization projects (e.g. the TOPMed T2D Working Group). Metadata-only:
+    never reads subject-level phenotype data.
+License: MIT
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Depends: R (>= 4.1)
+Imports:
+    xml2,
+    DBI,
+    RSQLite,
+    dplyr,
+    purrr,
+    readr,
+    stringr,
+    glue,
+    yaml,
+    tools
+Suggests:
+    testthat (>= 3.0.0),
+    shiny,
+    bslib,
+    DT,
+    whisker
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.0

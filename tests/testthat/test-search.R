@@ -1,0 +1,68 @@
+test_that("searching 'waist' returns WSTHPR/ANT* variables across datasets (acceptance 0)", {
+  with_temp_catalog({
+    ingest_study(fixture_dir(), "phs000280.v9.p3", source = "local")
+    res <- search_variables("waist", dataset_accession = "pht004032.v4")
+    expect_setequal(res$var_name, "ANTA07A")
+
+    res_all <- search_variables("waist")
+    expect_true(all(c("ANTA07A", "WSTHPR01") %in% res_all$var_name))
+    expect_true(all(c("ANTA", "DERIVE13") %in% res_all$dataset_name))
+  })
+})
+
+test_that("search matches on description text, not just variable name", {
+  with_temp_catalog({
+    ingest_study(fixture_dir(), "phs000280.v9.p3", source = "local")
+    res <- search_variables("skinfold")
+    expect_true(all(grepl("Skinfold", res$description, ignore.case = TRUE)))
+    expect_gt(nrow(res), 0)
+  })
+})
+
+test_that("search matches on coded-value labels via the precomputed search text", {
+  with_temp_catalog({
+    ingest_study(fixture_dir(), "phs000280.v9.p3", source = "local")
+    res <- search_variables("fasting 8 hours")
+    expect_true("FAST0802" %in% res$var_name)
+  })
+})
+
+test_that("search can be restricted by dataset_accession and study_accession", {
+  with_temp_catalog({
+    ingest_study(fixture_dir(), "phs000280.v9.p3", source = "local")
+    res <- search_variables(dataset_accession = "pht004032.v4")
+    expect_true(all(res$dataset_accession == "pht004032.v4"))
+    expect_gt(nrow(res), 0)
+
+    none <- search_variables("waist", study_accession = "phs999999.v1.p1")
+    expect_equal(nrow(none), 0)
+  })
+})
+
+test_that("get_variable_detail returns the exact BMI01/FAST0802 acceptance-0 values", {
+  with_temp_catalog({
+    ingest_study(fixture_dir(), "phs000280.v9.p3", source = "local")
+
+    bmi_id <- search_variables("BMI01")
+    bmi_id <- bmi_id$phv_id[bmi_id$var_name == "BMI01"]
+    bmi <- get_variable_detail(bmi_id)
+    expect_equal(bmi$variable$mean, 27.72)
+    expect_equal(bmi$variable$min, 14.2)
+    expect_equal(bmi$variable$max, 65.91)
+    expect_equal(bmi$variable$units, "Kg/(m2)")
+
+    fast_id <- search_variables("FAST0802")
+    fast_id <- fast_id$phv_id[fast_id$var_name == "FAST0802"]
+    fast <- get_variable_detail(fast_id)
+    enums <- fast$enums[order(fast$enums$code), ]
+    expect_equal(enums$count, c(519, 15046, 71))
+    expect_equal(fast$variable$n, 15636)
+  })
+})
+
+test_that("get_variable_detail errors clearly on an unknown phv_id", {
+  with_temp_catalog({
+    ingest_study(fixture_dir(), "phs000280.v9.p3", source = "local")
+    expect_error(get_variable_detail("phv99999999.v1.p1"), "No variable with phv_id")
+  })
+})

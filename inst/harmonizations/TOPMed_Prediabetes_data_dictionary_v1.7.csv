@@ -1,0 +1,42 @@
+variable_pattern,example_exam1,exam_specific,type,description,units,coding,missing_convention,conditional_rules
+Cohort,Cohort,No,String,Cohort label,,"e.g. ""ARIC"", ""FHS""",,
+Cohort_Phase,Cohort_Phase,No,Categorical,Phase/generation of the cohort from which these exams were pulled (one trait file per phase),,e.g. Offspring or Omni 1 for FHS,,
+Study_Site,Study_Site,No,Categorical,"Study site where participant's information was recorded/measured, if available",,Site codes,-9 if not available for study,
+dbGaP_Subject_ID,dbGaP_Subject_ID,No,Character,Unique dbGaP participant identifier,,,,
+Subject_ID,Subject_ID,No,Character,Unique study participant identifier,,,,
+Cohort_ID,Cohort_ID,No,Categorical,Unique cohort identifier,,,,
+Attended_exam_EX,Attended_exam_1,Yes,Categorical,Attended exam X,,0 = No; 1 = Yes,,
+T2D_self_report_EX,T2D_self_report_1,Yes,Categorical,Self-reported T2D at exam,,0 = No T2D; 1 = T2D,-9 = Missing,"Set to NA if T1D_EX=1, SDM_EX=1, AGE_lt_25_EX=1, or PRG_EX=1"
+T2D_physician_diagnosis_EX,T2D_physician_diagnosis_1,Yes,Categorical,Physician-diagnosed T2D at exam,,0 = No T2D; 1 = T2D,-9 = Missing,"Set to NA if T1D_EX=1, SDM_EX=1, AGE_lt_25_EX=1, or PRG_EX=1"
+T2D_treatment_EX,T2D_treatment_1,Yes,Categorical,T2D treatment at exam,,"0 = no treatment; 1 = oral hypoglycemic agent (OHA); 2 = insulin; 3 = OHA+insulin; 4 = diabetes treatment, medication not specified (otherwise list values in data harmonization section)",-9 = no treatment info available,"Set to NA if T1D_EX=1, SDM_EX=1, AGE_lt_25_EX=1, or PRG_EX=1"
+Reported_T2D_EX,Reported_T2D_1,Yes,Categorical,"T2D based on T2D_self_report or T2D_physician_diagnosis reported at the exam. If data do not distinguish T1D vs T2D, assign individuals with diabetes to T2D and use this variable. Do NOT use 'Diabetes Status' variables that use glycemic traits and/or medication measured at this exam.",,0 = No T2D; 1 = T2D,-9 = Missing,"Set to NA if T1D_EX=1, SDM_EX=1, AGE_lt_25_EX=1, or PRG_EX=1"
+CAD_EX,CAD_1,Yes,Categorical,"Coronary artery disease at/before exam (MI, stable/unstable angina, PCI, CABG, other cohort-defined events)",,0 = None; 1 = Yes CHD,-9 = Missing,
+CVD_EX,CVD_1,Yes,Categorical,"Cerebrovascular disease at/before exam (ischemic stroke, hemorrhagic stroke, TIA, carotid stenting, endarterectomy, other cohort-defined events)",,0 = None; 1 = Yes CVD,-9 = Missing,
+CA_EX,CA_1,Yes,Categorical,"Cancer diagnosed at or before exam (other than non-melanoma skin cancers), based on medical record, self-report, or study-specific criteria",,0 = None; 1 = Yes Cancer,-9 = Missing,
+T1D_EX,T1D_1,Yes,Categorical,"Type 1 diabetes at exam, based on medical record, self-report, or study-specific criteria",,0 = None; 1 = Yes,-9 = Missing,"If T1D_EX = 1, set all T2D and glycemic variables to NA"
+SDM_EX,SDM_1,Yes,Categorical,"Secondary diabetes at exam, based on medical record, self-report, or study-specific criteria",,0 = None; 1 = Yes,-9 = Missing,"If SDM_EX = 1, set all T2D and glycemic variables to NA"
+AGE_lt_25_EX,AGE_lt_25_1,Yes,Categorical,Age at exam less than 25 years old,,0 = No; 1 = Yes,,"If AGE_lt_25_EX = 1, set all T2D and glycemic variables to NA"
+PRG_EX,PRG_1,Yes,Categorical,Pregnant at exam,,0 = Men and non-pregnant women; 1 = Pregnant women,-9 = Missing,"If PRG_EX = 1, set all T2D and glycemic variables to NA"
+Age_EX,Age_1,Yes,Continuous,Age at exam X,years,,,
+Sex,Sex,No,Categorical,Sex,,2 = female; 1 = male,,
+Fast_EX,Fast_1,Yes,Categorical,Fasting (at least 8 hours without food or drink) at baseline blood draw,,0 = No; 1 = Yes,-9 = Missing,"If Fast_EX = 0, set fasting glucose (FG_EX) and fasting insulin (INS_EX) to NA"
+BMI_EX,BMI_1,Yes,Continuous,Body-mass index: total body weight (kg) divided by square of height (m),kg/m2,,,
+PBF_EX,PBF_1,Yes,Continuous,Percent body fat,%,,NA if missing,
+HC_EX,HC_1,Yes,Continuous,Hip circumference,cm,,NA if missing,
+WC_EX,WC_1,Yes,Continuous,Waist circumference,cm,,NA if missing,
+WHR_EX,WHR_1,Yes,Continuous,"Waist-hip ratio (if not calculated by study, waist circumference divided by hip circumference in the same unit)",ratio,,NA if missing,
+GLU_EX,GLU_1,Yes,Continuous,"Glucose level: any available glucose measurement, regardless of T2D status and fasting status",mg/dL,,NA if missing,
+FG_EX,FG_1,Yes,Continuous,Fasting glucose level; non-missing only if glucose measurement is available and Fast_EX = 1,mg/dL,,"NA if missing, or Fast_EX = 0 and none of T2D_self_report_EX, T2D_physician_diagnosis_EX, T2D_treatment_EX, Reported_T2D_EX equals 1",
+RNDGL_EX,RNDGL_1,Yes,Continuous,"Random glucose; non-missing only if glucose measurement is available and Fast_EX = 0, or if fasting status is not collected at exam",mg/dL,,"NA if missing and none of T2D_self_report_EX, T2D_physician_diagnosis_EX, T2D_treatment_EX, Reported_T2D_EX equals 1",
+INS_EX,INS_1,Yes,Continuous,Fasting insulin level,pmol/L,,"NA if missing, or Fast_EX = 0 and none of T2D_self_report_EX, T2D_physician_diagnosis_EX, T2D_treatment_EX, Reported_T2D_EX equals 1",
+HbA1c_EX,HbA1c_1,Yes,Continuous,Hemoglobin A1c (describe assay method and brand in Harmonizing Information; see ngsp.org/docs/methods.pdf),%,,NA if missing,
+TwohrG_EX,TwohrG_1,Yes,Continuous,"Glucose level after 2-hour, 75 g oral glucose tolerance test",mg/dL,,"NA if missing and none of T2D_self_report_EX, T2D_physician_diagnosis_EX, T2D_treatment_EX, Reported_T2D_EX equals 1",
+Lipid_med_EX,Lipid_med_1,Yes,Categorical,"Lipid-lowering medication use at blood collection (statins, fibrates, ezetimibe, niacin, other lipid-lowering medications)",,0 = No; 1 = Yes,-9 if medications not available,
+HT_med_EX,HT_med_1,Yes,Categorical,"Anti-hypertensive medication use at blood collection (diuretics, ACEIs, ARBs, calcium channel blockers, beta blockers, renin inhibitors, aldosterone antagonists, alpha-blockers, oral nitrates; plus other cohort-investigated antihypertensives)",,0 = No; 1 = Yes,-9 if medications not available,
+SBP_EX,SBP_1,Yes,Continuous,Systolic blood pressure,mmHg,,NA if missing,
+DBP_EX,DBP_1,Yes,Continuous,Diastolic blood pressure,mmHg,,NA if missing,
+HDL_EX,HDL_1,Yes,Continuous,High-density lipoprotein cholesterol,mmol/L,,NA if missing,
+LDL_EX,LDL_1,Yes,Continuous,Low-density lipoprotein cholesterol,mmol/L,,NA if missing,
+TG_EX,TG_1,Yes,Continuous,Triglycerides,mmol/L,,NA if missing,
+Prior_exam_diabetes_diagnosis,Prior_exam_diabetes_diagnosis,Per file*,Categorical,"Diabetes diagnosis (regardless of type) at any exam before the current exam, using cohort-derived diabetes variables plus any self-report and physician-report diabetes variables at each previous exam (e.g., for visit 5, built from exams 1-4)",,0 = no previous diabetes diagnosis; 1 = a previous diagnosis for diabetes exists,-9 if no information available at previous exams,"*No _EX suffix in the specification, but content is specific to each exam file"
+Prior_exam_diabetes_diagnosis_gly,Prior_exam_diabetes_diagnosis_gly,Per file*,Categorical,"Diabetes diagnosis (regardless of type) at any exam before the current exam, using glycemic-measure-derived diabetes variables (thresholds on p.4 of the document) plus any self-report and physician-report diabetes variables at each previous exam (e.g., for visit 5, built from exams 1-4)",,0 = no previous diabetes diagnosis; 1 = a previous diagnosis for diabetes exists,-9 if no information available at previous exams,"*No _EX suffix in the specification, but content is specific to each exam file"
