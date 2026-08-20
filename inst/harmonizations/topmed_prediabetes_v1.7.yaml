@@ -1,0 +1,367 @@
+harmonization:
+  name: TOPMed_Prediabetes
+  version: '1.7'
+  date: '2026-08-19'
+  contacts:
+  - amanning@broadinstitute.org
+  label: Prediabetes
+  output_file_pattern: '{COHORT}_{PHASE}_{EXAM}_{ANALYST}_{DATE}_{LABEL}'
+  visit_placeholder: _EX
+  missing_codes:
+    categorical: '-9'
+    continuous: .na
+variables:
+- name: Cohort
+  exam_specific: no
+  type: string
+  description: Cohort label
+  coding: e.g. "ARIC", "FHS"
+- name: Cohort_Phase
+  exam_specific: no
+  type: categorical
+  description: Phase/generation of the cohort from which these exams were pulled (one
+    trait file per phase)
+  coding: e.g. Offspring or Omni 1 for FHS
+- name: Study_Site
+  exam_specific: no
+  type: categorical
+  description: Study site where participant's information was recorded/measured, if
+    available
+  coding: Site codes
+  missing_convention: -9 if not available for study
+- name: dbGaP_Subject_ID
+  exam_specific: no
+  type: character
+  description: Unique dbGaP participant identifier
+- name: Subject_ID
+  exam_specific: no
+  type: character
+  description: Unique study participant identifier
+- name: Cohort_ID
+  exam_specific: no
+  type: categorical
+  description: Unique cohort identifier
+- name: Attended_exam_EX
+  exam_specific: yes
+  type: categorical
+  description: Attended exam X
+  coding:
+    '0': 'No'
+    '1': 'Yes'
+- name: T2D_self_report_EX
+  exam_specific: yes
+  type: categorical
+  description: Self-reported T2D at exam
+  coding:
+    '0': No T2D
+    '1': T2D
+  missing_convention: -9 = Missing
+  conditional_rules: Set to NA if T1D_EX=1, SDM_EX=1, AGE_lt_25_EX=1, or PRG_EX=1
+  tags:
+  - t2d_glycemic
+- name: T2D_physician_diagnosis_EX
+  exam_specific: yes
+  type: categorical
+  description: Physician-diagnosed T2D at exam
+  coding:
+    '0': No T2D
+    '1': T2D
+  missing_convention: -9 = Missing
+  conditional_rules: Set to NA if T1D_EX=1, SDM_EX=1, AGE_lt_25_EX=1, or PRG_EX=1
+  tags:
+  - t2d_glycemic
+- name: T2D_treatment_EX
+  exam_specific: yes
+  type: categorical
+  description: T2D treatment at exam
+  coding:
+    '0': no treatment
+    '1': oral hypoglycemic agent (OHA)
+    '2': insulin
+    '3': OHA+insulin
+    '4': diabetes treatment, medication not specified (otherwise list values in data
+      harmonization section)
+  missing_convention: -9 = no treatment info available
+  conditional_rules: Set to NA if T1D_EX=1, SDM_EX=1, AGE_lt_25_EX=1, or PRG_EX=1
+  tags:
+  - t2d_glycemic
+- name: Reported_T2D_EX
+  exam_specific: yes
+  type: categorical
+  description: T2D based on T2D_self_report or T2D_physician_diagnosis reported at
+    the exam. If data do not distinguish T1D vs T2D, assign individuals with diabetes
+    to T2D and use this variable. Do NOT use 'Diabetes Status' variables that use
+    glycemic traits and/or medication measured at this exam.
+  coding:
+    '0': No T2D
+    '1': T2D
+  missing_convention: -9 = Missing
+  conditional_rules: Set to NA if T1D_EX=1, SDM_EX=1, AGE_lt_25_EX=1, or PRG_EX=1
+  tags:
+  - t2d_glycemic
+- name: CAD_EX
+  exam_specific: yes
+  type: categorical
+  description: Coronary artery disease at/before exam (MI, stable/unstable angina,
+    PCI, CABG, other cohort-defined events)
+  coding:
+    '0': None
+    '1': Yes CHD
+  missing_convention: -9 = Missing
+- name: CVD_EX
+  exam_specific: yes
+  type: categorical
+  description: Cerebrovascular disease at/before exam (ischemic stroke, hemorrhagic
+    stroke, TIA, carotid stenting, endarterectomy, other cohort-defined events)
+  coding:
+    '0': None
+    '1': Yes CVD
+  missing_convention: -9 = Missing
+- name: CA_EX
+  exam_specific: yes
+  type: categorical
+  description: Cancer diagnosed at or before exam (other than non-melanoma skin cancers),
+    based on medical record, self-report, or study-specific criteria
+  coding:
+    '0': None
+    '1': Yes Cancer
+  missing_convention: -9 = Missing
+- name: T1D_EX
+  exam_specific: yes
+  type: categorical
+  description: Type 1 diabetes at exam, based on medical record, self-report, or study-specific
+    criteria
+  coding:
+    '0': None
+    '1': 'Yes'
+  missing_convention: -9 = Missing
+  conditional_rules: If T1D_EX = 1, set all T2D and glycemic variables to NA
+- name: SDM_EX
+  exam_specific: yes
+  type: categorical
+  description: Secondary diabetes at exam, based on medical record, self-report, or
+    study-specific criteria
+  coding:
+    '0': None
+    '1': 'Yes'
+  missing_convention: -9 = Missing
+  conditional_rules: If SDM_EX = 1, set all T2D and glycemic variables to NA
+- name: AGE_lt_25_EX
+  exam_specific: yes
+  type: categorical
+  description: Age at exam less than 25 years old
+  coding:
+    '0': 'No'
+    '1': 'Yes'
+  conditional_rules: If AGE_lt_25_EX = 1, set all T2D and glycemic variables to NA
+- name: PRG_EX
+  exam_specific: yes
+  type: categorical
+  description: Pregnant at exam
+  coding:
+    '0': Men and non-pregnant women
+    '1': Pregnant women
+  missing_convention: -9 = Missing
+  conditional_rules: If PRG_EX = 1, set all T2D and glycemic variables to NA
+- name: Age_EX
+  exam_specific: yes
+  type: continuous
+  description: Age at exam X
+  units: years
+- name: Sex
+  exam_specific: no
+  type: categorical
+  description: Sex
+  coding:
+    '2': female
+    '1': male
+- name: Fast_EX
+  exam_specific: yes
+  type: categorical
+  description: Fasting (at least 8 hours without food or drink) at baseline blood
+    draw
+  coding:
+    '0': 'No'
+    '1': 'Yes'
+  missing_convention: -9 = Missing
+  conditional_rules: If Fast_EX = 0, set fasting glucose (FG_EX) and fasting insulin
+    (INS_EX) to NA
+- name: BMI_EX
+  exam_specific: yes
+  type: continuous
+  description: 'Body-mass index: total body weight (kg) divided by square of height
+    (m)'
+  units: kg/m2
+- name: PBF_EX
+  exam_specific: yes
+  type: continuous
+  description: Percent body fat
+  units: '%'
+  missing_convention: NA if missing
+- name: HC_EX
+  exam_specific: yes
+  type: continuous
+  description: Hip circumference
+  units: cm
+  missing_convention: NA if missing
+- name: WC_EX
+  exam_specific: yes
+  type: continuous
+  description: Waist circumference
+  units: cm
+  missing_convention: NA if missing
+- name: WHR_EX
+  exam_specific: yes
+  type: continuous
+  description: Waist-hip ratio (if not calculated by study, waist circumference divided
+    by hip circumference in the same unit)
+  units: ratio
+  missing_convention: NA if missing
+- name: GLU_EX
+  exam_specific: yes
+  type: continuous
+  description: 'Glucose level: any available glucose measurement, regardless of T2D
+    status and fasting status'
+  units: mg/dL
+  missing_convention: NA if missing
+- name: FG_EX
+  exam_specific: yes
+  type: continuous
+  description: Fasting glucose level; non-missing only if glucose measurement is available
+    and Fast_EX = 1
+  units: mg/dL
+  missing_convention: NA if missing, or Fast_EX = 0 and none of T2D_self_report_EX,
+    T2D_physician_diagnosis_EX, T2D_treatment_EX, Reported_T2D_EX equals 1
+  tags:
+  - fasting_dependent
+  derivation:
+    rule: conditional_value
+    value_from: GLU_EX
+    conditions:
+    - Fast_EX == 1
+    else: NA
+- name: RNDGL_EX
+  exam_specific: yes
+  type: continuous
+  description: Random glucose; non-missing only if glucose measurement is available
+    and Fast_EX = 0, or if fasting status is not collected at exam
+  units: mg/dL
+  missing_convention: NA if missing and none of T2D_self_report_EX, T2D_physician_diagnosis_EX,
+    T2D_treatment_EX, Reported_T2D_EX equals 1
+  derivation:
+    rule: conditional_value
+    value_from: GLU_EX
+    conditions:
+    - Fast_EX == 0
+    else: NA
+- name: INS_EX
+  exam_specific: yes
+  type: continuous
+  description: Fasting insulin level
+  units: pmol/L
+  missing_convention: NA if missing, or Fast_EX = 0 and none of T2D_self_report_EX,
+    T2D_physician_diagnosis_EX, T2D_treatment_EX, Reported_T2D_EX equals 1
+  tags:
+  - fasting_dependent
+- name: HbA1c_EX
+  exam_specific: yes
+  type: continuous
+  description: Hemoglobin A1c (describe assay method and brand in Harmonizing Information;
+    see ngsp.org/docs/methods.pdf)
+  units: '%'
+  missing_convention: NA if missing
+- name: TwohrG_EX
+  exam_specific: yes
+  type: continuous
+  description: Glucose level after 2-hour, 75 g oral glucose tolerance test
+  units: mg/dL
+  missing_convention: NA if missing and none of T2D_self_report_EX, T2D_physician_diagnosis_EX,
+    T2D_treatment_EX, Reported_T2D_EX equals 1
+- name: Lipid_med_EX
+  exam_specific: yes
+  type: categorical
+  description: Lipid-lowering medication use at blood collection (statins, fibrates,
+    ezetimibe, niacin, other lipid-lowering medications)
+  coding:
+    '0': 'No'
+    '1': 'Yes'
+  missing_convention: -9 if medications not available
+- name: HT_med_EX
+  exam_specific: yes
+  type: categorical
+  description: Anti-hypertensive medication use at blood collection (diuretics, ACEIs,
+    ARBs, calcium channel blockers, beta blockers, renin inhibitors, aldosterone antagonists,
+    alpha-blockers, oral nitrates; plus other cohort-investigated antihypertensives)
+  coding:
+    '0': 'No'
+    '1': 'Yes'
+  missing_convention: -9 if medications not available
+- name: SBP_EX
+  exam_specific: yes
+  type: continuous
+  description: Systolic blood pressure
+  units: mmHg
+  missing_convention: NA if missing
+- name: DBP_EX
+  exam_specific: yes
+  type: continuous
+  description: Diastolic blood pressure
+  units: mmHg
+  missing_convention: NA if missing
+- name: HDL_EX
+  exam_specific: yes
+  type: continuous
+  description: High-density lipoprotein cholesterol
+  units: mmol/L
+  missing_convention: NA if missing
+- name: LDL_EX
+  exam_specific: yes
+  type: continuous
+  description: Low-density lipoprotein cholesterol
+  units: mmol/L
+  missing_convention: NA if missing
+- name: TG_EX
+  exam_specific: yes
+  type: continuous
+  description: Triglycerides
+  units: mmol/L
+  missing_convention: NA if missing
+- name: Prior_exam_diabetes_diagnosis
+  exam_specific: no
+  exam_specific_note: Per file*
+  type: categorical
+  description: Diabetes diagnosis (regardless of type) at any exam before the current
+    exam, using cohort-derived diabetes variables plus any self-report and physician-report
+    diabetes variables at each previous exam (e.g., for visit 5, built from exams
+    1-4)
+  coding:
+    '0': no previous diabetes diagnosis
+    '1': a previous diagnosis for diabetes exists
+  missing_convention: -9 if no information available at previous exams
+  conditional_rules: '*No _EX suffix in the specification, but content is specific
+    to each exam file'
+  derivation:
+    rule: prior_exam_composite
+- name: Prior_exam_diabetes_diagnosis_gly
+  exam_specific: no
+  exam_specific_note: Per file*
+  type: categorical
+  description: Diabetes diagnosis (regardless of type) at any exam before the current
+    exam, using glycemic-measure-derived diabetes variables (thresholds on p.4 of
+    the document) plus any self-report and physician-report diabetes variables at
+    each previous exam (e.g., for visit 5, built from exams 1-4)
+  coding:
+    '0': no previous diabetes diagnosis
+    '1': a previous diagnosis for diabetes exists
+  missing_convention: -9 if no information available at previous exams
+  conditional_rules: '*No _EX suffix in the specification, but content is specific
+    to each exam file'
+  derivation:
+    rule: prior_exam_composite
+blanking_rules:
+- when: T1D_EX == 1 | SDM_EX == 1 | AGE_lt_25_EX == 1 | PRG_EX == 1
+  set_na:
+  - group: t2d_glycemic
+- when: Fast_EX == 0
+  set_na:
+  - group: fasting_dependent
