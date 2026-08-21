@@ -1,0 +1,327 @@
+# Cleaning rule library (SPEC section 5.3) for the ARIC reference project.
+# Keyed by exam, then by final_variable_name. A value is either a single
+# rule, or a sequence of rules applied in order (see compile_rule_entry()).
+#
+# Column names referenced below (`input`/`inputs`/`value_from`/...) are the
+# names those columns have *after* extraction: a dbgap_variable row is
+# already renamed to its final_variable_name at extraction, and a helper row
+# is renamed to `<VARNAME>_derive_<target>` (SPEC section 4 step 2).
+exams:
+  "4":
+    # ---- constants -------------------------------------------------------
+    Cohort:
+      rule: constant
+      value: ARIC
+    Cohort_Phase:
+      rule: constant
+      value: N/A
+      note: Single-phase cohort (no Offspring/Gen3-style phase split, unlike FHS)
+    Cohort_ID:
+      rule: constant
+      value: phs000280.v9.p3
+
+    # ---- diabetes / glycemic status --------------------------------------
+    T2D_self_report_E4:
+      rule: map_values
+      input: T2D_self_report_E4
+      mapping: {N: "0", Y: "1", U: "-9"}
+      na_to: "-9"
+      note: Source PHXB6C (doctor ever said diabetes); N/Y/U per ARIC PHXB04 convention
+
+    T2D_physician_diagnosis_E4:
+      rule: not_available_fill
+      type: categorical
+      missing_code: "-9"
+      note: Not collected separately from self-report in ARIC (D5)
+
+    T2D_treatment_E4:
+      rule: map_values
+      input: T2D_treatment_E4
+      mapping: {N: "0", Y: "4"}
+      na_to: "-9"
+      note: Source MSRD24G; yes -> category 4 (medication, type unspecified)
+
+    Reported_T2D_E4:
+      rule: any_of
+      inputs: [T2D_self_report_E4, T2D_physician_diagnosis_E4]
+      equals: "1"
+      na_values: ["-9"]
+      na_value: "-9"
+      output_true: "1"
+      output_false: "0"
+      note: Physician-diagnosis input is always "-9" for ARIC E4, so this tracks self-report
+
+    CA_E4:
+      rule: flag_with_exclusion_list
+      yes_no_input: PHXB6F_derive_CA_E4
+      qualifier_input: PHXB6G_derive_CA_E4
+      yes_value: "Y"
+      no_value: "N"
+      true_value: "1"
+      false_value: "0"
+      na_value: "-9"
+      note: >-
+        Non-melanoma skin cancer sites reported at PHXB6G are excluded from
+        "Yes Cancer"; list seeded from reference/ARIC_Data_cleaning_AMB_MAY25.ipynb
+        cell 33. Extend as new free-text qualifiers are observed.
+      exclusion_list:
+        - "BACK SKIN"
+        - "ARM"
+        - "BACK MOLE"
+        - "BACK,BASAL CELL"
+        - "BASAL CELL CARC"
+        - "BASAL CELL FACE"
+        - "CHEST/SKIN"
+        - "CHIN SKIN"
+        - "EAR - SKIN"
+        - "FACE  SKIN"
+        - "FACE BASAL CELL"
+        - "FACE SKIN"
+        - "FACE, SKIN CANC"
+        - "FACE/SKIN"
+        - "FACIAL SKIN"
+        - "FACIAL-SKIN"
+        - "FOREHEAD SKIN"
+        - "FOREHEAD, SKIN"
+        - "GROIN/SKIN"
+        - "LEG,SKIN"
+        - "MOLE IN NOSE"
+        - "MOLE RIGHT LEG"
+        - "MOLE,CHEST,SKIN"
+        - "NECK  SKIN"
+        - "NOSE - SKIN"
+        - "NOSE / SKIN"
+        - "PENIS/SKIN"
+        - "RT ARM, SKIN"
+        - "SKIN"
+        - "SKIN  FACE"
+        - "SKIN  NOSE"
+        - "SKIN - ANKLE"
+        - " SKIN - BACK"
+        - "SKIN - EAR"
+        - "SKIN - FACE"
+        - "SKIN - VARIOUS"
+        - "SKIN -HAND"
+        - "SKIN -NOSE"
+        - "SKIN (ARM/HEAD)"
+        - "SKIN (FACE)"
+        - "SKIN / FACE"
+        - "SKIN BACK"
+        - "SKIN BASAL CELL"
+        - "SKIN CANCER"
+        - "SKIN CANCER/HD"
+        - "SKIN CANCERFACE"
+        - "SKIN CHIN"
+        - "SKIN FACE"
+        - "SKIN FOREHEAD"
+        - "SKIN HEAD/TOP"
+        - "SKIN LIP EAR"
+        - "SKIN OF ARM"
+        - "SKIN OF BACK"
+        - "SKIN OF CHEEK"
+        - "SKIN OF CHEST"
+        - "SKIN OF EAR"
+        - "SKIN OF FACE"
+        - "SKIN OF HAND"
+        - "SKIN OF HEAD"
+        - "SKIN OF LEGS"
+        - "SKIN OF NOSE"
+        - "SKIN ON ARM"
+        - "SKIN ON BACK"
+        - "SKIN ON CHEST"
+        - "SKIN ON EAR"
+        - "SKIN ON FACE"
+        - "SKIN ON HAND"
+        - "SKIN ON LEG"
+        - "SKIN ON NOSE"
+        - "SKIN ON RT ARM"
+        - "SKIN ON RT JAW"
+        - "SKIN ON STOMACH"
+        - "SKIN RIGHT EAR"
+        - "SKIN SHOULDER"
+        - "SKIN STOMACH"
+        - "SKIN UPPER LIP"
+        - "SKIN-BACK"
+        - "SKIN-CHEEK"
+        - "SKIN-CHEST"
+        - "SKIN-FACE"
+        - "SKIN-FOREHEAD"
+        - "SKIN-NOSE"
+        - "SKIN-PERINEUM"
+        - "SKIN-TIP-NOSE"
+        - "SKIN, ANKLE"
+        - "SKIN, ARM"
+        - "SKIN, CHEST"
+        - "SKIN, EARS"
+        - "SKIN, FACE"
+        - "SKIN, NOSE"
+        - "SKIN/ARM"
+        - "SKIN/ARM/LEG/BK"
+        - "SKIN/BACK"
+        - "SKIN/BEHIND EAR"
+        - "SKIN/CHEEK"
+        - "SKIN/CHIN"
+        - "SKIN/FACE"
+        - "SKIN/FACIAL"
+        - "SKIN/HAND"
+        - "SKIN/HANDS/EARS"
+        - "SKIN/HANDS/FACE"
+        - "SKIN/LEFT EYE"
+        - "SKIN/LEG"
+        - "SKIN/NECK"
+        - "SKIN/NOSE"
+        - "SKIN/NOSE/ARM"
+        - "SKIN/STOMACH"
+        - "SKIN/STOMACK"
+        - "SKIN/WRIST"
+        - "SQUAMOUS FACE"
+        - "SQUAMOUS SKIN"
+        - "THUMB/S.C.CARC."
+        - "UPPER LIP/SKIN"
+
+    T1D_E4:
+      rule: not_available_fill
+      type: categorical
+      missing_code: "-9"
+      note: Not ascertained in ARIC
+
+    SDM_E4:
+      rule: not_available_fill
+      type: categorical
+      missing_code: "-9"
+      note: Not ascertained in ARIC
+
+    AGE_lt_25_E4:
+      rule: threshold_flag
+      input: Age_E4
+      output: AGE_lt_25_E4
+      operator: "<"
+      threshold: 25
+      true_value: "1"
+      false_value: "0"
+      note: ARIC participants were >=44 at Visit 1, so expect all "0"
+
+    PRG_E4:
+      rule: not_available_fill
+      type: categorical
+      missing_code: "-9"
+      note: Not collected
+
+    Sex:
+      rule: recode_sex
+      input: Sex
+      mapping: {M: "1", F: "2"}
+      note: Source GENDER (From FTRA22)
+
+    Fast_E4:
+      rule: map_values
+      input: Fast_E4
+      mapping: {T: "-9"}
+      na_to: "-9"
+      note: Source FAST0841; observed codes {0, 1, T} - T (unknown) becomes the missing code
+
+    PBF_E4:
+      rule: not_available_fill
+      type: continuous
+      note: No percent-body-fat variable in phs000280.v9.p3
+
+    HbA1c_E4:
+      rule: not_available_fill
+      type: continuous
+      note: Not measured at V4
+
+    # ---- fasting-dependent glycemic traits (conditional_value; D1/D2) -----
+    FG_E4:
+      rule: conditional_value
+      value_from: GLU_E4
+      output: FG_E4
+      type: continuous
+      conditions: ["Fast_E4 == 1"]
+      exclude_if:
+        - "T2D_self_report_E4 == 1"
+        - "T2D_physician_diagnosis_E4 == 1"
+        - "T2D_treatment_E4 == 1"
+        - "T2D_treatment_E4 == 2"
+        - "T2D_treatment_E4 == 3"
+        - "T2D_treatment_E4 == 4"
+        - "Reported_T2D_E4 == 1"
+      note: Non-missing only if GLU_E4 present, Fast_E4 = 1, and no T2D indicator is positive
+
+    RNDGL_E4:
+      rule: conditional_value
+      value_from: GLU_E4
+      output: RNDGL_E4
+      type: continuous
+      conditions: ["Fast_E4 == 0"]
+      exclude_if:
+        - "T2D_self_report_E4 == 1"
+        - "T2D_physician_diagnosis_E4 == 1"
+        - "T2D_treatment_E4 == 1"
+        - "T2D_treatment_E4 == 2"
+        - "T2D_treatment_E4 == 3"
+        - "T2D_treatment_E4 == 4"
+        - "Reported_T2D_E4 == 1"
+      note: RNDGL_E4 is FG_E4's complement - same exclusion set, Fast_E4 = 0 instead of 1
+
+    # Source LIPD7A (uIU/mL): converted to pmol/L, then the fasting/T2D-indicator conditional-NA pass
+    INS_E4:
+      - rule: unit_convert
+        input: INS_E4
+        output: INS_E4
+        factor: 6.945
+        operation: multiply
+        citation: "PMC6501531 / NIDDK (D2) - NOT x6 as used in the legacy notebook"
+      - rule: conditional_value
+        value_from: INS_E4
+        output: INS_E4
+        type: continuous
+        conditions: ["Fast_E4 == 1"]
+        exclude_if:
+          - "T2D_self_report_E4 == 1"
+          - "T2D_physician_diagnosis_E4 == 1"
+          - "T2D_treatment_E4 == 1"
+          - "T2D_treatment_E4 == 2"
+          - "T2D_treatment_E4 == 3"
+          - "T2D_treatment_E4 == 4"
+          - "Reported_T2D_E4 == 1"
+
+    TwohrG_E4:
+      rule: conditional_value
+      value_from: TwohrG_E4
+      output: TwohrG_E4
+      type: continuous
+      conditions: []
+      exclude_if:
+        - "T2D_self_report_E4 == 1"
+        - "T2D_physician_diagnosis_E4 == 1"
+        - "T2D_treatment_E4 == 1"
+        - "T2D_treatment_E4 == 2"
+        - "T2D_treatment_E4 == 3"
+        - "T2D_treatment_E4 == 4"
+        - "Reported_T2D_E4 == 1"
+      note: Source LIPD5A; no fasting condition, only the T2D-indicator exclusion applies
+
+    # ---- prior-exam composites ---------------------------------------------
+    Prior_exam_diabetes_diagnosis:
+      rule: prior_exam_composite
+      inputs: [Diabetes_status_E1, Diabetes_status_E3]
+      t_value: "T"
+      positive_value: "1"
+      output_true: "1"
+      output_false: "0"
+      note: >-
+        Matches reference/ARIC_Data_cleaning_AMB_MAY25.ipynb cell 64 exactly,
+        including its use of only exams 1 and 3 (not 2) as prior-exam inputs
+        for Visit 4.
+
+    Prior_exam_diabetes_diagnosis_gly:
+      rule: prior_exam_composite
+      inputs: [Diabetes_status_gly_E1, Diabetes_status_gly_E3]
+      t_value: "T"
+      positive_value: "1"
+      output_true: "1"
+      output_false: "0"
+      note: >-
+        Glycemic-measure-derived analog of Prior_exam_diabetes_diagnosis;
+        Diabetes_status_gly_EX helper columns are derived separately from
+        FG/HbA1c thresholds (spec p.4) and are not part of this milestone.
