@@ -53,6 +53,12 @@ placeholders):
 - [`docs/MILESTONE_2_DEFINITIONS.md`](docs/MILESTONE_2_DEFINITIONS.md) — the
   harmonization definition YAML format, its validator, and the CSV<->YAML
   converters.
+- [`docs/MILESTONE_3_MAPPING_VALIDATION.md`](docs/MILESTONE_3_MAPPING_VALIDATION.md) —
+  the variable mapping CSV parser, the section 4.3 validation suite against
+  the catalog + a definition, and blank mapping-CSV templates.
+- [`docs/MILESTONE_4_RULE_LIBRARY.md`](docs/MILESTONE_4_RULE_LIBRARY.md) —
+  the cleaning rule library (every SPEC 5.3 rule type), the `rules.yaml`
+  format/validator, expression safety, and the rule-proposal engine.
 
 ## Repository layout
 
