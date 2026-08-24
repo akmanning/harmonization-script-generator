@@ -1,0 +1,21 @@
+library(dplyr)
+library(readr)
+
+source(params$functions_path)
+
+# effective parameters for this run
+str(params)
+
+# load the raw dataframe written by the extraction script
+raw_file <- sprintf("%s_Exam%s_raw_dataframe_%s_%s.csv",
+                    params$cohort, params$exam, params$analyst, params$date_string)
+raw_path <- acquire_file(file.path("{{{raw_subdir}}}", raw_file),
+                         params$data_mode, params$output_root, params$workdir)
+df <- readr::read_csv(raw_path, show_col_types = FALSE)
+dim(df)
+
+# load the raw data dictionary for reference
+raw_dd_path <- acquire_file(file.path("{{{raw_subdir}}}", basename(params$raw_dd_file)),
+                            params$data_mode, params$output_root, params$workdir)
+raw_dd <- readr::read_csv(raw_dd_path, show_col_types = FALSE)
+head(raw_dd)

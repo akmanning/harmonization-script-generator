@@ -1,0 +1,11 @@
+# full join across all extracted dataset frames on Subject_ID
+dataset_frames <- list(
+{{{frame_list}}}
+)
+invisible(lapply(names(dataset_frames), function(nm) {
+  message(sprintf("%s: %d rows x %d cols", nm, nrow(dataset_frames[[nm]]), ncol(dataset_frames[[nm]])))
+}))
+
+merged_df <- purrr::reduce(dataset_frames, dplyr::full_join, by = "Subject_ID") %>%
+  dplyr::relocate(Subject_ID, .before = dplyr::everything())
+message(sprintf("merged: %d rows x %d cols", nrow(merged_df), ncol(merged_df)))

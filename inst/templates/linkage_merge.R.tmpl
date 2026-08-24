@@ -1,0 +1,16 @@
+# dbGaP Subject-ID linkage: {{{linkage_label}}}
+linkage_path <- acquire_file("{{{linkage_relpath}}}", params$data_mode, params$dbgap_root, params$workdir)
+linkage_df <- read_dbgap_tsv(linkage_path)
+assert_varnames_present(linkage_df, c("{{{dbgap_id_column}}}", "{{{subject_id_column}}}"),
+                        dataset = "{{{linkage_label}}}")
+linkage_df <- linkage_df %>%
+  dplyr::select(dplyr::all_of(c("{{{dbgap_id_column}}}", "{{{subject_id_column}}}"))) %>%
+  dplyr::distinct() %>%
+  dplyr::rename(Subject_ID = `{{{subject_id_column}}}`)
+
+merged_df <- dplyr::left_join(merged_df, linkage_df, by = "Subject_ID") %>%
+  dplyr::relocate(`{{{dbgap_id_column}}}`, .before = Subject_ID)
+message(sprintf(
+  "dbGaP ID linkage matched %d of %d rows",
+  sum(!is.na(merged_df$`{{{dbgap_id_column}}}`)), nrow(merged_df)
+))

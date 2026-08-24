@@ -1,0 +1,47 @@
+# Project configuration (SPEC section 2.4) for the ARIC reference project.
+# Values are baked into the generated Rmds' params blocks as *defaults*; every
+# one of them can be overridden at knit time without regenerating.
+project:
+  cohort_label: ARIC
+  phase_label: N/A            # single-phase cohort (no Offspring/Gen3-style split)
+  study_accession: phs000280.v9.p3
+  analyst: AMB
+  date_string: AUG2026
+
+# dbGaP consent groups for this study: {suffix, tag} pairs used by the file
+# path template below.
+consent_groups:
+  - suffix: c1
+    tag: HMB-IRB
+  - suffix: c2
+    tag: DS-CVD-IRB
+
+paths:
+  # Terra workspace bucket prefix holding the dbGaP files (data_mode = gsutil).
+  # With data_mode = local, dbgap_root is instead a local directory laid out
+  # with the same relative paths.
+  dbgap_root: gs://fc-secure-c5905035-bf75-471b-8fa8-fb8a7f83c4a9/dbgap
+  # Where generated outputs land (raw_data/ and transformed_data/ subdirs).
+  output_root: gs://fc-secure-c5905035-bf75-471b-8fa8-fb8a7f83c4a9/abebo/prediabetes_GWAS_AMB_2025/phenotype_harmonization/ARIC_cohort
+  raw_data_subdir: raw_data
+  transformed_data_subdir: transformed_data
+  # Observed ARIC layout, e.g.
+  # phs000280.v9.p3.c1/phs000280.v9.pht012813.v2.p3.c1.DERIVE48.HMB-IRB.txt.gz
+  dbgap_file_template: "{phs}.{v}.{p}.{cN}/{phs}.{v}.{pht}.{p}.{cN}.{DATASET}.{CONSENT_TAG}.txt.gz"
+
+# dbGaP Subject-ID linkage: the ARIC_Subject MULTI file (all consent groups in
+# one file, stored under the c1 folder). Merged into the extraction output to
+# add dbGaP_Subject_ID (SPEC section 4 step 4).
+linkage:
+  dataset_accession: pht001440.v7.p3
+  dataset_name: ARIC_Subject
+  file_template: "{phs}.{v}.{p}.c1/{phs}.{v}.{pht}.{p}.MULTI.txt.gz"
+  subject_id_column: SUBJECT_ID
+  dbgap_id_column: dbGaP_Subject_ID
+
+# Decision D1: default keeps every participant (the harmonization document's
+# rule); mode 'filter' reproduces the legacy notebook's attendee-only frame.
+# Either way the generated cleaning script reports the counts.
+attendance:
+  mode: keep_all
+  variable: Attended_exam_EX

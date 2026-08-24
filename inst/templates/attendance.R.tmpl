@@ -1,0 +1,11 @@
+# Attendance handling (Decision D1). Default keeps every participant; set
+# params$attendance_mode = "filter" to reproduce the legacy attendee-only
+# frame. Counts are reported either way.
+print(table(df${{{attendance_var}}}, useNA = "always"))
+if (identical(params$attendance_mode, "filter")) {
+  n_before <- nrow(df)
+  df <- df %>% dplyr::filter({{{attendance_var}}} == 1)
+  message(sprintf("attendance filter: %d of %d rows kept (attended exam)", nrow(df), n_before))
+} else {
+  message(sprintf("keeping all %d participants ({{{attendance_var}}} flags attendance)", nrow(df)))
+}

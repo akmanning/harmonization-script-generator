@@ -1,0 +1,11 @@
+library(dplyr)
+library(purrr)
+library(readr)
+
+source(params$functions_path)
+
+# effective parameters for this run
+str(params)
+
+# per-dataset, per-consent-group row counts, accumulated for the QC chunk
+consent_counts <- list()

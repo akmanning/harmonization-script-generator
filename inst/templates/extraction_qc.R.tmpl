@@ -1,0 +1,8 @@
+# QC: rows per consent group per dataset
+print(consent_counts)
+
+# QC: duplicate Subject_ID check
+check_duplicate_ids(merged_df, "Subject_ID")
+
+# QC: per-column missingness
+print(missingness_table(merged_df))

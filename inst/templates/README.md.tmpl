@@ -1,0 +1,57 @@
+# {{{cohort}}} harmonization scripts - {{{definition_name}}} v{{{definition_version}}}
+
+Generated on {{{generated_on}}} by the harmonization script generator
+(analyst {{{analyst}}}, date tag {{{date_string}}}) for study `{{{study}}}`,
+exam(s): {{{exams}}}.
+
+## Files
+
+Per exam `X`:
+
+| file | role |
+|---|---|
+| `{{{cohort}}}_ExamX_extraction.Rmd` | pulls the mapped dbGaP variables, merges on `Subject_ID`, attaches the dbGaP Subject-ID linkage, QC, writes the raw dataframe to `raw_data/` |
+| `{{{cohort}}}_ExamX_cleaning.Rmd` | cleans each target variable in definition order, applies blanking rules, writes the cleaned per-exam file to `transformed_data/` |
+| `{{{cohort}}}_ExamX_raw_datadictionary_{{{analyst}}}_{{{date_string}}}.csv` | data dictionary of the raw dataframe (generated; delivered by the extraction script) |
+| `{{{cohort}}}_ExamX_output_datadictionary_{{{analyst}}}_{{{date_string}}}.csv` | data dictionary of the cleaned file (generated; delivered by the cleaning script) |
+
+Shared: `functions.R` (helpers sourced by every script - keep it next to the
+Rmds).
+
+## Run order
+
+For each exam, knit the **extraction** Rmd first, then the **cleaning** Rmd
+(the cleaning script reads the extraction script's `raw_data/` outputs).
+Exams are independent of each other except that prior-exam composites read
+helper columns pulled by the same exam's extraction script.
+
+## Params
+
+Every script is re-runnable through its `params:` block (Knit with
+Parameters, or `rmarkdown::render(..., params = list(...))`). The important
+ones:
+
+- `data_mode`: `"gsutil"` (default; Terra, `gsutil` authenticated) copies
+  inputs from and delivers outputs to Google Cloud Storage buckets.
+  `"local"` reads/writes the same **relative paths** under local
+  directories - used for testing against synthetic fixtures.
+- `dbgap_root` (extraction): bucket prefix or local directory holding the
+  dbGaP consent-group files.
+- `output_root`: bucket prefix or local directory receiving `raw_data/` and
+  `transformed_data/`.
+- `exam`, `cohort`, `analyst`, `date_string`: file-naming values.
+- `attendance_mode` (cleaning): `"keep_all"` (Decision D1 default - keep
+  every participant, the attendance flag records who attended) or
+  `"filter"` (legacy notebook behavior). Current setting:
+  `{{{attendance_mode}}}`.
+- `raw_dd_file` / `output_dd_file`: paths of the generated data dictionary
+  CSVs (default: next to the Rmd).
+
+## Decisions baked into these scripts
+
+- **D1 attendance**: default keeps all participants; toggle per run via
+  `attendance_mode`.
+- **D2 insulin conversion**: the rule file uses the citable factor 6.945
+  (PMC6501531 / NIDDK), not the legacy notebook's rounded 6.
+- Every script sources `functions.R`, asserts expected VARNAMEs/columns
+  inline, and ends with `sessionInfo()`.

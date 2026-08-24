@@ -1,0 +1,22 @@
+# {{{dataset_label}}}: one file per consent group (from project config)
+{{{object}}}_files <- c(
+{{{files_vector}}}
+)
+{{{object}}}_frames <- lapply({{{object}}}_files, function(f) {
+  read_dbgap_tsv(acquire_file(f, params$data_mode, params$dbgap_root, params$workdir))
+})
+consent_counts[["{{{dataset_accession}}}"]] <- vapply({{{object}}}_frames, nrow, integer(1))
+print(consent_counts[["{{{dataset_accession}}}"]])
+
+{{{object}}} <- bind_rows_with_coercion({{{object}}}_frames)
+
+# every expected VARNAME must be present in the file's columns
+assert_varnames_present({{{object}}}, c({{{varname_vector}}}), dataset = "{{{dataset_label}}}")
+
+{{{object}}} <- {{{object}}} %>%
+  dplyr::select(dplyr::all_of(c({{{varname_vector}}}))) %>%
+  dplyr::rename(
+{{{rename_lines}}}
+  )
+dim({{{object}}})
+head({{{object}}})

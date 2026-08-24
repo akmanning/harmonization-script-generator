@@ -1,0 +1,5 @@
+# blanking rule: set {{{targets_label}}} to NA when {{{when_label}}}
+blank_when <- with(df, {{{when_expr}}})
+blank_when[is.na(blank_when)] <- FALSE
+message(sprintf("blanking %d row(s) where {{{when_label}}}", sum(blank_when)))
+df[blank_when, c({{{target_vector}}})] <- NA
