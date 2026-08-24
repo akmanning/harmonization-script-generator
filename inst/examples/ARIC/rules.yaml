@@ -304,15 +304,19 @@ exams:
     # ---- prior-exam composites ---------------------------------------------
     Prior_exam_diabetes_diagnosis:
       rule: prior_exam_composite
-      inputs: [Diabetes_status_E1, Diabetes_status_E3]
+      inputs:
+        - DIABTS03_derive_Prior_exam_diabetes_diagnosis
+        - DIABTS34_derive_Prior_exam_diabetes_diagnosis
       t_value: "T"
       positive_value: "1"
       output_true: "1"
       output_false: "0"
       note: >-
-        Matches reference/ARIC_Data_cleaning_AMB_MAY25.ipynb cell 64 exactly,
-        including its use of only exams 1 and 3 (not 2) as prior-exam inputs
-        for Visit 4.
+        Same logic as reference/ARIC_Data_cleaning_AMB_MAY25.ipynb cell 64
+        (which named these columns Diabetes_status_E1/_E3), including its use
+        of only exams 1 and 3 (not 2) as prior-exam inputs for Visit 4. The
+        inputs are the DERIVE13 DIABTS03 (V1) and DERIVE37 DIABTS34 (V3)
+        helper pulls, extracted under the VARNAME_derive_<target> convention.
 
     Prior_exam_diabetes_diagnosis_gly:
       rule: prior_exam_composite

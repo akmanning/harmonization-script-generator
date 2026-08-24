@@ -29,10 +29,11 @@ test_that("generate_scripts writes the full artifact set for ARIC exam 4", {
 
   extraction <- readLines(file.path(out_dir, "ARIC_Exam4_extraction.Rmd"))
   extraction_text <- paste(extraction, collapse = "\n")
-  # every exam-4 dataset with extractable rows appears
+  # every exam-4 dataset with extractable rows appears (incl. the prior-exam
+  # DERIVE13/DERIVE37 helper pulls)
   for (pht in c("pht012813.v2.p3", "pht004146.v4.p3", "pht004136.v4.p3",
                 "pht004035.v4.p3", "pht004124.v4.p3", "pht004195.v4.p3",
-                "pht004095.v4.p3")) {
+                "pht004095.v4.p3", "pht004063.v4.p3", "pht004064.v4.p3")) {
     expect_match(extraction_text, pht, fixed = TRUE)
   }
   # the linkage dataset is handled by the linkage chunk, not the dataset loop
@@ -41,6 +42,11 @@ test_that("generate_scripts writes the full artifact set for ARIC exam 4", {
   # helper renames resolved from the exam-4 rules (PHXB6F/PHXB6G feed CA_E4)
   expect_match(extraction_text, "`PHXB6F_derive_CA_E4` = `PHXB6F`", fixed = TRUE)
   expect_match(extraction_text, "`PHXB6G_derive_CA_E4` = `PHXB6G`", fixed = TRUE)
+  # helper renames resolved from the note's *_derive_* token (prior-exam pulls)
+  expect_match(extraction_text,
+               "`DIABTS03_derive_Prior_exam_diabetes_diagnosis` = `DIABTS03`", fixed = TRUE)
+  expect_match(extraction_text,
+               "`DIABTS34_derive_Prior_exam_diabetes_diagnosis` = `DIABTS34`", fixed = TRUE)
 
   cleaning_text <- paste(readLines(file.path(out_dir, "ARIC_Exam4_cleaning.Rmd")), collapse = "\n")
   # variable blocks in v1.7 definition order, insulin D2 factor, blanking last
@@ -51,10 +57,13 @@ test_that("generate_scripts writes the full artifact set for ARIC exam 4", {
   expect_match(cleaning_text, "attendance_mode: keep_all", fixed = TRUE)
   expect_match(cleaning_text, "{COHORT}_{PHASE}_{EXAM}_{ANALYST}_{DATE}_{LABEL}", fixed = TRUE)
 
-  # the known exam-4 gap is surfaced, not buried: the prior-exam composite's
-  # inputs are not pulled by the revised mapping CSV
+  # the prior-exam composite's inputs are now pulled as DERIVE13/DERIVE37
+  # helpers, so Prior_exam_diabetes_diagnosis compiles clean; only the _gly
+  # variant (whose glycemic-derived inputs are a documented later step)
+  # remains flagged
   gaps <- result$findings[result$findings$check_id == "rule_input_unknown", ]
-  expect_true(any(grepl("Prior_exam_diabetes_diagnosis", gaps$column)))
+  expect_false("Prior_exam_diabetes_diagnosis" %in% gaps$column)
+  expect_true("Prior_exam_diabetes_diagnosis_gly" %in% gaps$column)
 
   # output data dictionary covers all 41 definition variables in order
   output_dd <- utils::read.csv(file.path(out_dir, "ARIC_Exam4_output_datadictionary_AMB_AUG2026.csv"))

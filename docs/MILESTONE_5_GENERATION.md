@@ -175,11 +175,15 @@ NOT_CRAN=true Rscript -e 'pkgload::load_all("."); testthat::test_dir("tests/test
 Generating all 7 ARIC exams from the shipped reference inputs reports,
 by design:
 
-- `rule_input_unknown` (exam 4): the rules' `Prior_exam_diabetes_diagnosis`
-  inputs (`Diabetes_status_E1`/`_E3`, i.e. DERIVE13 `DIABTS03` and DERIVE37
-  `DIABTS34` helper pulls in the legacy notebook) are **not present in the
-  revised exam-4 mapping CSV** - the mapping needs those helper rows added
-  before the E4 golden test can fully reproduce the notebook output.
+- ~~`rule_input_unknown` (exam 4): the rules' `Prior_exam_diabetes_diagnosis`
+  inputs were not present in the revised exam-4 mapping CSV~~ - **fixed**:
+  the DERIVE13 `DIABTS03` (V1, phv00204753) and DERIVE37 `DIABTS34` (V3,
+  phv00204899) helper rows (plus their merge keys) are now in the exam-4
+  mapping, extracted as `DIABTS03_derive_Prior_exam_diabetes_diagnosis` /
+  `DIABTS34_derive_...` per the SPEC helper-naming convention, and the
+  exam-4 rule's inputs were renamed to match. Only the `_gly` variant still
+  reports unknown inputs (its glycemic-derived per-exam status columns are a
+  documented later step).
 - `rule_compile_error` (exams 1-3, 5-7): rules.yaml currently covers exam 4
   only, so the definition's `prior_exam_composite` derivation (which has no
   per-exam inputs by nature) cannot compile for the other exams.
