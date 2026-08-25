@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="varreports_v3.xsl"?>
+<data_table name="ARIC_Subject" dataset_id="pht001440.v7" study_name="Atherosclerosis Risk in Communities (ARIC) Cohort" study_id="phs000280.v9" participant_set="3" date_created="2025/09/22">
+  <description/>
+  <variable id="phv00098579.v7.p3" var_name="SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>De-identified ARIC subject ID</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>7094</male>
+          <female>8669</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="15780" nulls="0"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00098579.v7.p3.c1" var_name="SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>De-identified ARIC subject ID</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>6887</male>
+          <female>8276</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="15180" nulls="0"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00098579.v7.p3.c2" var_name="SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>De-identified ARIC subject ID</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>153</male>
+          <female>354</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="507" nulls="0"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00098580.v6.p3" var_name="CONSENT" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Restriction on Use/Storage of DNA and Other</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>7094</male>
+          <female>8669</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="15780" nulls="0" mean_count="5260" sd="8593" median_count="507" min_count="93" max_count="15180"/>
+        <enum code="1" count="15180">Health/Medical/Biomedical (IRB, NPU, MDS) (HMB-IRB-NPU-MDS)</enum>
+        <enum code="2" count="507">Disease-Specific (Cardiovascular Disease, IRB, NPU, MDS) (DS-CVD-IRB-NPU-MDS)</enum>
+        <enum code="0" count="93">Subjects did not participate in the study, did not complete a consent document and are included only for the pedigree structure and/or genotype controls, such as HapMap subjects</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00098580.v6.p3.c1" var_name="CONSENT" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Restriction on Use/Storage of DNA and Other</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>6887</male>
+          <female>8276</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="15180" nulls="0" mean_count="15180" median_count="15180" min_count="15180" max_count="15180"/>
+        <enum code="1" count="15180">Health/Medical/Biomedical (IRB, NPU, MDS) (HMB-IRB-NPU-MDS)</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00098580.v6.p3.c2" var_name="CONSENT" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Restriction on Use/Storage of DNA and Other</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>153</male>
+          <female>354</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="507" nulls="0" mean_count="507" median_count="507" min_count="507" max_count="507"/>
+        <enum code="2" count="507">Disease-Specific (Cardiovascular Disease, IRB, NPU, MDS) (DS-CVD-IRB-NPU-MDS)</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00098581.v7.p3" var_name="SUBJECT_SOURCE" calculated_type="string" reported_type="string">
+    <description>Source repository where the overlapping subject originates</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>54</male>
+          <female>39</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="93" nulls="15687"/>
+        <enum count="93">Coriell</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00098581.v7.p3.c1" var_name="SUBJECT_SOURCE" calculated_type="string" reported_type="string">
+    <description>Source repository where the overlapping subject originates</description>
+    <total>
+      <stats>
+        <stat n="0" nulls="15180"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00098581.v7.p3.c2" var_name="SUBJECT_SOURCE" calculated_type="string" reported_type="string">
+    <description>Source repository where the overlapping subject originates</description>
+    <total>
+      <stats>
+        <stat n="0" nulls="507"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00098582.v7.p3" var_name="SOURCE_SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>Subject ID used in the source repository</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>54</male>
+          <female>39</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="93" nulls="15687"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00098582.v7.p3.c1" var_name="SOURCE_SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>Subject ID used in the source repository</description>
+    <total>
+      <stats>
+        <stat n="0" nulls="15180"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00098582.v7.p3.c2" var_name="SOURCE_SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>Subject ID used in the source repository</description>
+    <total>
+      <stats>
+        <stat n="0" nulls="507"/>
+      </stats>
+    </total>
+  </variable>
+</data_table>

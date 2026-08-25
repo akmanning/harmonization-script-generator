@@ -22,12 +22,14 @@ Imports:
     glue,
     yaml,
     tools,
-    whisker
-Suggests:
-    testthat (>= 3.0.0),
+    whisker,
     shiny,
     bslib,
     DT,
+    zip
+Suggests:
+    testthat (>= 3.0.0),
+    shinytest2,
     knitr,
     rmarkdown
 Config/testthat/edition: 3

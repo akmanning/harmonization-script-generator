@@ -146,3 +146,81 @@ linkage_file_relpath <- function(config) {
   ))
   as.character(expand_path_template(lk$file_template, values))
 }
+
+#' Parse consent-group form text into the config's `{suffix, tag}` list
+#'
+#' The Project setup form accepts one `suffix = tag` pair per line, e.g.
+#' `c1 = HMB-IRB`.
+#'
+#' @param text the textarea contents
+#' @return a list of `list(suffix, tag)` entries
+#' @export
+parse_consent_groups_text <- function(text) {
+  if (is.null(text) || !nzchar(trimws(text %||% ""))) return(list())
+  lines <- trimws(strsplit(text, "\r?\n")[[1]])
+  lines <- lines[nzchar(lines)]
+  matches <- regmatches(lines, regexec("^([^=]+?)\\s*=\\s*(.+)$", lines))
+  bad <- lines[vapply(matches, length, integer(1)) != 3]
+  if (length(bad) > 0) {
+    stop("Consent-group lines must look like 'c1 = HMB-IRB'; could not parse: ",
+         paste(bad, collapse = "; "), call. = FALSE)
+  }
+  lapply(matches, function(m) list(suffix = m[2], tag = m[3]))
+}
+
+#' Format the config's consent groups back into form text
+#' @param consent_groups a list of `list(suffix, tag)` entries
+#' @return one `suffix = tag` line per group
+#' @export
+format_consent_groups_text <- function(consent_groups) {
+  if (is.null(consent_groups) || length(consent_groups) == 0) return("")
+  paste(vapply(consent_groups, function(g) paste0(g$suffix, " = ", g$tag), character(1)),
+        collapse = "\n")
+}
+
+#' Assemble a project configuration from Project-setup form values
+#'
+#' Builds the nested config list (SPEC section 2.4) and validates it with
+#' [assert_valid_project_config()] so an invalid form can never become the
+#' active configuration.
+#'
+#' @param project named list: `cohort_label`, `phase_label`,
+#'   `study_accession`, `analyst`, `date_string`
+#' @param consent_groups a list of `list(suffix, tag)` entries
+#'   (e.g. from [parse_consent_groups_text()])
+#' @param paths named list: `dbgap_root`, `output_root`, `raw_data_subdir`,
+#'   `transformed_data_subdir`, `dbgap_file_template`
+#' @param linkage optional named list (see [validate_project_config()]);
+#'   `NULL` or an all-blank list omits the block
+#' @param attendance named list: `mode` (`"keep_all"`/`"filter"`) and
+#'   optional `variable`
+#' @return a validated project configuration list
+#' @export
+assemble_project_config <- function(project, consent_groups, paths,
+                                    linkage = NULL, attendance = list(mode = "keep_all")) {
+  if (!is.null(linkage) && all(vapply(linkage, function(x) is.null(x) || !nzchar(trimws(as.character(x %||% ""))), logical(1)))) {
+    linkage <- NULL
+  }
+  config <- compact(list(
+    project = project,
+    consent_groups = consent_groups,
+    paths = paths,
+    linkage = linkage,
+    attendance = attendance
+  ))
+  assert_valid_project_config(config)
+  config
+}
+
+#' Write a project configuration YAML (SPEC section 2.4)
+#' @param config a project configuration list
+#' @param path destination `.yaml` file path
+#' @param validate if `TRUE` (default), calls [assert_valid_project_config()] first
+#' @return `path`, invisibly
+#' @export
+write_project_config <- function(config, path, validate = TRUE) {
+  if (validate) assert_valid_project_config(config)
+  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+  yaml::write_yaml(config, path)
+  invisible(path)
+}

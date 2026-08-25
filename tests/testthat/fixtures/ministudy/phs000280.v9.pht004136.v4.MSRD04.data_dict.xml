@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="./datadict_v2.xsl"?>
+<data_table id="pht004136.v4" study_id="phs000280.v9" participant_set="3" date_created="Mon Sep 22 18:30:03 2025">
+  <description/>
+  <variable id="phv00208322.v4">
+    <name>SUBJECT_ID</name>
+    <description>De-identified ARIC subject ID [Medication Survey Form, MSRD04. Visit 4]</description>
+    <type>string</type>
+  </variable>
+  <variable id="phv00549995.v1">
+    <name>VISIT</name>
+    <description>Visit [Medication Survey Form, MSRD04. Visit 4]</description>
+    <type>encoded value</type>
+    <value code="V4">Visit 4</value>
+  </variable>
+  <variable id="phv00208225.v3">
+    <name>MSRD1</name>
+    <description>[Reception]. Did you bring all the medications you used in the past two weeks, or their containers? Q1 [Medication Survey Form, MSRD04. Visit 4]</description>
+    <type>encoded value</type>
+    <value code="N">No</value>
+    <value code="S">Some of them</value>
+    <value code="Y">Yes, all</value>
+  </variable>
+  <variable id="phv00208226.v3">
+    <name>MSRD2</name>
+    <description>[Reception]. Is this because you forgot, because you have not taken any medications at all in the last two weeks, or because you could not bring your medications? Q2 [Medication Survey Form, MSRD04. Visit 4]</description>
+    <type>encoded value</type>
+    <value code="F">Forgot or was unable to bring medications</value>
+    <value code="T">Took no medications</value>
+  </variable>
+  <variable id="phv00208302.v3">
+    <name>MSRD24G</name>
+    <description>[Interview]. Were any of the medications you took during the past two weeks for: diabetes or high blood sugar. Q24g [Medication Survey Form, MSRD04. Visit 4]</description>
+    <type>encoded value</type>
+    <value code="N">No</value>
+    <value code="U">Unknown</value>
+    <value code="Y">Yes</value>
+  </variable>
+</data_table>

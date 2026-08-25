@@ -1,0 +1,1010 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="varreports_v3.xsl"?>
+<data_table name="DERIVE48" dataset_id="pht012813.v2" study_name="Atherosclerosis Risk in Communities (ARIC) Cohort" study_id="phs000280.v9" participant_set="3" date_created="2025/09/22">
+  <description/>
+  <variable id="phv00511942.v2.p3" var_name="SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>ARIC Participant ID [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5103</male>
+          <female>6422</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11525" nulls="0"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511942.v2.p3.c1" var_name="SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>ARIC Participant ID [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4964</male>
+          <female>6109</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11073" nulls="0"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511942.v2.p3.c2" var_name="SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>ARIC Participant ID [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>139</male>
+          <female>313</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="452" nulls="0"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00549759.v1.p3" var_name="VISIT" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Visit [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5103</male>
+          <female>6422</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11525" nulls="0" mean_count="11525" median_count="11525" min_count="11525" max_count="11525"/>
+        <enum code="V4" count="11525">Visit 4</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00549759.v1.p3.c1" var_name="VISIT" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Visit [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4964</male>
+          <female>6109</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11073" nulls="0" mean_count="11073" median_count="11073" min_count="11073" max_count="11073"/>
+        <enum code="V4" count="11073">Visit 4</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00549759.v1.p3.c2" var_name="VISIT" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Visit [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>139</male>
+          <female>313</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="452" nulls="0" mean_count="452" median_count="452" min_count="452" max_count="452"/>
+        <enum code="V4" count="452">Visit 4</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511943.v2.p3" var_name="GRADE41" calculated_type="string" reported_type="encoded value">
+    <description>Photo Gradable: 1=yes, 0=no [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>413</male>
+          <female>518</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="931" nulls="10594"/>
+        <enum code="1" count="931">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511943.v2.p3.c1" var_name="GRADE41" calculated_type="string" reported_type="encoded value">
+    <description>Photo Gradable: 1=yes, 0=no [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>400</male>
+          <female>496</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="896" nulls="10177"/>
+        <enum code="1" count="896">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511943.v2.p3.c2" var_name="GRADE41" calculated_type="string" reported_type="encoded value">
+    <description>Photo Gradable: 1=yes, 0=no [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>13</male>
+          <female>22</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="35" nulls="417"/>
+        <enum code="1" count="35">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511944.v2.p3" var_name="GRADE42" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Gradeability Of Photo, Definition #2 [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>482</male>
+          <female>606</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="1088" nulls="10437" mean_count="544" sd="545.9" median_count="544" min_count="158" max_count="930"/>
+        <enum code="1" count="930">Yes</enum>
+        <enum code="0" count="158">No</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511944.v2.p3.c1" var_name="GRADE42" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Gradeability Of Photo, Definition #2 [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>467</male>
+          <female>578</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="1045" nulls="10028" mean_count="522.5" sd="526.8" median_count="522.5" min_count="150" max_count="895"/>
+        <enum code="1" count="895">Yes</enum>
+        <enum code="0" count="150">No</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511944.v2.p3.c2" var_name="GRADE42" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Gradeability Of Photo, Definition #2 [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>15</male>
+          <female>28</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="43" nulls="409" mean_count="21.5" sd="19.09" median_count="21.5" min_count="8" max_count="35"/>
+        <enum code="1" count="35">Yes</enum>
+        <enum code="0" count="8">No</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511974.v2.p3" var_name="WSTHPR41" calculated_type="decimal" reported_type="string">
+    <description>Waist-To-Hip Ratio [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5085</male>
+          <female>6408</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11493" nulls="32" mean="0.9489" sd="0.07283" median="0.96" min="0.4636" max="1.906"/>
+        <example count="723">1</example>
+        <example count="43">0.9285714286</example>
+        <example count="43">0.96</example>
+        <example count="42">0.9411764706</example>
+        <example count="41">0.9494949495</example>
+        <example count="41">0.9626168224</example>
+        <example count="41">0.9801980198</example>
+        <example count="40">0.9903846154</example>
+        <example count="40">0.9693877551</example>
+        <example count="39">0.9615384615</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511974.v2.p3.c1" var_name="WSTHPR41" calculated_type="decimal" reported_type="string">
+    <description>Waist-To-Hip Ratio [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4947</male>
+          <female>6095</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11042" nulls="31" mean="0.9493" sd="0.07269" median="0.9604" min="0.4636" max="1.906"/>
+        <example count="709">1</example>
+        <example count="41">0.96</example>
+        <example count="41">0.9494949495</example>
+        <example count="40">0.9693877551</example>
+        <example count="40">0.9903846154</example>
+        <example count="40">0.9411764706</example>
+        <example count="40">0.9626168224</example>
+        <example count="40">0.9801980198</example>
+        <example count="39">0.9285714286</example>
+        <example count="38">0.9615384615</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511974.v2.p3.c2" var_name="WSTHPR41" calculated_type="decimal" reported_type="string">
+    <description>Waist-To-Hip Ratio [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>138</male>
+          <female>313</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="451" nulls="1" mean="0.9389" sd="0.07542" median="0.9464" min="0.7262" max="1.585"/>
+        <example count="14">1</example>
+        <example count="4">0.875</example>
+        <example count="4">0.9285714286</example>
+        <example count="4">0.9805825243</example>
+        <example count="4">0.9509803922</example>
+        <example count="3">0.9423076923</example>
+        <example count="3">0.932038835</example>
+        <example count="3">0.9696969697</example>
+        <example count="3">0.9473684211</example>
+        <example count="3">0.9292929293</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511976.v2.p3" var_name="FAST0841" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Fasting Time Of 8 Hours Or More [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5103</male>
+          <female>6422</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11525" nulls="0" mean_count="3842" sd="6139" median_count="491" min_count="107" max_count="10927"/>
+        <enum code="1" count="10927">Yes</enum>
+        <enum code="0" count="491">No</enum>
+        <enum code="T" count="107">Missing</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511976.v2.p3.c1" var_name="FAST0841" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Fasting Time Of 8 Hours Or More [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4964</male>
+          <female>6109</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11073" nulls="0" mean_count="3691" sd="5899" median_count="472" min_count="102" max_count="10499"/>
+        <enum code="1" count="10499">Yes</enum>
+        <enum code="0" count="472">No</enum>
+        <enum code="T" count="102">Missing</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511976.v2.p3.c2" var_name="FAST0841" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Fasting Time Of 8 Hours Or More [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>139</male>
+          <female>313</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="452" nulls="0" mean_count="150.7" sd="240.3" median_count="19" min_count="5" max_count="428"/>
+        <enum code="1" count="428">Yes</enum>
+        <enum code="0" count="19">No</enum>
+        <enum code="T" count="5">Missing</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511984.v2.p3" var_name="GENDER" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Sex (From FTRA22) [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5103</male>
+          <female>6422</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11525" nulls="0" mean_count="5763" sd="932.7" median_count="5763" min_count="5103" max_count="6422"/>
+        <enum code="F" count="6422">Female</enum>
+        <enum code="M" count="5103">Male</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511984.v2.p3.c1" var_name="GENDER" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Sex (From FTRA22) [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4964</male>
+          <female>6109</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11073" nulls="0" mean_count="5537" sd="809.6" median_count="5537" min_count="4964" max_count="6109"/>
+        <enum code="F" count="6109">Female</enum>
+        <enum code="M" count="4964">Male</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511984.v2.p3.c2" var_name="GENDER" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Sex (From FTRA22) [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>139</male>
+          <female>313</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="452" nulls="0" mean_count="226" sd="123" median_count="226" min_count="139" max_count="313"/>
+        <enum code="F" count="313">Female</enum>
+        <enum code="M" count="139">Male</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511985.v2.p3" var_name="COMPLET4" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Indicator For Visit 4 Participation [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5103</male>
+          <female>6422</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11525" nulls="0" mean_count="11525" median_count="11525" min_count="11525" max_count="11525"/>
+        <enum code="1" count="11525">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511985.v2.p3.c1" var_name="COMPLET4" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Indicator For Visit 4 Participation [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4964</male>
+          <female>6109</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11073" nulls="0" mean_count="11073" median_count="11073" min_count="11073" max_count="11073"/>
+        <enum code="1" count="11073">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511985.v2.p3.c2" var_name="COMPLET4" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Indicator For Visit 4 Participation [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>139</male>
+          <female>313</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="452" nulls="0" mean_count="452" median_count="452" min_count="452" max_count="452"/>
+        <enum code="1" count="452">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511987.v2.p3" var_name="HDLSIU41" calculated_type="decimal" units="mmol/L" reported_type="string">
+    <description>Re-Calibrated HDL Cholesterol In mmol/L [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5065</male>
+          <female>6366</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11431" nulls="94" mean="1.291" sd="0.4271" median="1.215" min="0.2586" max="4.526"/>
+        <example count="369">1.0344</example>
+        <example count="369">1.08612</example>
+        <example count="354">1.11198</example>
+        <example count="338">1.13784</example>
+        <example count="334">1.06026</example>
+        <example count="327">0.9051</example>
+        <example count="324">0.95682</example>
+        <example count="319">1.21542</example>
+        <example count="308">1.1637</example>
+        <example count="305">1.18956</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511987.v2.p3.c1" var_name="HDLSIU41" calculated_type="decimal" units="mmol/L" reported_type="string">
+    <description>Re-Calibrated HDL Cholesterol In mmol/L [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4927</male>
+          <female>6059</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="10986" nulls="87" mean="1.289" sd="0.4276" median="1.215" min="0.2586" max="4.526"/>
+        <example count="351">1.0344</example>
+        <example count="351">1.08612</example>
+        <example count="336">1.11198</example>
+        <example count="323">1.13784</example>
+        <example count="321">0.9051</example>
+        <example count="317">1.06026</example>
+        <example count="314">1.21542</example>
+        <example count="313">0.95682</example>
+        <example count="297">1.1637</example>
+        <example count="294">1.00854</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511987.v2.p3.c2" var_name="HDLSIU41" calculated_type="decimal" units="mmol/L" reported_type="string">
+    <description>Re-Calibrated HDL Cholesterol In mmol/L [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>138</male>
+          <female>307</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="445" nulls="7" mean="1.342" sd="0.4123" median="1.267" min="0.5431" max="3.026"/>
+        <example count="18">1.08612</example>
+        <example count="18">1.11198</example>
+        <example count="18">1.0344</example>
+        <example count="17">1.39644</example>
+        <example count="17">1.06026</example>
+        <example count="15">1.24128</example>
+        <example count="15">0.93096</example>
+        <example count="15">1.13784</example>
+        <example count="14">1.18956</example>
+        <example count="13">1.60332</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511988.v2.p3" var_name="LDLSIU41" calculated_type="decimal" units="mmol/L" reported_type="string">
+    <description>Re-Calibrated LDL Cholesterol In mmol/L [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4973</male>
+          <female>6273</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11246" nulls="279" mean="3.171" sd="0.866" median="3.124" min="0.1914" max="11.22"/>
+        <example count="48">2.875632</example>
+        <example count="38">2.880804</example>
+        <example count="37">2.942868</example>
+        <example count="36">2.94804</example>
+        <example count="36">2.668752</example>
+        <example count="36">3.346284</example>
+        <example count="35">2.901492</example>
+        <example count="35">2.968728</example>
+        <example count="35">3.18078</example>
+        <example count="35">2.927352</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511988.v2.p3.c1" var_name="LDLSIU41" calculated_type="decimal" units="mmol/L" reported_type="string">
+    <description>Re-Calibrated LDL Cholesterol In mmol/L [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4838</male>
+          <female>5968</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="10806" nulls="267" mean="3.168" sd="0.866" median="3.119" min="0.1914" max="11.22"/>
+        <example count="46">2.875632</example>
+        <example count="36">2.880804</example>
+        <example count="36">3.346284</example>
+        <example count="35">2.942868</example>
+        <example count="35">2.94804</example>
+        <example count="35">2.668752</example>
+        <example count="34">2.901492</example>
+        <example count="33">3.098028</example>
+        <example count="33">2.927352</example>
+        <example count="33">3.366972</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511988.v2.p3.c2" var_name="LDLSIU41" calculated_type="decimal" units="mmol/L" reported_type="string">
+    <description>Re-Calibrated LDL Cholesterol In mmol/L [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>135</male>
+          <female>305</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="440" nulls="12" mean="3.239" sd="0.8653" median="3.191" min="0.843" max="6.605"/>
+        <example count="5">2.704956</example>
+        <example count="5">3.082512</example>
+        <example count="5">3.341112</example>
+        <example count="4">2.787708</example>
+        <example count="4">3.863484</example>
+        <example count="4">3.408348</example>
+        <example count="3">3.263532</example>
+        <example count="3">3.072168</example>
+        <example count="3">2.337744</example>
+        <example count="3">2.441184</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511989.v2.p3" var_name="TRGSIU41" calculated_type="decimal" reported_type="string">
+    <description>V4 Triglycerides In SI Units [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5065</male>
+          <female>6366</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11431" nulls="94" mean="1.623" sd="0.9628" median="1.377" min="0.2258" max="13.34"/>
+        <example count="105">1.09513</example>
+        <example count="100">1.20803</example>
+        <example count="100">1.23061</example>
+        <example count="98">1.06126</example>
+        <example count="98">1.32093</example>
+        <example count="97">1.21932</example>
+        <example count="95">1.07255</example>
+        <example count="95">1.15158</example>
+        <example count="94">1.10642</example>
+        <example count="94">0.85804</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511989.v2.p3.c1" var_name="TRGSIU41" calculated_type="decimal" reported_type="string">
+    <description>V4 Triglycerides In SI Units [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4927</male>
+          <female>6059</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="10986" nulls="87" mean="1.63" sd="0.9683" median="1.389" min="0.2258" max="13.34"/>
+        <example count="100">1.09513</example>
+        <example count="99">1.20803</example>
+        <example count="96">1.06126</example>
+        <example count="96">1.32093</example>
+        <example count="92">1.23061</example>
+        <example count="91">1.16287</example>
+        <example count="91">1.21932</example>
+        <example count="91">1.15158</example>
+        <example count="90">0.85804</example>
+        <example count="90">0.98223</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511989.v2.p3.c2" var_name="TRGSIU41" calculated_type="decimal" reported_type="string">
+    <description>V4 Triglycerides In SI Units [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>138</male>
+          <female>307</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="445" nulls="7" mean="1.437" sd="0.7947" median="1.231" min="0.2935" max="6.548"/>
+        <example count="9">1.0161</example>
+        <example count="8">0.93707</example>
+        <example count="8">1.23061</example>
+        <example count="8">1.00481</example>
+        <example count="6">1.19674</example>
+        <example count="6">1.21932</example>
+        <example count="6">0.76772</example>
+        <example count="6">1.07255</example>
+        <example count="5">1.09513</example>
+        <example count="5">1.52415</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511996.v2.p3" var_name="V4AGE41" calculated_type="integer" reported_type="string">
+    <description>Age At Visit 4 [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5103</male>
+          <female>6422</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11525" nulls="0" mean="62.82" sd="5.674" median="62" min="52" max="75"/>
+        <example count="674">57</example>
+        <example count="654">58</example>
+        <example count="647">55</example>
+        <example count="643">56</example>
+        <example count="638">60</example>
+        <example count="635">61</example>
+        <example count="632">59</example>
+        <example count="624">62</example>
+        <example count="610">65</example>
+        <example count="582">63</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511996.v2.p3.c1" var_name="V4AGE41" calculated_type="integer" reported_type="string">
+    <description>Age At Visit 4 [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4964</male>
+          <female>6109</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11073" nulls="0" mean="62.87" sd="5.674" median="63" min="52" max="75"/>
+        <example count="640">57</example>
+        <example count="625">58</example>
+        <example count="617">55</example>
+        <example count="615">56</example>
+        <example count="614">60</example>
+        <example count="605">59</example>
+        <example count="605">61</example>
+        <example count="596">62</example>
+        <example count="586">65</example>
+        <example count="562">63</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511996.v2.p3.c2" var_name="V4AGE41" calculated_type="integer" reported_type="string">
+    <description>Age At Visit 4 [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>139</male>
+          <female>313</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="452" nulls="0" mean="61.56" sd="5.527" median="61" min="53" max="73"/>
+        <example count="34">57</example>
+        <example count="33">54</example>
+        <example count="30">61</example>
+        <example count="30">55</example>
+        <example count="29">58</example>
+        <example count="28">56</example>
+        <example count="28">62</example>
+        <example count="27">59</example>
+        <example count="25">67</example>
+        <example count="24">65</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511998.v2.p3" var_name="V4CENTER" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Center For Visit 4 Exam [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5103</male>
+          <female>6422</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11525" nulls="0" mean_count="2881" sd="414.4" median_count="2986" min_count="2323" max_count="3230"/>
+        <enum code="M" count="3230">Minneapolis Townships, MN</enum>
+        <enum code="W" count="3159">Washington County, MD</enum>
+        <enum code="F" count="2813">Forsyth County, NC</enum>
+        <enum code="J" count="2323">Jackson City, MS</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511998.v2.p3.c1" var_name="V4CENTER" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Center For Visit 4 Exam [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4964</male>
+          <female>6109</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11073" nulls="0" mean_count="2768" sd="463.8" median_count="2915" min_count="2117" max_count="3127"/>
+        <enum code="M" count="3127">Minneapolis Townships, MN</enum>
+        <enum code="W" count="3072">Washington County, MD</enum>
+        <enum code="F" count="2757">Forsyth County, NC</enum>
+        <enum code="J" count="2117">Jackson City, MS</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00511998.v2.p3.c2" var_name="V4CENTER" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Center For Visit 4 Exam [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>139</male>
+          <female>313</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="452" nulls="0" mean_count="113" sd="65" median_count="95" min_count="56" max_count="206"/>
+        <enum code="J" count="206">Jackson City, MS</enum>
+        <enum code="M" count="103">Minneapolis Townships, MN</enum>
+        <enum code="W" count="87">Washington County, MD</enum>
+        <enum code="F" count="56">Forsyth County, NC</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00512028.v2.p3" var_name="PRVCHD43" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Prevalent Coronary Heart Disease At V4, Definition 3 [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5013</male>
+          <female>6287</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11300" nulls="225" mean_count="5650" sd="6604" median_count="5650" min_count="980" max_count="10320"/>
+        <enum code="0" count="10320">No</enum>
+        <enum code="1" count="980">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00512028.v2.p3.c1" var_name="PRVCHD43" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Prevalent Coronary Heart Disease At V4, Definition 3 [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4877</male>
+          <female>5979</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="10856" nulls="217" mean_count="5428" sd="6323" median_count="5428" min_count="957" max_count="9899"/>
+        <enum code="0" count="9899">No</enum>
+        <enum code="1" count="957">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00512028.v2.p3.c2" var_name="PRVCHD43" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Prevalent Coronary Heart Disease At V4, Definition 3 [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>136</male>
+          <female>308</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="444" nulls="8" mean_count="222" sd="281.4" median_count="222" min_count="23" max_count="421"/>
+        <enum code="0" count="421">No</enum>
+        <enum code="1" count="23">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00512029.v2.p3" var_name="PRVSTR41" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Prevalent Stroke At V4 [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5096</male>
+          <female>6405</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11501" nulls="24" mean_count="5751" sd="7751" median_count="5751" min_count="270" max_count="11231"/>
+        <enum code="0" count="11231">No</enum>
+        <enum code="1" count="270">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00512029.v2.p3.c1" var_name="PRVSTR41" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Prevalent Stroke At V4 [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4957</male>
+          <female>6093</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11050" nulls="23" mean_count="5525" sd="7449" median_count="5525" min_count="258" max_count="10792"/>
+        <enum code="0" count="10792">No</enum>
+        <enum code="1" count="258">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00512029.v2.p3.c2" var_name="PRVSTR41" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Prevalent Stroke At V4 [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>139</male>
+          <female>312</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="451" nulls="1" mean_count="225.5" sd="301.9" median_count="225.5" min_count="12" max_count="439"/>
+        <enum code="0" count="439">No</enum>
+        <enum code="1" count="12">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00512030.v2.p3" var_name="HYPTMDCODE41" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Hypertension Lowering Medication Within Past 2 Weeks (V4) [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5103</male>
+          <female>6422</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11525" nulls="0" mean_count="5763" sd="999.1" median_count="5763" min_count="5056" max_count="6469"/>
+        <enum code="0" count="6469">No</enum>
+        <enum code="1" count="5056">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00512030.v2.p3.c1" var_name="HYPTMDCODE41" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Hypertension Lowering Medication Within Past 2 Weeks (V4) [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4964</male>
+          <female>6109</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11073" nulls="0" mean_count="5537" sd="948.2" median_count="5537" min_count="4866" max_count="6207"/>
+        <enum code="0" count="6207">No</enum>
+        <enum code="1" count="4866">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00512030.v2.p3.c2" var_name="HYPTMDCODE41" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Hypertension Lowering Medication Within Past 2 Weeks (V4) [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>139</male>
+          <female>313</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="452" nulls="0" mean_count="226" sd="50.91" median_count="226" min_count="190" max_count="262"/>
+        <enum code="0" count="262">No</enum>
+        <enum code="1" count="190">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00512034.v2.p3" var_name="CHOLMDCODE41" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Cholesterol Lowering Medication Within 2wks: Using 2004 Med Code -V3 [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5103</male>
+          <female>6422</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11525" nulls="0" mean_count="3842" sd="5242" median_count="1656" min_count="46" max_count="9823"/>
+        <enum code="0" count="9823">No</enum>
+        <enum code="1" count="1656">Yes</enum>
+        <enum code="T" count="46">Missing</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00512034.v2.p3.c1" var_name="CHOLMDCODE41" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Cholesterol Lowering Medication Within 2wks: Using 2004 Med Code -V3 [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4964</male>
+          <female>6109</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11073" nulls="0" mean_count="3691" sd="5018" median_count="1615" min_count="44" max_count="9414"/>
+        <enum code="0" count="9414">No</enum>
+        <enum code="1" count="1615">Yes</enum>
+        <enum code="T" count="44">Missing</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00512034.v2.p3.c2" var_name="CHOLMDCODE41" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Cholesterol Lowering Medication Within 2wks: Using 2004 Med Code -V3 [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>139</male>
+          <female>313</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="452" nulls="0" mean_count="150.7" sd="224.6" median_count="41" min_count="2" max_count="409"/>
+        <enum code="0" count="409">No</enum>
+        <enum code="1" count="41">Yes</enum>
+        <enum code="T" count="2">Missing</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00512036.v2.p3" var_name="BMI41" calculated_type="decimal" units="Kg/M2" reported_type="string">
+    <description>Body Mass Index In Kg/M**2 [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5083</male>
+          <female>6405</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11488" nulls="37" mean="28.83" sd="5.62" median="28.02" min="13.52" max="59.23"/>
+        <example count="17">23.72836735</example>
+        <example count="14">26.896180742</example>
+        <example count="13">26.737031744</example>
+        <example count="13">24.806763864</example>
+        <example count="12">27.174239422</example>
+        <example count="12">24.024045088</example>
+        <example count="12">31.565656566</example>
+        <example count="12">27.033676671</example>
+        <example count="11">26.1197699</example>
+        <example count="11">27.312056634</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00512036.v2.p3.c1" var_name="BMI41" calculated_type="decimal" units="Kg/M2" reported_type="string">
+    <description>Body Mass Index In Kg/M**2 [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4945</male>
+          <female>6092</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11037" nulls="36" mean="28.81" sd="5.608" median="28" min="13.52" max="59.23"/>
+        <example count="17">23.72836735</example>
+        <example count="14">26.896180742</example>
+        <example count="12">27.174239422</example>
+        <example count="12">27.033676671</example>
+        <example count="12">24.806763864</example>
+        <example count="12">26.737031744</example>
+        <example count="12">24.024045088</example>
+        <example count="11">25.777625021</example>
+        <example count="11">27.312056634</example>
+        <example count="11">24.157390229</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00512036.v2.p3.c2" var_name="BMI41" calculated_type="decimal" units="Kg/M2" reported_type="string">
+    <description>Body Mass Index In Kg/M**2 [Derived Variable Dataset. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>138</male>
+          <female>313</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="451" nulls="1" mean="29.37" sd="5.879" median="28.57" min="16.81" max="55.73"/>
+        <example count="3">28.685144681</example>
+        <example count="2">30.309958293</example>
+        <example count="2">28.578101185</example>
+        <example count="2">29.846345261</example>
+        <example count="2">23.609195953</example>
+        <example count="2">27.538762107</example>
+        <example count="2">34.194808702</example>
+        <example count="2">32.956548339</example>
+        <example count="2">20.861923404</example>
+        <example count="2">30.778701139</example>
+      </stats>
+    </total>
+  </variable>
+</data_table>

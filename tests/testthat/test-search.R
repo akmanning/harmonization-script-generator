@@ -66,3 +66,39 @@ test_that("get_variable_detail errors clearly on an unknown phv_id", {
     expect_error(get_variable_detail("phv99999999.v1.p1"), "No variable with phv_id")
   })
 })
+
+test_that("list_datasets returns a study's datasets ordered by name", {
+  with_temp_catalog({
+    ingest_study(fixture_dir(), "phs000280.v9.p3", source = "local")
+    ds <- list_datasets("phs000280.v9.p3")
+    expect_true(all(c("accession", "name") %in% names(ds)))
+    expect_true(all(c("ANTA", "DERIVE13") %in% ds$name))
+    expect_equal(ds$name, sort(ds$name))
+    expect_equal(nrow(list_datasets("phs999999.v1.p1")), 0)
+    # NULL study lists everything
+    expect_gte(nrow(list_datasets()), nrow(ds))
+  })
+})
+
+test_that("enum_codes_for_base finds total-group codes from any accession form", {
+  with_temp_catalog({
+    ingest_study(fixture_dir(), "phs000280.v9.p3", source = "local")
+    fast <- search_variables("FAST0802")
+    base <- fast$phv_base[fast$var_name == "FAST0802"][1]
+    codes <- enum_codes_for_base(base)
+    expect_setequal(codes, c("0", "1", "T"))
+    # a full versioned accession reduces to the same base
+    expect_setequal(enum_codes_for_base(paste0(base, ".v1.p3")), codes)
+    expect_length(enum_codes_for_base("phv99999999"), 0)
+  })
+})
+
+test_that("list_variable_types returns the catalog's distinct types", {
+  with_temp_catalog({
+    ingest_study(fixture_dir(), "phs000280.v9.p3", source = "local")
+    types <- list_variable_types("phs000280.v9.p3")
+    expect_gt(length(types), 0)
+    expect_equal(types, sort(unique(types)))
+    expect_equal(list_variable_types("phs999999.v1.p1"), character(0))
+  })
+})

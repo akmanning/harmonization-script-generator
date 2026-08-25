@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="varreports_v3.xsl"?>
+<data_table name="MSRD04" dataset_id="pht004136.v4" study_name="Atherosclerosis Risk in Communities (ARIC) Cohort" study_id="phs000280.v9" participant_set="3" date_created="2025/09/22">
+  <description/>
+  <variable id="phv00208322.v4.p3" var_name="SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>De-identified ARIC subject ID [Medication Survey Form, MSRD04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5103</male>
+          <female>6422</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11525" nulls="0"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00208322.v4.p3.c1" var_name="SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>De-identified ARIC subject ID [Medication Survey Form, MSRD04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4964</male>
+          <female>6109</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11073" nulls="0"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00208322.v4.p3.c2" var_name="SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>De-identified ARIC subject ID [Medication Survey Form, MSRD04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>139</male>
+          <female>313</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="452" nulls="0"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00549995.v1.p3" var_name="VISIT" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Visit [Medication Survey Form, MSRD04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5103</male>
+          <female>6422</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11525" nulls="0" mean_count="11525" median_count="11525" min_count="11525" max_count="11525"/>
+        <enum code="V4" count="11525">Visit 4</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00549995.v1.p3.c1" var_name="VISIT" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Visit [Medication Survey Form, MSRD04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4964</male>
+          <female>6109</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11073" nulls="0" mean_count="11073" median_count="11073" min_count="11073" max_count="11073"/>
+        <enum code="V4" count="11073">Visit 4</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00549995.v1.p3.c2" var_name="VISIT" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Visit [Medication Survey Form, MSRD04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>139</male>
+          <female>313</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="452" nulls="0" mean_count="452" median_count="452" min_count="452" max_count="452"/>
+        <enum code="V4" count="452">Visit 4</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00208225.v3.p3" var_name="MSRD1" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Reception]. Did you bring all the medications you used in the past two weeks, or their containers? Q1 [Medication Survey Form, MSRD04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5094</male>
+          <female>6421</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11515" nulls="10" mean_count="3838" sd="4002" median_count="1739" min_count="1323" max_count="8453"/>
+        <enum code="Y" count="8453">Yes, all</enum>
+        <enum code="N" count="1739">No</enum>
+        <enum code="S" count="1323">Some of them</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00208225.v3.p3.c1" var_name="MSRD1" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Reception]. Did you bring all the medications you used in the past two weeks, or their containers? Q1 [Medication Survey Form, MSRD04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4956</male>
+          <female>6108</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11064" nulls="9" mean_count="3688" sd="3875" median_count="1645" min_count="1262" max_count="8157"/>
+        <enum code="Y" count="8157">Yes, all</enum>
+        <enum code="N" count="1645">No</enum>
+        <enum code="S" count="1262">Some of them</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00208225.v3.p3.c2" var_name="MSRD1" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Reception]. Did you bring all the medications you used in the past two weeks, or their containers? Q1 [Medication Survey Form, MSRD04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>138</male>
+          <female>313</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="451" nulls="1" mean_count="150.3" sd="127.2" median_count="94" min_count="61" max_count="296"/>
+        <enum code="Y" count="296">Yes, all</enum>
+        <enum code="N" count="94">No</enum>
+        <enum code="S" count="61">Some of them</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00208226.v3.p3" var_name="MSRD2" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Reception]. Is this because you forgot, because you have not taken any medications at all in the last two weeks, or because you could not bring your medications? Q2 [Medication Survey Form, MSRD04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>980</male>
+          <female>757</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="1737" nulls="9788" mean_count="868.5" sd="256.7" median_count="868.5" min_count="687" max_count="1050"/>
+        <enum code="F" count="1050">Forgot or was unable to bring medications</enum>
+        <enum code="T" count="687">Took no medications</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00208226.v3.p3.c1" var_name="MSRD2" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Reception]. Is this because you forgot, because you have not taken any medications at all in the last two weeks, or because you could not bring your medications? Q2 [Medication Survey Form, MSRD04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>935</male>
+          <female>708</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="1643" nulls="9430" mean_count="821.5" sd="236.9" median_count="821.5" min_count="654" max_count="989"/>
+        <enum code="F" count="989">Forgot or was unable to bring medications</enum>
+        <enum code="T" count="654">Took no medications</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00208226.v3.p3.c2" var_name="MSRD2" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Reception]. Is this because you forgot, because you have not taken any medications at all in the last two weeks, or because you could not bring your medications? Q2 [Medication Survey Form, MSRD04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>45</male>
+          <female>49</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="94" nulls="358" mean_count="47" sd="19.8" median_count="47" min_count="33" max_count="61"/>
+        <enum code="F" count="61">Forgot or was unable to bring medications</enum>
+        <enum code="T" count="33">Took no medications</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00208302.v3.p3" var_name="MSRD24G" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Interview]. Were any of the medications you took during the past two weeks for: diabetes or high blood sugar. Q24g [Medication Survey Form, MSRD04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4631</male>
+          <female>6187</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="10818" nulls="707" mean_count="3606" sd="5291" median_count="1132" min_count="5" max_count="9681"/>
+        <enum code="N" count="9681">No</enum>
+        <enum code="Y" count="1132">Yes</enum>
+        <enum code="U" count="5">Unknown</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00208302.v3.p3.c1" var_name="MSRD24G" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Interview]. Were any of the medications you took during the past two weeks for: diabetes or high blood sugar. Q24g [Medication Survey Form, MSRD04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4512</male>
+          <female>5888</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="10400" nulls="673" mean_count="3467" sd="5081" median_count="1095" min_count="5" max_count="9300"/>
+        <enum code="N" count="9300">No</enum>
+        <enum code="Y" count="1095">Yes</enum>
+        <enum code="U" count="5">Unknown</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00208302.v3.p3.c2" var_name="MSRD24G" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Interview]. Were any of the medications you took during the past two weeks for: diabetes or high blood sugar. Q24g [Medication Survey Form, MSRD04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>119</male>
+          <female>299</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="418" nulls="34" mean_count="209" sd="243.2" median_count="209" min_count="37" max_count="381"/>
+        <enum code="N" count="381">No</enum>
+        <enum code="Y" count="37">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+</data_table>

@@ -83,3 +83,67 @@ get_variable_detail <- function(phv_id, con = NULL) {
     consent_stats = DBI::dbGetQuery(con, "SELECT * FROM variable_consent_stats WHERE phv_id = ?;", params = list(phv_id))
   )
 }
+
+#' List a study's datasets (for the search UI's dataset filter)
+#'
+#' @param study_accession optional study accession to restrict to
+#' @param con optional open catalog connection; defaults to a fresh [open_catalog_db()]
+#' @return data.frame with `accession` and `name`, ordered by name
+#' @export
+list_datasets <- function(study_accession = NULL, con = NULL) {
+  own_con <- is.null(con)
+  if (own_con) con <- open_catalog_db()
+  if (own_con) on.exit(DBI::dbDisconnect(con), add = TRUE)
+  if (is.null(study_accession)) {
+    DBI::dbGetQuery(con, "SELECT accession, name FROM datasets ORDER BY name;")
+  } else {
+    DBI::dbGetQuery(
+      con, "SELECT accession, name FROM datasets WHERE study_accession = ? ORDER BY name;",
+      params = list(study_accession)
+    )
+  }
+}
+
+#' Observed enum codes for a variable, looked up by base phv accession
+#'
+#' Rule proposals ([propose_rule()]) need the codes observed for a mapping
+#' row's source variable; the mapping's `variable_accession` version may lag
+#' the catalog's, so the lookup joins on the version-independent `phv_base`.
+#'
+#' @param phv_base base phv accession, e.g. `"phv00204871"` (a full versioned
+#'   accession is accepted and reduced to its base)
+#' @param con optional open catalog connection; defaults to a fresh [open_catalog_db()]
+#' @return character vector of codes from the total consent group (may be empty)
+#' @export
+enum_codes_for_base <- function(phv_base, con = NULL) {
+  own_con <- is.null(con)
+  if (own_con) con <- open_catalog_db()
+  if (own_con) on.exit(DBI::dbDisconnect(con), add = TRUE)
+  base <- sub("\\..*$", "", trimws(phv_base))
+  DBI::dbGetQuery(
+    con,
+    "SELECT e.code FROM variable_enums e
+     JOIN variables v ON v.phv_id = e.phv_id
+     WHERE v.phv_base = ? AND e.consent_group = 'total';",
+    params = list(base)
+  )$code
+}
+
+#' Distinct variable types present in the catalog (for the search type filter)
+#' @param study_accession optional study accession to restrict to
+#' @param con optional open catalog connection; defaults to a fresh [open_catalog_db()]
+#' @return sorted character vector of non-null `type` values
+#' @export
+list_variable_types <- function(study_accession = NULL, con = NULL) {
+  own_con <- is.null(con)
+  if (own_con) con <- open_catalog_db()
+  if (own_con) on.exit(DBI::dbDisconnect(con), add = TRUE)
+  if (is.null(study_accession)) {
+    sort(DBI::dbGetQuery(con, "SELECT DISTINCT type FROM variables WHERE type IS NOT NULL;")$type)
+  } else {
+    sort(DBI::dbGetQuery(
+      con, "SELECT DISTINCT type FROM variables WHERE type IS NOT NULL AND study_accession = ?;",
+      params = list(study_accession)
+    )$type)
+  }
+}
