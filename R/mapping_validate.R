@@ -51,6 +51,8 @@ validate_mapping <- function(parsed, definition, con = NULL, study_accession = N
     if (has_source_type) check_row_unmapped_variable(mapping, exam) else NULL,
     if (definition_ok) check_definition_orphans(mapping, definition, exam, cols) else definition_skip_note,
     if (definition_ok) check_definition_coverage(mapping, definition, exam, cols) else NULL,
+    if (definition_ok) check_category_coverage(mapping, definition, exam, cols) else NULL,
+    check_category_known(mapping, definition, exam),
     check_final_name_unique(mapping, exam, cols),
     check_final_name_valid_r(mapping, exam),
     check_note_flags(mapping, exam)
@@ -284,18 +286,105 @@ check_definition_orphans <- function(mapping, definition, exam, cols) {
   )
 }
 
+#' Final names usable for coverage (helper/merge_key rows never produce a
+#' final column)
+#' @keywords internal
+#' @noRd
+covered_final_names <- function(mapping, cols) {
+  excluded <- if ("source_type" %in% cols) mapping$source_type %in% c("helper", "merge_key") else FALSE
+  has_name <- !is.na(mapping$final_variable_name) & nzchar(trimws(mapping$final_variable_name))
+  trimws(mapping$final_variable_name[!excluded & has_name])
+}
+
+#' Per-variable coverage warnings for the definition's UNCATEGORIZED
+#' variables; categorized variables are summarized per category by
+#' [check_category_coverage()] instead (milestone 10), so a legacy
+#' uncategorized definition behaves exactly as before.
 #' @keywords internal
 #' @noRd
 check_definition_coverage <- function(mapping, definition, exam, cols) {
-  excluded <- if ("source_type" %in% cols) mapping$source_type %in% c("helper", "merge_key") else FALSE
-  has_name <- !is.na(mapping$final_variable_name) & nzchar(trimws(mapping$final_variable_name))
-  mapped_names <- trimws(mapping$final_variable_name[!excluded & has_name])
-  valid_names <- definition_names_for_exam(definition, exam)
+  mapped_names <- covered_final_names(mapping, cols)
+  var_category <- vapply(definition$variables, function(v) v$category %||% NA_character_, character(1))
+  valid_names <- definition_names_for_exam(definition, exam)[is.na(var_category)]
   uncovered <- setdiff(valid_names, mapped_names)
   if (length(uncovered) == 0) return(empty_findings())
   new_finding(
     "definition_uncovered_variable", "warning", exam = exam, column = "final_variable_name",
     message = sprintf("target variable '%s' is not covered by any mapping row for this exam", uncovered)
+  )
+}
+
+#' Per-category coverage of a categorized definition (milestone 10, D14):
+#' one warning per incompletely covered category ("category anthropometry:
+#' 0/6 variables mapped ..."), instead of a wall of per-variable misses. The
+#' core category is auto-generated (D15) and always treated as satisfied.
+#' @keywords internal
+#' @noRd
+check_category_coverage <- function(mapping, definition, exam, cols) {
+  var_category <- vapply(definition$variables, function(v) v$category %||% NA_character_, character(1))
+  categories <- setdiff(unique(var_category[!is.na(var_category)]), CORE_CATEGORY_NAME)
+  if (length(categories) == 0) return(empty_findings())
+
+  mapped_names <- covered_final_names(mapping, cols)
+  expanded <- definition_names_for_exam(definition, exam)
+
+  findings <- empty_findings()
+  for (category in categories) {
+    targets <- expanded[!is.na(var_category) & var_category == category]
+    missing <- setdiff(targets, mapped_names)
+    if (length(missing) == 0) next
+    findings <- bind_findings(findings, new_finding(
+      "category_uncovered", "warning", exam = exam, column = "final_variable_name",
+      message = sprintf(
+        "category %s: %d/%d variables mapped for this exam (missing: %s)",
+        category, length(targets) - length(missing), length(targets),
+        paste(missing, collapse = ", ")
+      )
+    ))
+  }
+  findings
+}
+
+#' Mapping categories must exist in the active definition, and only the
+#' app's own auto-generated rows (marked with [CORE_MAPPING_NOTE]) may claim
+#' the core dbGAP_variables category (D14/D15).
+#' @keywords internal
+#' @noRd
+check_category_known <- function(mapping, definition, exam) {
+  category <- trimws(mapping$category)
+  has_category <- !is.na(category) & nzchar(category)
+  if (!any(has_category)) return(empty_findings())
+
+  known <- tryCatch(definition_categories(definition), error = function(e) character(0))
+  note <- mapping$note
+  is_auto_core <- !is.na(note) & startsWith(trimws(note), CORE_MAPPING_NOTE)
+
+  unknown <- has_category & !(category %in% known)
+  user_core <- has_category & category == CORE_CATEGORY_NAME & !is_auto_core
+
+  bind_findings(
+    if (any(unknown)) {
+      r <- which(unknown)
+      new_finding(
+        "category_unknown", "error", exam = exam, row = r, column = "category",
+        message = sprintf(
+          "mapping category '%s' is not a category of the active definition%s",
+          category[r],
+          if (length(known) == 0) " (the definition has no categorized variables)" else
+            sprintf(" (known: %s)", paste(known, collapse = ", "))
+        )
+      )
+    } else NULL,
+    if (any(user_core)) {
+      r <- which(user_core)
+      new_finding(
+        "category_core_user_supplied", "error", exam = exam, row = r, column = "category",
+        message = sprintf(
+          "rows for the core '%s' category are auto-generated from the project configuration (D15); remove them from the uploaded CSV",
+          CORE_CATEGORY_NAME
+        )
+      )
+    } else NULL
   )
 }
 

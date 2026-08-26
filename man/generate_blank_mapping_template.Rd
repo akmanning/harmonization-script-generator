@@ -8,7 +8,8 @@ generate_blank_mapping_template(
   definition,
   exam,
   accession = NA_character_,
-  cohort_label = NA_character_
+  cohort_label = NA_character_,
+  category = NULL
 )
 }
 \arguments{
@@ -17,6 +18,11 @@ generate_blank_mapping_template(
 \item{exam}{exam number to expand exam-specific variable names for}
 
 \item{accession, cohort_label}{optional values to pre-fill in every row}
+
+\item{category}{optional category (D14): restrict the template to the
+definition variables of that category, with the \code{category} column
+pre-filled; \code{NULL} (default) covers the whole definition (pre-filling
+each variable's own category, when it has one)}
 }
 \value{
 a data.frame with exactly \link{MAPPING_CSV_COLUMNS}

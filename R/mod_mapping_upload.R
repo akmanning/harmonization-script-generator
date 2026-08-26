@@ -18,8 +18,11 @@ mod_mapping_upload_ui <- function(id) {
         bslib::card(
           bslib::card_header("Upload exam mapping CSVs"),
           uiOutput(ns("gate")),
-          fileInput(ns("files"), "Mapping CSVs (exam inferred from each filename)",
+          fileInput(ns("files"), "Mapping CSVs (exam and category inferred from each filename)",
                     multiple = TRUE, accept = ".csv"),
+          helpText("Several files per exam are allowed - one per category ",
+                   "(named '..._exam<N>_<category>.csv' or carrying a 'category' column); ",
+                   "they compose into one study mapping per exam."),
           uiOutput(ns("upload_summary"))
         )
       ),
@@ -28,6 +31,7 @@ mod_mapping_upload_ui <- function(id) {
         bslib::card(
           bslib::card_header("Blank mapping template (from the active definition)"),
           numericInput(ns("template_exam"), "Exam number", value = 1, min = 1, step = 1),
+          uiOutput(ns("template_category_ui")),
           downloadButton(ns("template_download"), "Download blank template", class = "btn-sm")
         )
       )
@@ -69,22 +73,40 @@ mod_mapping_upload_server <- function(id, state) {
         return()
       }
       mappings <- state$mappings()
+      touched_exams <- character(0)
       for (i in seq_len(nrow(input$files))) {
         name <- input$files$name[i]
         staged <- file.path(work_dir, name)
         file.copy(input$files$datapath[i], staged, overwrite = TRUE)
-        entry <- notify_errors({
+        slice <- notify_errors({
           parsed <- parse_mapping_csv(staged)
           if (is.na(parsed$exam)) {
             stop("Could not infer an exam number from '", name,
                  "' - include 'Exam_<N>' in the filename.", call. = FALSE)
+          }
+          if (identical(parsed$category, CORE_CATEGORY_NAME)) {
+            stop("'", name, "' claims the core '", CORE_CATEGORY_NAME,
+                 "' category, whose rows are auto-generated from the project ",
+                 "configuration (D15) - remove the category or the file.", call. = FALSE)
           }
           list(
             name = name, path = staged, parsed = parsed,
             validation = validate_mapping(parsed, definition)
           )
         })
-        if (!is.null(entry)) mappings[[as.character(entry$parsed$exam)]] <- entry
+        if (is.null(slice)) next
+        exam <- as.character(slice$parsed$exam)
+        slices <- if (is.null(mappings[[exam]])) list() else entry_slices(mappings[[exam]])
+        slices[[mapping_slice_key(slice$parsed)]] <- slice
+        mappings[[exam]] <- list(slices = slices, path = slice$path, parsed = slice$parsed)
+        touched_exams <- union(touched_exams, exam)
+      }
+      # compose each touched exam's slices into its study mapping
+      for (exam in touched_exams) {
+        entry <- notify_errors(compose_mapping_entry(
+          mappings[[exam]]$slices, definition, state$config(), exam, dir = work_dir
+        ))
+        if (!is.null(entry)) mappings[[exam]] <- entry
       }
       state$mappings(mappings)
     })
@@ -99,17 +121,40 @@ mod_mapping_upload_server <- function(id, state) {
       mappings <- state$mappings()
       if (length(mappings) == 0) return(NULL)
       exams <- names(mappings)[order(suppressWarnings(as.numeric(names(mappings))))]
+      status_line <- function(label, name, parsed, validation) {
+        counts <- summarize_findings(validation$findings)
+        tags$li(
+          sprintf("%s (%s): %d rows - %s; %d errors, %d warnings, %d info",
+                  label, name, nrow(parsed$data),
+                  if (validation$valid) "PASS" else "FAIL",
+                  counts[["error"]], counts[["warning"]], counts[["info"]]),
+          class = if (validation$valid) "text-success" else "text-danger"
+        )
+      }
       tags$ul(lapply(exams, function(exam) {
         m <- mappings[[exam]]
-        counts <- summarize_findings(m$validation$findings)
-        tags$li(
-          sprintf("Exam %s (%s): %d rows - %s; %d errors, %d warnings, %d info",
-                  exam, m$name, nrow(m$parsed$data),
-                  if (m$validation$valid) "PASS" else "FAIL",
-                  counts[["error"]], counts[["warning"]], counts[["info"]]),
-          class = if (m$validation$valid) "text-success" else "text-danger"
+        slices <- m$slices %||% list()
+        if (length(slices) == 1 && names(slices) == UNCATEGORIZED_SLICE) {
+          return(status_line(paste("Exam", exam), m$name, m$parsed, m$validation))
+        }
+        tagList(
+          status_line(paste("Exam", exam, "(composed)"), m$name, m$parsed, m$validation),
+          tags$ul(lapply(names(slices), function(key) {
+            s <- slices[[key]]
+            status_line(key, s$name, s$parsed, s$validation)
+          }))
         )
       }))
+    })
+
+    output$template_category_ui <- renderUI({
+      def <- state$definition()
+      if (is.null(def)) return(NULL)
+      cats <- tryCatch(definition_categories(def), error = function(e) character(0))
+      cats <- setdiff(cats, CORE_CATEGORY_NAME) # core rows are auto-generated (D15)
+      if (length(cats) == 0) return(NULL)
+      selectInput(session$ns("template_category"), "Category",
+                  choices = c("(whole definition)" = "", cats))
     })
 
     output$findings <- DT::renderDT({
@@ -123,14 +168,25 @@ mod_mapping_upload_server <- function(id, state) {
     })
 
     output$template_download <- downloadHandler(
-      filename = function() sprintf("mapping_template_exam%s.csv", input$template_exam),
+      filename = function() {
+        category <- input$template_category %||% ""
+        if (nzchar(category)) {
+          # matches the D14 filename convention so the template's category
+          # is re-inferred on upload even if the column is cleared
+          sprintf("mapping_template_exam%s_%s.csv", input$template_exam, category)
+        } else {
+          sprintf("mapping_template_exam%s.csv", input$template_exam)
+        }
+      },
       content = function(file) {
         req(state$definition())
         config <- state$config()
+        category <- input$template_category %||% ""
         write_blank_mapping_template(
           state$definition(), input$template_exam, file,
           accession = config$project$study_accession %||% NA_character_,
-          cohort_label = config$project$cohort_label %||% NA_character_
+          cohort_label = config$project$cohort_label %||% NA_character_,
+          category = if (nzchar(category)) category else NULL
         )
       }
     )

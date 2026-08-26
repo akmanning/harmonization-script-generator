@@ -149,13 +149,10 @@ mod_mapping_review_server <- function(id, state) {
           source_type = input$insert_source_type,
           note = if (nzchar(input$insert_note %||% "")) input$insert_note else NA_character_
         )
-        data <- rbind(m$parsed$data[, MAPPING_CSV_COLUMNS], row)
-        # write back the working copy, then re-parse + re-validate: generation
-        # reads the CSV from disk, so the file is always the source of truth
-        readr::write_csv(data, m$path, na = "")
-        parsed <- parse_mapping_csv(m$path)
-        list(name = m$name, path = m$path, parsed = parsed,
-             validation = validate_mapping(parsed, definition))
+        # the row goes into the exam's uncategorized slice (created on first
+        # use), which is rewritten on disk and recomposed - the file stays
+        # the source of truth for generation
+        mapping_entry_insert_row(m, row, definition, state$config())
       })
       if (is.null(updated)) return()
       mappings <- state$mappings()

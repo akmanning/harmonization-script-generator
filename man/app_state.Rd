@@ -26,8 +26,10 @@ category loads - a list of \verb{\{file, category_name, version\}} entries
 (D10), or \code{NULL} when the definition did not come from category files.
 \item \code{rules}/\code{rules_path}: the active cleaning-rule library (SPEC 5.3).
 \item \code{mappings}: named list keyed by exam; each entry is
-\code{list(name, path, parsed, validation)} where \code{path} always points at a
-CSV holding the \emph{current} rows (rows inserted in the Mapping review tab
-are written back to a working copy so generation re-parses the truth).
+\code{list(name, path, parsed, validation, slices)} where \code{path} always
+points at a CSV holding the \emph{current composed} rows (rows inserted in
+the Mapping review tab are written back to a working copy so generation
+re-parses the truth) and \code{slices} holds the per-category uploads that
+compose into it (milestone 10; see \code{\link[=compose_mapping_entry]{compose_mapping_entry()}}).
 }
 }

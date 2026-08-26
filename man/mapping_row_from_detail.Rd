@@ -10,7 +10,8 @@ mapping_row_from_detail(
   final_data_type,
   cohort_label = NA_character_,
   source_type = "dbgap_variable",
-  note = NA_character_
+  note = NA_character_,
+  category = NA_character_
 )
 }
 \arguments{
@@ -25,6 +26,8 @@ mapping_row_from_detail(
 \item{source_type}{mapping \code{source_type}, default \code{"dbgap_variable"}}
 
 \item{note}{optional free-text note}
+
+\item{category}{optional mapping category (D14)}
 }
 \value{
 a one-row data.frame with exactly \link{MAPPING_CSV_COLUMNS}

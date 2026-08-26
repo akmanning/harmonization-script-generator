@@ -4,13 +4,19 @@
 \alias{parse_mapping_csv}
 \title{Parse a variable mapping CSV (SPEC section 2.1)}
 \usage{
-parse_mapping_csv(path, exam = NULL)
+parse_mapping_csv(path, exam = NULL, category = NULL)
 }
 \arguments{
 \item{path}{path to a mapping CSV}
 
 \item{exam}{exam identifier (e.g. \code{4}); if \code{NULL} (default), inferred from
 the filename (a \verb{Exam[_ ]<N>} token, case-insensitive), \code{NA} if none found}
+
+\item{category}{the mapping's harmonization category (D14); if \code{NULL}
+(default), taken from an explicit \code{category} column when one is present
+(the single unique non-blank value; explicit column wins), otherwise
+inferred from a \verb{..._exam<N>_<category>.csv} filename, \code{NA} for a legacy
+uncategorized file}
 }
 \value{
 a list:
@@ -18,6 +24,7 @@ a list:
 \item \code{data} - data.frame with exactly \link{MAPPING_CSV_COLUMNS} (missing source
 columns filled with \code{NA}), trailing blank rows removed
 \item \code{exam} - the resolved exam identifier
+\item \code{category} - the resolved category (\code{NA} for a legacy file)
 \item \code{encoding} - the encoding the file was actually read with
 \item \code{columns_present} - which \link{MAPPING_CSV_COLUMNS} were actually in the
 source file (vs. filled in as all-\code{NA})

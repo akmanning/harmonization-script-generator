@@ -17,9 +17,11 @@ NULL
 #'   (D10), or `NULL` when the definition did not come from category files.
 #' - `rules`/`rules_path`: the active cleaning-rule library (SPEC 5.3).
 #' - `mappings`: named list keyed by exam; each entry is
-#'   `list(name, path, parsed, validation)` where `path` always points at a
-#'   CSV holding the *current* rows (rows inserted in the Mapping review tab
-#'   are written back to a working copy so generation re-parses the truth).
+#'   `list(name, path, parsed, validation, slices)` where `path` always
+#'   points at a CSV holding the *current composed* rows (rows inserted in
+#'   the Mapping review tab are written back to a working copy so generation
+#'   re-parses the truth) and `slices` holds the per-category uploads that
+#'   compose into it (milestone 10; see [compose_mapping_entry()]).
 #'
 #' @return the state list
 #' @export
@@ -53,9 +55,12 @@ state_has_validation_errors <- function(state) {
   })
 }
 
-#' Re-validate every uploaded mapping against the current definition/catalog
+#' Re-compose and re-validate every uploaded mapping
 #'
-#' Called whenever the active definition changes so findings never go stale.
+#' Called whenever the active definition (or project configuration) changes
+#' so findings - and the auto-generated core rows, which come from the
+#' configuration (D15) - never go stale. Each exam's category slices are
+#' composed into one study mapping before validating (milestone 10).
 #'
 #' @param state an [app_state()] list (used inside an observer/reactive context)
 #' @return invisibly, the updated mappings list
@@ -64,8 +69,13 @@ state_revalidate_mappings <- function(state) {
   definition <- state$definition()
   mappings <- state$mappings()
   if (is.null(definition) || length(mappings) == 0) return(invisible(mappings))
+  config <- state$config()
   for (exam in names(mappings)) {
-    mappings[[exam]]$validation <- validate_mapping(mappings[[exam]]$parsed, definition)
+    entry <- mappings[[exam]]
+    mappings[[exam]] <- compose_mapping_entry(
+      entry_slices(entry), definition, config, exam,
+      dir = dirname(entry$path)
+    )
   }
   state$mappings(mappings)
   invisible(mappings)

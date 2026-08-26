@@ -45,12 +45,21 @@ coverage_status_for_exam <- function(mapping, definition, exam) {
     "missing"
   }, character(1))
 
-  data.frame(
+  # the core category's rows are auto-generated (D15): its merge_key-sourced
+  # subject-ID columns come from the linkage machinery, so the category is
+  # treated as satisfied rather than reported missing
+  var_category <- vapply(definition$variables, function(v) v$category %||% NA_character_, character(1))
+  status[!is.na(var_category) & var_category == CORE_CATEGORY_NAME & status == "missing"] <- "mapped"
+
+  out <- data.frame(
     variable = base_names,
+    category = var_category,
     expanded_name = expanded,
     status = unname(status),
     stringsAsFactors = FALSE
   )
+  if (all(is.na(out$category))) out$category <- NULL
+  out
 }
 
 #' Coverage matrix: definition variables x exams (SPEC section 3.8)
@@ -68,9 +77,11 @@ coverage_status_for_exam <- function(mapping, definition, exam) {
 coverage_matrix <- function(mappings, definition) {
   out <- data.frame(
     variable = vapply(definition$variables, function(v) v$name, character(1)),
+    category = vapply(definition$variables, function(v) v$category %||% NA_character_, character(1)),
     type = vapply(definition$variables, function(v) v$type %||% NA_character_, character(1)),
     stringsAsFactors = FALSE
   )
+  if (all(is.na(out$category))) out$category <- NULL
   exams <- names(mappings) %||% character(0)
   exams <- exams[order(suppressWarnings(as.numeric(exams)), exams)]
   for (exam in exams) {

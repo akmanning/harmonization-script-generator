@@ -7,5 +7,6 @@
 MAPPING_CSV_COLUMNS
 }
 \description{
-Variable mapping CSV column schema (SPEC section 2.1)
+\code{category} is the D14 addition: optional, so the legacy 14-column files
+stay parseable (its absence is an \code{info} finding, never an error).
 }

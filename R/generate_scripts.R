@@ -22,6 +22,11 @@
 generate_scripts <- function(mapping_paths, definition, rules, config, out_dir,
                              exams = NULL, con = NULL) {
   assert_valid_project_config(config)
+  if (definition_kind(definition) != "study") {
+    stop("Generation needs a study-level definition; the active definition is the '",
+         definition$harmonization$category_name,
+         "' category - compose it into a study definition first (D11)", call. = FALSE)
+  }
   dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
   cohort <- config$project$cohort_label

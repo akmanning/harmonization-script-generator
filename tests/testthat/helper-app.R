@@ -37,7 +37,8 @@ mapping_state_entry <- function(path = aric_e4_csv(), definition = v17_definitio
   } else {
     list(valid = TRUE, findings = hsgen:::empty_findings(), exam = parsed$exam)
   }
-  list(name = basename(path), path = staged, parsed = parsed, validation = validation)
+  slice <- list(name = basename(path), path = staged, parsed = parsed, validation = validation)
+  c(slice, list(slices = stats::setNames(list(slice), mapping_slice_key(parsed))))
 }
 
 #' A plausible ingest_study() summary for mocked fetchers

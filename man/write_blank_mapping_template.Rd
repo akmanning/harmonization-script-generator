@@ -9,7 +9,8 @@ write_blank_mapping_template(
   exam,
   path,
   accession = NA_character_,
-  cohort_label = NA_character_
+  cohort_label = NA_character_,
+  category = NULL
 )
 }
 \arguments{
@@ -20,6 +21,11 @@ write_blank_mapping_template(
 \item{path}{destination CSV file path}
 
 \item{accession, cohort_label}{optional values to pre-fill in every row}
+
+\item{category}{optional category (D14): restrict the template to the
+definition variables of that category, with the \code{category} column
+pre-filled; \code{NULL} (default) covers the whole definition (pre-filling
+each variable's own category, when it has one)}
 }
 \value{
 \code{path}, invisibly

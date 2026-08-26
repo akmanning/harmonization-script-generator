@@ -39,7 +39,10 @@ test_that("a fully valid, fully-covered mapping validates with zero findings", {
     )
     parsed <- parse_mapping_csv(path)
     res <- validate_mapping(parsed, test_mapping_definition(), con = con)
-    expect_equal(nrow(res$findings), 0, info = paste(capture.output(print(res$findings)), collapse = "\n"))
+    # the only finding on a clean legacy file is the D14 no-category info
+    non_info <- res$findings[res$findings$severity != "info", , drop = FALSE]
+    expect_equal(nrow(non_info), 0, info = paste(capture.output(print(res$findings)), collapse = "\n"))
+    expect_equal(res$findings$check_id, "parse_no_category")
     expect_true(res$valid)
   })
 })
@@ -402,5 +405,121 @@ test_that("study_accession restricts the catalog lookup to one study", {
 
     res_other <- validate_mapping(parse_mapping_csv(path), test_mapping_definition(), con = con, study_accession = "phs222222.v1.p1")
     expect_equal(nrow(res_other$findings[res_other$findings$check_id == "catalog_variable_missing", ]), 1)
+  })
+})
+
+# ---- category checks (milestone 10, D14/D15) --------------------------
+
+categorized_validate_definition <- function() {
+  def <- test_mapping_definition()
+  def$variables[[1]]$category <- "Demographic_variables" # Sex
+  def$variables[[2]]$category <- "Demographic_variables" # Age_EX
+  def$variables[[3]]$category <- "Cardio_variables"      # SBP_EX
+  # FG_EX and Prior_dx stay uncategorized
+  def
+}
+
+test_that("check_category_known: an unknown mapping category is an error", {
+  with_temp_catalog({
+    con <- open_catalog_db()
+    on.exit(DBI::dbDisconnect(con))
+    path <- write_mapping_fixture(
+      mapping_row(final_variable_name = "Sex", final_data_type = "categorical",
+                  source_type = "not_available", category = "Made_up_category"),
+      filename = "test_Exam_4.csv"
+    )
+    res <- validate_mapping(parse_mapping_csv(path), categorized_validate_definition(), con = con)
+    finding <- res$findings[res$findings$check_id == "category_unknown", ]
+    expect_equal(nrow(finding), 1)
+    expect_equal(finding$severity, "error")
+    expect_match(finding$message, "Made_up_category")
+    expect_match(finding$message, "Demographic_variables") # lists the known ones
+    expect_false(res$valid)
+  })
+})
+
+test_that("check_category_known: any category claim against an uncategorized definition is an error", {
+  with_temp_catalog({
+    con <- open_catalog_db()
+    on.exit(DBI::dbDisconnect(con))
+    path <- write_mapping_fixture(
+      mapping_row(final_variable_name = "Sex", final_data_type = "categorical",
+                  source_type = "not_available", category = "Demographic_variables"),
+      filename = "test_Exam_4.csv"
+    )
+    res <- validate_mapping(parse_mapping_csv(path), test_mapping_definition(), con = con)
+    finding <- res$findings[res$findings$check_id == "category_unknown", ]
+    expect_equal(nrow(finding), 1)
+    expect_match(finding$message, "no categorized variables")
+  })
+})
+
+test_that("check_category_known: user rows claiming the core category are rejected, auto rows pass (D15)", {
+  with_temp_catalog({
+    con <- open_catalog_db()
+    on.exit(DBI::dbDisconnect(con))
+    def <- categorized_validate_definition()
+    def$variables[[5]]$category <- CORE_CATEGORY_NAME # Prior_dx stands in for a core var
+
+    user_path <- write_mapping_fixture(
+      mapping_row(final_variable_name = "Prior_dx", final_data_type = "categorical",
+                  source_type = "constant", category = CORE_CATEGORY_NAME),
+      filename = "test_Exam_4.csv"
+    )
+    res <- validate_mapping(parse_mapping_csv(user_path), def, con = con)
+    finding <- res$findings[res$findings$check_id == "category_core_user_supplied", ]
+    expect_equal(nrow(finding), 1)
+    expect_equal(finding$severity, "error")
+    expect_match(finding$message, "auto-generated")
+
+    auto_path <- write_mapping_fixture(
+      mapping_row(final_variable_name = "Prior_dx", final_data_type = "categorical",
+                  source_type = "constant", category = CORE_CATEGORY_NAME,
+                  note = paste0(CORE_MAPPING_NOTE, ': constant "x"')),
+      filename = "test_Exam_4.csv"
+    )
+    res2 <- validate_mapping(parse_mapping_csv(auto_path), def, con = con)
+    expect_equal(nrow(res2$findings[res2$findings$check_id == "category_core_user_supplied", ]), 0)
+  })
+})
+
+test_that("coverage of a categorized definition reads per category, not per variable (milestone 10)", {
+  with_temp_catalog({
+    con <- open_catalog_db()
+    on.exit(DBI::dbDisconnect(con))
+    # maps Sex (Demographic 1/2), nothing in Cardio (0/1); FG_E4/Prior_dx uncategorized
+    path <- write_mapping_fixture(
+      mapping_row(final_variable_name = "Sex", final_data_type = "categorical",
+                  source_type = "not_available", category = "Demographic_variables"),
+      filename = "test_Exam_4.csv"
+    )
+    res <- validate_mapping(parse_mapping_csv(path), categorized_validate_definition(), con = con)
+
+    per_category <- res$findings[res$findings$check_id == "category_uncovered", ]
+    expect_true(any(grepl("Demographic_variables: 1/2 variables mapped .*Age_E4", per_category$message)))
+    expect_true(any(grepl("Cardio_variables: 0/1 variables mapped", per_category$message)))
+
+    # categorized variables get NO per-variable warnings; uncategorized ones keep them
+    per_variable <- res$findings[res$findings$check_id == "definition_uncovered_variable", ]
+    expect_false(any(grepl("Age_E4|SBP_E4", per_variable$message)))
+    expect_true(any(grepl("FG_E4", per_variable$message)))
+    expect_true(any(grepl("Prior_dx", per_variable$message)))
+  })
+})
+
+test_that("the core category never appears in category coverage gaps (D15)", {
+  with_temp_catalog({
+    con <- open_catalog_db()
+    on.exit(DBI::dbDisconnect(con))
+    def <- categorized_validate_definition()
+    def$variables[[5]]$category <- CORE_CATEGORY_NAME # Prior_dx, unmapped
+    path <- write_mapping_fixture(
+      mapping_row(final_variable_name = "Sex", final_data_type = "categorical",
+                  source_type = "not_available", category = "Demographic_variables"),
+      filename = "test_Exam_4.csv"
+    )
+    res <- validate_mapping(parse_mapping_csv(path), def, con = con)
+    per_category <- res$findings[res$findings$check_id == "category_uncovered", ]
+    expect_false(any(grepl(CORE_CATEGORY_NAME, per_category$message)))
   })
 })

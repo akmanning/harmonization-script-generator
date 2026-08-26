@@ -214,11 +214,13 @@ seed_variable_from_detail <- function(detail) {
 #' @param cohort_label optional cohort label to pre-fill
 #' @param source_type mapping `source_type`, default `"dbgap_variable"`
 #' @param note optional free-text note
+#' @param category optional mapping category (D14)
 #' @return a one-row data.frame with exactly [MAPPING_CSV_COLUMNS]
 #' @export
 mapping_row_from_detail <- function(detail, final_variable_name, final_data_type,
                                     cohort_label = NA_character_,
-                                    source_type = "dbgap_variable", note = NA_character_) {
+                                    source_type = "dbgap_variable", note = NA_character_,
+                                    category = NA_character_) {
   v <- detail$variable
   data.frame(
     accession = v$study_accession %||% NA_character_,
@@ -235,6 +237,7 @@ mapping_row_from_detail <- function(detail, final_variable_name, final_data_type
     final_data_type = final_data_type,
     source_type = source_type,
     note = note,
+    category = category,
     stringsAsFactors = FALSE
   )[, MAPPING_CSV_COLUMNS]
 }

@@ -127,6 +127,9 @@ mod_project_server <- function(id, state) {
       } else {
         config_errors(character(0))
         state$config(result)
+        # core mapping rows derive from the configuration (D15), so composed
+        # mappings must be rebuilt when it changes
+        state_revalidate_mappings(state)
         showNotification("Configuration applied.", type = "message")
       }
     })

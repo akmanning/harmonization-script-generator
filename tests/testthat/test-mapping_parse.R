@@ -9,9 +9,14 @@ test_that("a well-formed mapping CSV parses with no findings", {
   )
   parsed <- parse_mapping_csv(path)
   expect_equal(names(parsed$data), MAPPING_CSV_COLUMNS)
-  expect_equal(parsed$columns_present, MAPPING_CSV_COLUMNS)
+  # a legacy 14-column file parses cleanly: category absent is an info
+  # finding, never an error (D14)
+  expect_equal(parsed$columns_present, setdiff(MAPPING_CSV_COLUMNS, "category"))
   expect_equal(parsed$encoding, "UTF-8")
-  expect_equal(nrow(parsed$findings), 0)
+  expect_equal(parsed$findings$check_id, "parse_no_category")
+  expect_equal(parsed$findings$severity, "info")
+  expect_true(is.na(parsed$category))
+  expect_true(all(is.na(parsed$data$category)))
 })
 
 test_that("missing required columns are reported and filled with NA", {
@@ -26,7 +31,7 @@ test_that("missing required columns are reported and filled with NA", {
   ), path, na = "")
 
   parsed <- parse_mapping_csv(path, exam = 1)
-  expect_equal(parsed$columns_present, setdiff(MAPPING_CSV_COLUMNS, c("source_type", "note")))
+  expect_equal(parsed$columns_present, setdiff(MAPPING_CSV_COLUMNS, c("source_type", "note", "category")))
   expect_true(all(is.na(parsed$data$source_type)))
   expect_true(all(is.na(parsed$data$note)))
 
@@ -77,11 +82,11 @@ test_that("trailing wholly-blank rows are stripped but interior ones are kept", 
   path <- file.path(tempdir(), "trailing_blank.csv")
   lines <- c(
     paste(MAPPING_CSV_COLUMNS, collapse = ","),
-    "phs1,C,,,,,,,,,,,,",
-    ",,,,,,,,,,,,,",
-    "phs1,C,,,,,,,,,B,,,",
-    ",,,,,,,,,,,,,",
-    ",,,,,,,,,,,,,"
+    "phs1,C,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,",
+    "phs1,C,,,,,,,,,B,,,,",
+    ",,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,"
   )
   writeLines(lines, path)
   parsed <- parse_mapping_csv(path, exam = 1)
@@ -107,4 +112,60 @@ test_that("leading/trailing whitespace in cell values is preserved, not silently
   readr::write_csv(mapping_row(final_variable_name = " Reported_T2D_EX", final_data_type = "categorical"), path, na = "")
   parsed <- parse_mapping_csv(path, exam = 1)
   expect_equal(parsed$data$final_variable_name, " Reported_T2D_EX")
+})
+
+# ---- category resolution (milestone 10, D14) --------------------------
+
+test_that("infer_category_from_filename matches only the exam<N>_<category>.csv convention", {
+  expect_equal(infer_category_from_filename("ministudy_exam4_glycemic.csv"), "glycemic")
+  expect_equal(infer_category_from_filename("mapping_template_exam2_Lipid_variables.csv"), "Lipid_variables")
+  # legacy names (separator between 'Exam' and the number) stay uncategorized
+  expect_true(is.na(infer_category_from_filename("ARIC_Exam_4_dbGaP_variables_revised_AUG2026.csv")))
+  expect_true(is.na(infer_category_from_filename("composed_exam4.csv")))
+  expect_true(is.na(infer_category_from_filename("mapping.csv")))
+})
+
+test_that("the filename convention fills the category when no column is present", {
+  path <- write_mapping_fixture(
+    mapping_row(final_variable_name = "HbA1c_E4", final_data_type = "continuous",
+                source_type = "not_available"),
+    filename = "ministudy_exam4_Glycemic_variables.csv"
+  )
+  parsed <- parse_mapping_csv(path)
+  expect_equal(parsed$exam, 4L)
+  expect_equal(parsed$category, "Glycemic_variables")
+  expect_true(all(parsed$data$category == "Glycemic_variables"))
+  # a resolvable category means no legacy-file info finding
+  expect_false("parse_no_category" %in% parsed$findings$check_id)
+})
+
+test_that("an explicit category column wins over the filename (D14)", {
+  path <- write_mapping_fixture(
+    mapping_row(final_variable_name = "HbA1c_E4", final_data_type = "continuous",
+                source_type = "not_available", category = "Anthropometry_variables"),
+    filename = "ministudy_exam4_Glycemic_variables.csv"
+  )
+  parsed <- parse_mapping_csv(path)
+  expect_equal(parsed$category, "Anthropometry_variables")
+})
+
+test_that("a multi-category file keeps its row values but has no single slice category", {
+  path <- write_mapping_fixture(
+    mapping_row(final_variable_name = "A", final_data_type = "continuous", category = "Cat_A"),
+    mapping_row(final_variable_name = "B", final_data_type = "continuous", category = "Cat_B"),
+    filename = "multi_Exam_4.csv"
+  )
+  parsed <- parse_mapping_csv(path)
+  expect_true(is.na(parsed$category))
+  expect_equal(parsed$data$category, c("Cat_A", "Cat_B"))
+})
+
+test_that("an explicit category argument overrides everything", {
+  path <- write_mapping_fixture(
+    mapping_row(final_variable_name = "A", final_data_type = "continuous"),
+    filename = "ministudy_exam4_glycemic.csv"
+  )
+  parsed <- parse_mapping_csv(path, category = "Handpicked")
+  expect_equal(parsed$category, "Handpicked")
+  expect_true(all(parsed$data$category == "Handpicked"))
 })

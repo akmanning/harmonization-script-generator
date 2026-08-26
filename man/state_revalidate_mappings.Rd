@@ -2,7 +2,7 @@
 % Please edit documentation in R/app.R
 \name{state_revalidate_mappings}
 \alias{state_revalidate_mappings}
-\title{Re-validate every uploaded mapping against the current definition/catalog}
+\title{Re-compose and re-validate every uploaded mapping}
 \usage{
 state_revalidate_mappings(state)
 }
@@ -13,5 +13,8 @@ state_revalidate_mappings(state)
 invisibly, the updated mappings list
 }
 \description{
-Called whenever the active definition changes so findings never go stale.
+Called whenever the active definition (or project configuration) changes
+so findings - and the auto-generated core rows, which come from the
+configuration (D15) - never go stale. Each exam's category slices are
+composed into one study mapping before validating (milestone 10).
 }

@@ -13,6 +13,7 @@ mod_coverage_ui <- function(id) {
     uiOutput(ns("gate")),
     bslib::card(
       bslib::card_header("Target variable x exam coverage"),
+      uiOutput(ns("category_filter_ui")),
       downloadButton(ns("export"), "Export CSV", class = "btn-sm"),
       DT::DTOutput(ns("matrix"))
     )
@@ -34,6 +35,22 @@ mod_coverage_server <- function(id, state) {
       coverage_matrix(by_exam, definition)
     })
 
+    output$category_filter_ui <- renderUI({
+      m <- matrix_data()
+      if (is.null(m) || !("category" %in% names(m))) return(NULL)
+      cats <- unique(m$category)
+      cats <- cats[!is.na(cats)]
+      selectInput(session$ns("category_filter"), "Category",
+                  choices = c("(all categories)" = "", cats))
+    })
+
+    filtered_matrix <- reactive({
+      m <- matrix_data()
+      category <- input$category_filter %||% ""
+      if (is.null(m) || !nzchar(category) || !("category" %in% names(m))) return(m)
+      m[!is.na(m$category) & m$category == category, , drop = FALSE]
+    })
+
     output$gate <- renderUI({
       if (is.null(state$definition())) {
         gate_message("Load a harmonization definition first.")
@@ -43,7 +60,7 @@ mod_coverage_server <- function(id, state) {
     })
 
     output$matrix <- DT::renderDT({
-      m <- matrix_data()
+      m <- filtered_matrix()
       req(m)
       exam_cols <- grep("^exam_", names(m), value = TRUE)
       dt <- DT::datatable(m, rownames = FALSE, selection = "none",
@@ -60,12 +77,10 @@ mod_coverage_server <- function(id, state) {
 
     output$export <- downloadHandler(
       filename = function() {
-        definition <- state$definition()
-        sprintf("coverage_%s_v%s.csv",
-                definition$harmonization$name, definition$harmonization$version)
+        paste0("coverage_", definition_filename(state$definition(), "csv"))
       },
       content = function(file) {
-        utils::write.csv(matrix_data(), file, row.names = FALSE)
+        utils::write.csv(filtered_matrix(), file, row.names = FALSE)
       }
     )
 
