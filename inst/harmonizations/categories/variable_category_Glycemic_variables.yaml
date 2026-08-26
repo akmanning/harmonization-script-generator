@@ -1,0 +1,82 @@
+harmonization:
+  category_name: Glycemic_variables
+  version: '1'
+  date: '2026-08-26'
+  contacts: amanning@broadinstitute.org
+  label: Glycemic measures
+  visit_placeholder: _EX
+  missing_codes:
+    categorical: '-9'
+    continuous: .na
+variables:
+- name: Fast_EX
+  exam_specific: yes
+  type: categorical
+  description: Fasting (at least 8 hours without food or drink) at baseline blood
+    draw
+  coding:
+    '0': 'No'
+    '1': 'Yes'
+  missing_convention: -9 = Missing
+  conditional_rules: If Fast_EX = 0, set fasting glucose (FG_EX) and fasting insulin
+    (INS_EX) to NA
+- name: GLU_EX
+  exam_specific: yes
+  type: continuous
+  description: 'Glucose level: any available glucose measurement, regardless of T2D
+    status and fasting status'
+  units: mg/dL
+  missing_convention: NA if missing
+- name: FG_EX
+  exam_specific: yes
+  type: continuous
+  description: Fasting glucose level; non-missing only if glucose measurement is available
+    and Fast_EX = 1
+  units: mg/dL
+  missing_convention: NA if missing, or Fast_EX = 0 and none of T2D_self_report_EX,
+    T2D_physician_diagnosis_EX, T2D_treatment_EX, Reported_T2D_EX equals 1
+  tags: fasting_dependent
+  derivation:
+    rule: conditional_value
+    value_from: GLU_EX
+    conditions: Fast_EX == 1
+    else: NA
+- name: RNDGL_EX
+  exam_specific: yes
+  type: continuous
+  description: Random glucose; non-missing only if glucose measurement is available
+    and Fast_EX = 0, or if fasting status is not collected at exam
+  units: mg/dL
+  missing_convention: NA if missing and none of T2D_self_report_EX, T2D_physician_diagnosis_EX,
+    T2D_treatment_EX, Reported_T2D_EX equals 1
+  derivation:
+    rule: conditional_value
+    value_from: GLU_EX
+    conditions: Fast_EX == 0
+    else: NA
+- name: INS_EX
+  exam_specific: yes
+  type: continuous
+  description: Fasting insulin level
+  units: pmol/L
+  missing_convention: NA if missing, or Fast_EX = 0 and none of T2D_self_report_EX,
+    T2D_physician_diagnosis_EX, T2D_treatment_EX, Reported_T2D_EX equals 1
+  tags: fasting_dependent
+- name: HbA1c_EX
+  exam_specific: yes
+  type: continuous
+  description: Hemoglobin A1c (describe assay method and brand in Harmonizing Information;
+    see ngsp.org/docs/methods.pdf)
+  units: '%'
+  missing_convention: NA if missing
+- name: TwohrG_EX
+  exam_specific: yes
+  type: continuous
+  description: Glucose level after 2-hour, 75 g oral glucose tolerance test
+  units: mg/dL
+  missing_convention: NA if missing and none of T2D_self_report_EX, T2D_physician_diagnosis_EX,
+    T2D_treatment_EX, Reported_T2D_EX equals 1
+blanking_rules:
+- when: Fast_EX == 0
+  set_na:
+  - group: fasting_dependent

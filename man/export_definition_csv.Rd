@@ -22,4 +22,7 @@ group" (SPEC section 2.3). Only the flat, per-variable columns round-trip
 through CSV - \code{tags}, \code{derivation}, and \code{blanking_rules} are a YAML-only
 enrichment layer with no flat-CSV column to hold them (SPEC's CSV format
 has 9 columns; it was never meant to carry the rule-engine structure).
+A trailing \code{category} column is appended only when at least one variable
+carries a \code{category} field, so uncategorized definitions keep the legacy
+9-column layout byte-for-byte.
 }

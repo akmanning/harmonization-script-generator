@@ -23,21 +23,38 @@ DEFINITION_CSV_COLUMNS <- c(
 #' @param path path to a flat definition CSV with columns
 #'   `variable_pattern, example_exam1, exam_specific, type, description,
 #'   units, coding, missing_convention, conditional_rules` (`example_exam1`
-#'   is optional and ignored if present)
-#' @param name,version harmonization name/version (SPEC section 2.3, required)
+#'   is optional and ignored if present; an optional `category` column
+#'   populates each variable's `category` field)
+#' @param name study harmonization name (SPEC section 2.3); exactly one of
+#'   `name` or `category_name` must be given
+#' @param version harmonization version (required)
 #' @param date,contacts,label,output_file_pattern,visit_placeholder,missing_codes
 #'   remaining `harmonization` metadata fields; `output_file_pattern` defaults
 #'   to `"{COHORT}_{PHASE}_{EXAM}_{ANALYST}_{DATE}_{LABEL}"` and
 #'   `visit_placeholder` to `"_EX"`
+#' @param category_name if given (instead of `name`), produces a
+#'   category-level definition (decision D8); `output_file_pattern` is
+#'   study-level only (D11) and must not be supplied alongside it
 #' @param validate if `TRUE` (default), calls [assert_valid_definition()] before returning
 #' @return a harmonization definition list
 #' @export
-import_definition_csv <- function(path, name, version, date = NULL, contacts = NULL,
+import_definition_csv <- function(path, name = NULL, version, date = NULL, contacts = NULL,
                                    label = NULL,
                                    output_file_pattern = "{COHORT}_{PHASE}_{EXAM}_{ANALYST}_{DATE}_{LABEL}",
                                    visit_placeholder = "_EX",
                                    missing_codes = list(categorical = "-9", continuous = NA),
+                                   category_name = NULL,
                                    validate = TRUE) {
+  if (is.null(name) == is.null(category_name)) {
+    stop("Exactly one of 'name' (study definition) or 'category_name' (category definition) must be given", call. = FALSE)
+  }
+  if (!is.null(category_name)) {
+    if (!missing(output_file_pattern)) {
+      stop("'output_file_pattern' is study-level only and cannot be set on a category definition", call. = FALSE)
+    }
+    output_file_pattern <- NULL
+  }
+
   raw <- readr::read_csv(path, col_types = readr::cols(.default = readr::col_character()), progress = FALSE)
 
   missing_cols <- setdiff(DEFINITION_CSV_COLUMNS, names(raw))
@@ -50,6 +67,7 @@ import_definition_csv <- function(path, name, version, date = NULL, contacts = N
   def <- list(
     harmonization = compact(list(
       name = name,
+      category_name = category_name,
       version = as.character(version),
       date = date,
       contacts = contacts,
@@ -80,7 +98,8 @@ build_variable_from_csv_row <- function(row) {
     units = na_to_null(row$units),
     coding = parse_coding_cell(row$coding),
     missing_convention = na_to_null(row$missing_convention),
-    conditional_rules = na_to_null(row$conditional_rules)
+    conditional_rules = na_to_null(row$conditional_rules),
+    category = if ("category" %in% names(row)) na_to_null(row$category) else NULL
   ))
 }
 
@@ -116,6 +135,9 @@ parse_coding_cell <- function(cell) {
 #' through CSV - `tags`, `derivation`, and `blanking_rules` are a YAML-only
 #' enrichment layer with no flat-CSV column to hold them (SPEC's CSV format
 #' has 9 columns; it was never meant to carry the rule-engine structure).
+#' A trailing `category` column is appended only when at least one variable
+#' carries a `category` field, so uncategorized definitions keep the legacy
+#' 9-column layout byte-for-byte.
 #'
 #' @param def a harmonization definition list
 #' @param path destination CSV file path
@@ -147,11 +169,13 @@ export_definition_csv <- function(def, path, validate = TRUE) {
       coding = format_coding_cell(v$coding),
       missing_convention = v$missing_convention %||% NA_character_,
       conditional_rules = v$conditional_rules %||% NA_character_,
+      category = v$category %||% NA_character_,
       stringsAsFactors = FALSE
     )
   })
 
   out <- do.call(rbind, rows)
+  if (all(is.na(out$category))) out$category <- NULL
   readr::write_csv(out, path, na = "")
   invisible(path)
 }

@@ -1,0 +1,38 @@
+harmonization:
+  category_name: Demographic_variables
+  version: '1'
+  date: '2026-08-19'
+  contacts:
+  - amanning@broadinstitute.org
+  label: Demographics
+  visit_placeholder: _EX
+  missing_codes:
+    categorical: '-9'
+    continuous: .na
+variables:
+- name: Study_Site
+  exam_specific: no
+  type: categorical
+  description: Study site where participant's information was recorded/measured, if
+    available
+  coding: Site codes
+  missing_convention: -9 if not available for study
+- name: Attended_exam_EX
+  exam_specific: yes
+  type: categorical
+  description: Attended exam X
+  coding:
+    '0': 'No'
+    '1': 'Yes'
+- name: Age_EX
+  exam_specific: yes
+  type: continuous
+  description: Age at exam X
+  units: years
+- name: Sex
+  exam_specific: no
+  type: categorical
+  description: Sex
+  coding:
+    '2': female
+    '1': male

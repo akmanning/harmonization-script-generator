@@ -97,3 +97,75 @@ test_that("topmed_prediabetes_v1.7.yaml's label feeds the {LABEL} placeholder", 
   expect_equal(def$harmonization$label, "Prediabetes")
   expect_match(def$harmonization$output_file_pattern, "\\{LABEL\\}", fixed = FALSE)
 })
+
+test_that("topmed_prediabetes_v1.7.yaml still loads as a study definition (D8 backward compat)", {
+  def <- read_definition(shipped_yaml_path())
+  expect_identical(definition_kind(def), "study")
+})
+
+# --- the bundled category library (D8/D9) ------------------------------
+
+categories_dir <- function() {
+  testthat::test_path("..", "..", "inst", "harmonizations", "categories")
+}
+
+test_that("the two reference category files load unmodified as category definitions", {
+  demo <- read_definition(file.path(categories_dir(), "variable_category_Demographic_variables.yaml"))
+  expect_identical(definition_kind(demo), "category")
+  expect_equal(demo$harmonization$category_name, "Demographic_variables")
+  expect_equal(demo$harmonization$label, "Demographics")
+  expect_equal(demo$harmonization$version, "1")
+  expect_null(demo$harmonization$name)
+  expect_null(demo$harmonization$output_file_pattern)
+  expect_identical(
+    vapply(demo$variables, function(v) v$name, character(1)),
+    c("Study_Site", "Attended_exam_EX", "Age_EX", "Sex")
+  )
+
+  core <- read_definition(file.path(categories_dir(), "variable_category_dbGAP_variables.yaml"))
+  expect_identical(definition_kind(core), "category")
+  expect_equal(core$harmonization$category_name, "dbGAP_variables")
+  expect_identical(
+    vapply(core$variables, function(v) v$name, character(1)),
+    c("Cohort", "Cohort_Phase", "dbGaP_Subject_ID", "Subject_ID", "Cohort_ID")
+  )
+})
+
+test_that("every bundled category file validates, follows the D9 filename convention, and round-trips", {
+  paths <- list.files(categories_dir(), pattern = "\\.yaml$", full.names = TRUE)
+  expect_length(paths, 10)
+  for (path in paths) {
+    def <- read_definition(path)
+    expect_identical(definition_kind(def), "category")
+    expect_equal(basename(path), sprintf("variable_category_%s.yaml", def$harmonization$category_name))
+
+    out <- tempfile(fileext = ".yaml")
+    write_definition(def, out)
+    expect_identical(read_definition(out), def)
+  }
+})
+
+test_that("the split category files partition the v1.7 study variables exactly", {
+  study <- read_definition(shipped_yaml_path())
+  study_names <- vapply(study$variables, function(v) v$name, character(1))
+
+  paths <- list.files(categories_dir(), pattern = "\\.yaml$", full.names = TRUE)
+  category_names <- unlist(lapply(paths, function(p) {
+    vapply(read_definition(p)$variables, function(v) v$name, character(1))
+  }))
+  expect_identical(anyDuplicated(category_names), 0L)
+  expect_setequal(category_names, study_names)
+})
+
+test_that("a study definition with sources and per-variable categories round-trips", {
+  def <- sample_def()
+  def$harmonization$sources <- list(
+    list(file = "variable_category_dbGAP_variables.yaml", category_name = "dbGAP_variables", version = "1")
+  )
+  def$variables[[1]]$category <- "Demographic_variables"
+  def$variables[[2]]$category <- "Glycemic_variables"
+
+  path <- tempfile(fileext = ".yaml")
+  write_definition(def, path)
+  expect_identical(read_definition(path), def)
+})

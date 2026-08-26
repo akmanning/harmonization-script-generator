@@ -6,7 +6,7 @@
 \usage{
 import_definition_csv(
   path,
-  name,
+  name = NULL,
   version,
   date = NULL,
   contacts = NULL,
@@ -14,19 +14,28 @@ import_definition_csv(
   output_file_pattern = "{COHORT}_{PHASE}_{EXAM}_{ANALYST}_{DATE}_{LABEL}",
   visit_placeholder = "_EX",
   missing_codes = list(categorical = "-9", continuous = NA),
+  category_name = NULL,
   validate = TRUE
 )
 }
 \arguments{
 \item{path}{path to a flat definition CSV with columns
 \verb{variable_pattern, example_exam1, exam_specific, type, description, units, coding, missing_convention, conditional_rules} (\code{example_exam1}
-is optional and ignored if present)}
+is optional and ignored if present; an optional \code{category} column
+populates each variable's \code{category} field)}
 
-\item{name, version}{harmonization name/version (SPEC section 2.3, required)}
+\item{name}{study harmonization name (SPEC section 2.3); exactly one of
+\code{name} or \code{category_name} must be given}
+
+\item{version}{harmonization version (required)}
 
 \item{date, contacts, label, output_file_pattern, visit_placeholder, missing_codes}{remaining \code{harmonization} metadata fields; \code{output_file_pattern} defaults
 to \code{"{COHORT}_{PHASE}_{EXAM}_{ANALYST}_{DATE}_{LABEL}"} and
 \code{visit_placeholder} to \code{"_EX"}}
+
+\item{category_name}{if given (instead of \code{name}), produces a
+category-level definition (decision D8); \code{output_file_pattern} is
+study-level only (D11) and must not be supplied alongside it}
 
 \item{validate}{if \code{TRUE} (default), calls \code{\link[=assert_valid_definition]{assert_valid_definition()}} before returning}
 }

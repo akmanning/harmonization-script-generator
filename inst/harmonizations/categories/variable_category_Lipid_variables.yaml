@@ -1,0 +1,29 @@
+harmonization:
+  category_name: Lipid_variables
+  version: '1'
+  date: '2026-08-26'
+  contacts: amanning@broadinstitute.org
+  label: Lipids
+  visit_placeholder: _EX
+  missing_codes:
+    categorical: '-9'
+    continuous: .na
+variables:
+- name: HDL_EX
+  exam_specific: yes
+  type: continuous
+  description: High-density lipoprotein cholesterol
+  units: mmol/L
+  missing_convention: NA if missing
+- name: LDL_EX
+  exam_specific: yes
+  type: continuous
+  description: Low-density lipoprotein cholesterol
+  units: mmol/L
+  missing_convention: NA if missing
+- name: TG_EX
+  exam_specific: yes
+  type: continuous
+  description: Triglycerides
+  units: mmol/L
+  missing_convention: NA if missing

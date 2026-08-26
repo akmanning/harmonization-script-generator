@@ -1,0 +1,23 @@
+harmonization:
+  category_name: Blood_pressure_variables
+  version: '1'
+  date: '2026-08-26'
+  contacts: amanning@broadinstitute.org
+  label: Blood pressure
+  visit_placeholder: _EX
+  missing_codes:
+    categorical: '-9'
+    continuous: .na
+variables:
+- name: SBP_EX
+  exam_specific: yes
+  type: continuous
+  description: Systolic blood pressure
+  units: mmHg
+  missing_convention: NA if missing
+- name: DBP_EX
+  exam_specific: yes
+  type: continuous
+  description: Diastolic blood pressure
+  units: mmHg
+  missing_convention: NA if missing

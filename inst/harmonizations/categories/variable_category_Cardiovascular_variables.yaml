@@ -1,0 +1,29 @@
+harmonization:
+  category_name: Cardiovascular_variables
+  version: '1'
+  date: '2026-08-26'
+  contacts: amanning@broadinstitute.org
+  label: Cardiovascular
+  visit_placeholder: _EX
+  missing_codes:
+    categorical: '-9'
+    continuous: .na
+variables:
+- name: CAD_EX
+  exam_specific: yes
+  type: categorical
+  description: Coronary artery disease at/before exam (MI, stable/unstable angina,
+    PCI, CABG, other cohort-defined events)
+  coding:
+    '0': None
+    '1': Yes CHD
+  missing_convention: -9 = Missing
+- name: CVD_EX
+  exam_specific: yes
+  type: categorical
+  description: Cerebrovascular disease at/before exam (ischemic stroke, hemorrhagic
+    stroke, TIA, carotid stenting, endarterectomy, other cohort-defined events)
+  coding:
+    '0': None
+    '1': Yes CVD
+  missing_convention: -9 = Missing

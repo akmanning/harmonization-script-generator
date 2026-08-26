@@ -92,3 +92,57 @@ test_that("export_definition_csv validates by default and rejects an invalid def
   def <- list(harmonization = list(name = "x", version = "1"), variables = list(list(name = "v", type = "bogus")))
   expect_error(export_definition_csv(def, tempfile(fileext = ".csv")), "invalid type 'bogus'")
 })
+
+# --- category-level definitions (D8/D11) --------------------------------
+
+test_that("import_definition_csv with category_name produces a valid category definition", {
+  def <- import_definition_csv(v17_csv_path(), category_name = "Prediabetes_variables", version = "1")
+  expect_identical(definition_kind(def), "category")
+  expect_equal(def$harmonization$category_name, "Prediabetes_variables")
+  expect_null(def$harmonization$name)
+  expect_null(def$harmonization$output_file_pattern)
+  expect_length(def$variables, 41)
+})
+
+test_that("import_definition_csv requires exactly one of name / category_name", {
+  expect_error(
+    import_definition_csv(v17_csv_path(), version = "1"),
+    "Exactly one of 'name'.*or 'category_name'"
+  )
+  expect_error(
+    import_definition_csv(v17_csv_path(), name = "x", category_name = "y", version = "1"),
+    "Exactly one of 'name'.*or 'category_name'"
+  )
+})
+
+test_that("import_definition_csv rejects an explicit output_file_pattern on a category import (D11)", {
+  expect_error(
+    import_definition_csv(
+      v17_csv_path(), category_name = "x", version = "1",
+      output_file_pattern = "{COHORT}_{EXAM}"
+    ),
+    "study-level only"
+  )
+})
+
+test_that("export appends a category column only when a variable is categorized, and it re-imports", {
+  def <- import_definition_csv(v17_csv_path(), name = "TOPMed_Prediabetes", version = "1.7", validate = FALSE)
+
+  # uncategorized: legacy 9-column layout, no category column
+  plain_csv <- tempfile(fileext = ".csv")
+  export_definition_csv(def, plain_csv, validate = FALSE)
+  expect_false("category" %in% names(readr::read_csv(plain_csv, col_types = readr::cols(.default = readr::col_character()))))
+
+  # categorized: trailing category column, round-trips through import
+  def$variables[[1]]$category <- "dbGAP_variables"
+  def$variables[[2]]$category <- "dbGAP_variables"
+  cat_csv <- tempfile(fileext = ".csv")
+  export_definition_csv(def, cat_csv, validate = FALSE)
+
+  exported <- readr::read_csv(cat_csv, col_types = readr::cols(.default = readr::col_character()))
+  expect_identical(names(exported)[length(names(exported))], "category")
+  expect_equal(exported$category[1:3], c("dbGAP_variables", "dbGAP_variables", NA))
+
+  def2 <- import_definition_csv(cat_csv, name = "TOPMed_Prediabetes", version = "1.7", validate = FALSE)
+  expect_identical(def$variables, def2$variables)
+})

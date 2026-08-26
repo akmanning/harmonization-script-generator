@@ -14,6 +14,29 @@ DEFINITION_RULE_TYPES <- c(
   "prior_exam_composite", "constant", "not_available_fill"
 )
 
+#' Kind of a harmonization definition: study-level or category-level
+#'
+#' Kind is inferred from which identity key the `harmonization` header
+#' carries (decision D8): `harmonization.name` marks a study definition,
+#' `harmonization.category_name` marks a category definition. Exactly one of
+#' the two must be present; there is no separate `kind:` field.
+#'
+#' @param def a harmonization definition list
+#' @return `"study"` or `"category"`
+#' @export
+definition_kind <- function(def) {
+  h <- def$harmonization
+  has_name <- !is_blank(h$name)
+  has_category <- !is_blank(h$category_name)
+  if (has_name && !has_category) return("study")
+  if (has_category && !has_name) return("category")
+  stop(
+    "Cannot determine definition kind: exactly one of harmonization.name (study) ",
+    "or harmonization.category_name (category) must be set",
+    call. = FALSE
+  )
+}
+
 #' Validate a harmonization definition (SPEC section 2.3)
 #'
 #' A harmonization definition is a plain nested list with the shape produced
@@ -23,6 +46,11 @@ DEFINITION_RULE_TYPES <- c(
 #' trait list - the checks are the same regardless of which harmonization
 #' definition is passed in.
 #'
+#' A definition is either study-level (`harmonization.name`) or
+#' category-level (`harmonization.category_name`) - see [definition_kind()].
+#' Category definitions may not set `output_file_pattern` or `sources`
+#' (decisions D10/D11); those are study-level fields.
+#'
 #' @param def a harmonization definition list
 #' @return a list: `valid` (logical) and `errors` (character vector, one
 #'   formatted, located message per problem; empty if valid)
@@ -31,11 +59,43 @@ validate_definition <- function(def) {
   errors <- character(0)
 
   h <- def$harmonization
+  kind <- NULL
   if (is.null(h)) {
     errors <- c(errors, "harmonization: missing required top-level 'harmonization' block")
   } else {
-    if (is_blank(h$name)) errors <- c(errors, "harmonization.name: required")
+    has_name <- !is_blank(h$name)
+    has_category <- !is_blank(h$category_name)
+    if (!has_name && !has_category) {
+      errors <- c(errors, "harmonization.name: required (or harmonization.category_name for a category-level definition)")
+    } else if (has_name && has_category) {
+      errors <- c(errors, "harmonization: 'name' and 'category_name' are mutually exclusive (a definition is either study- or category-level)")
+    } else {
+      kind <- if (has_category) "category" else "study"
+    }
     if (is_blank(h$version)) errors <- c(errors, "harmonization.version: required")
+
+    if (identical(kind, "category")) {
+      if (!is.null(h$output_file_pattern)) {
+        errors <- c(errors, "harmonization.output_file_pattern: not allowed on a category-level definition (study-level only)")
+      }
+      if (!is.null(h$sources)) {
+        errors <- c(errors, "harmonization.sources: not allowed on a category-level definition (study-level only)")
+      }
+    }
+    if (!is.null(h$sources) && !identical(kind, "category")) {
+      if (!is.list(h$sources)) {
+        errors <- c(errors, "harmonization.sources: must be a list of {file, category_name, version} entries")
+      } else {
+        for (i in seq_along(h$sources)) {
+          s <- h$sources[[i]]
+          if (!is.list(s) || is_blank(s$category_name)) {
+            errors <- c(errors, sprintf(
+              "harmonization.sources[%d]: each entry must be a map with at least 'category_name'", i
+            ))
+          }
+        }
+      }
+    }
   }
 
   vars <- def$variables
@@ -76,6 +136,17 @@ validate_definition <- function(def) {
 
     if (!is.null(v$tags) && !is_string_list(v$tags)) {
       errors <- c(errors, sprintf("%s: 'tags' must be a list of strings", loc))
+    }
+
+    if (!is.null(v$category)) {
+      if (!(is.character(v$category) && length(v$category) == 1 && nzchar(trimws(v$category)))) {
+        errors <- c(errors, sprintf("%s: 'category' must be a single non-empty string", loc))
+      } else if (identical(kind, "category") && !identical(v$category, h$category_name)) {
+        errors <- c(errors, sprintf(
+          "%s: 'category' is '%s' but this category-level definition is '%s'",
+          loc, v$category, h$category_name
+        ))
+      }
     }
   }
 

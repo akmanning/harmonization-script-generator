@@ -1,0 +1,131 @@
+harmonization:
+  category_name: Diabetes_status_variables
+  version: '1'
+  date: '2026-08-26'
+  contacts: amanning@broadinstitute.org
+  label: Diabetes status
+  visit_placeholder: _EX
+  missing_codes:
+    categorical: '-9'
+    continuous: .na
+variables:
+- name: T2D_self_report_EX
+  exam_specific: yes
+  type: categorical
+  description: Self-reported T2D at exam
+  coding:
+    '0': No T2D
+    '1': T2D
+  missing_convention: -9 = Missing
+  conditional_rules: Set to NA if T1D_EX=1, SDM_EX=1, AGE_lt_25_EX=1, or PRG_EX=1
+  tags: t2d_glycemic
+- name: T2D_physician_diagnosis_EX
+  exam_specific: yes
+  type: categorical
+  description: Physician-diagnosed T2D at exam
+  coding:
+    '0': No T2D
+    '1': T2D
+  missing_convention: -9 = Missing
+  conditional_rules: Set to NA if T1D_EX=1, SDM_EX=1, AGE_lt_25_EX=1, or PRG_EX=1
+  tags: t2d_glycemic
+- name: T2D_treatment_EX
+  exam_specific: yes
+  type: categorical
+  description: T2D treatment at exam
+  coding:
+    '0': no treatment
+    '1': oral hypoglycemic agent (OHA)
+    '2': insulin
+    '3': OHA+insulin
+    '4': diabetes treatment, medication not specified (otherwise list values in data
+      harmonization section)
+  missing_convention: -9 = no treatment info available
+  conditional_rules: Set to NA if T1D_EX=1, SDM_EX=1, AGE_lt_25_EX=1, or PRG_EX=1
+  tags: t2d_glycemic
+- name: Reported_T2D_EX
+  exam_specific: yes
+  type: categorical
+  description: T2D based on T2D_self_report or T2D_physician_diagnosis reported at
+    the exam. If data do not distinguish T1D vs T2D, assign individuals with diabetes
+    to T2D and use this variable. Do NOT use 'Diabetes Status' variables that use
+    glycemic traits and/or medication measured at this exam.
+  coding:
+    '0': No T2D
+    '1': T2D
+  missing_convention: -9 = Missing
+  conditional_rules: Set to NA if T1D_EX=1, SDM_EX=1, AGE_lt_25_EX=1, or PRG_EX=1
+  tags: t2d_glycemic
+- name: T1D_EX
+  exam_specific: yes
+  type: categorical
+  description: Type 1 diabetes at exam, based on medical record, self-report, or study-specific
+    criteria
+  coding:
+    '0': None
+    '1': 'Yes'
+  missing_convention: -9 = Missing
+  conditional_rules: If T1D_EX = 1, set all T2D and glycemic variables to NA
+- name: SDM_EX
+  exam_specific: yes
+  type: categorical
+  description: Secondary diabetes at exam, based on medical record, self-report, or
+    study-specific criteria
+  coding:
+    '0': None
+    '1': 'Yes'
+  missing_convention: -9 = Missing
+  conditional_rules: If SDM_EX = 1, set all T2D and glycemic variables to NA
+- name: AGE_lt_25_EX
+  exam_specific: yes
+  type: categorical
+  description: Age at exam less than 25 years old
+  coding:
+    '0': 'No'
+    '1': 'Yes'
+  conditional_rules: If AGE_lt_25_EX = 1, set all T2D and glycemic variables to NA
+- name: PRG_EX
+  exam_specific: yes
+  type: categorical
+  description: Pregnant at exam
+  coding:
+    '0': Men and non-pregnant women
+    '1': Pregnant women
+  missing_convention: -9 = Missing
+  conditional_rules: If PRG_EX = 1, set all T2D and glycemic variables to NA
+- name: Prior_exam_diabetes_diagnosis
+  exam_specific: no
+  exam_specific_note: Per file*
+  type: categorical
+  description: Diabetes diagnosis (regardless of type) at any exam before the current
+    exam, using cohort-derived diabetes variables plus any self-report and physician-report
+    diabetes variables at each previous exam (e.g., for visit 5, built from exams
+    1-4)
+  coding:
+    '0': no previous diabetes diagnosis
+    '1': a previous diagnosis for diabetes exists
+  missing_convention: -9 if no information available at previous exams
+  conditional_rules: '*No _EX suffix in the specification, but content is specific
+    to each exam file'
+  derivation:
+    rule: prior_exam_composite
+- name: Prior_exam_diabetes_diagnosis_gly
+  exam_specific: no
+  exam_specific_note: Per file*
+  type: categorical
+  description: Diabetes diagnosis (regardless of type) at any exam before the current
+    exam, using glycemic-measure-derived diabetes variables (thresholds on p.4 of
+    the document) plus any self-report and physician-report diabetes variables at
+    each previous exam (e.g., for visit 5, built from exams 1-4)
+  coding:
+    '0': no previous diabetes diagnosis
+    '1': a previous diagnosis for diabetes exists
+  missing_convention: -9 if no information available at previous exams
+  conditional_rules: '*No _EX suffix in the specification, but content is specific
+    to each exam file'
+  derivation:
+    rule: prior_exam_composite
+blanking_rules:
+- when: T1D_EX == 1 | SDM_EX == 1 | AGE_lt_25_EX == 1 | PRG_EX == 1
+  set_na:
+  - group: t2d_glycemic

@@ -21,3 +21,9 @@ This checks the format itself (JSON-schema-style), not any particular
 trait list - the checks are the same regardless of which harmonization
 definition is passed in.
 }
+\details{
+A definition is either study-level (\code{harmonization.name}) or
+category-level (\code{harmonization.category_name}) - see \code{\link[=definition_kind]{definition_kind()}}.
+Category definitions may not set \code{output_file_pattern} or \code{sources}
+(decisions D10/D11); those are study-level fields.
+}

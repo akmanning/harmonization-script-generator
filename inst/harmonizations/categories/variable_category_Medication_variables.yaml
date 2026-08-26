@@ -1,0 +1,30 @@
+harmonization:
+  category_name: Medication_variables
+  version: '1'
+  date: '2026-08-26'
+  contacts: amanning@broadinstitute.org
+  label: Medications
+  visit_placeholder: _EX
+  missing_codes:
+    categorical: '-9'
+    continuous: .na
+variables:
+- name: Lipid_med_EX
+  exam_specific: yes
+  type: categorical
+  description: Lipid-lowering medication use at blood collection (statins, fibrates,
+    ezetimibe, niacin, other lipid-lowering medications)
+  coding:
+    '0': 'No'
+    '1': 'Yes'
+  missing_convention: -9 if medications not available
+- name: HT_med_EX
+  exam_specific: yes
+  type: categorical
+  description: Anti-hypertensive medication use at blood collection (diuretics, ACEIs,
+    ARBs, calcium channel blockers, beta blockers, renin inhibitors, aldosterone antagonists,
+    alpha-blockers, oral nitrates; plus other cohort-investigated antihypertensives)
+  coding:
+    '0': 'No'
+    '1': 'Yes'
+  missing_convention: -9 if medications not available

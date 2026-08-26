@@ -1,0 +1,42 @@
+harmonization:
+  category_name: Anthropometry_variables
+  version: '1'
+  date: '2026-08-26'
+  contacts: amanning@broadinstitute.org
+  label: Anthropometry
+  visit_placeholder: _EX
+  missing_codes:
+    categorical: '-9'
+    continuous: .na
+variables:
+- name: BMI_EX
+  exam_specific: yes
+  type: continuous
+  description: 'Body-mass index: total body weight (kg) divided by square of height
+    (m)'
+  units: kg/m2
+- name: PBF_EX
+  exam_specific: yes
+  type: continuous
+  description: Percent body fat
+  units: '%'
+  missing_convention: NA if missing
+- name: HC_EX
+  exam_specific: yes
+  type: continuous
+  description: Hip circumference
+  units: cm
+  missing_convention: NA if missing
+- name: WC_EX
+  exam_specific: yes
+  type: continuous
+  description: Waist circumference
+  units: cm
+  missing_convention: NA if missing
+- name: WHR_EX
+  exam_specific: yes
+  type: continuous
+  description: Waist-hip ratio (if not calculated by study, waist circumference divided
+    by hip circumference in the same unit)
+  units: ratio
+  missing_convention: NA if missing

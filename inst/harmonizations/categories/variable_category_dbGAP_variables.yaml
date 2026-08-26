@@ -1,0 +1,35 @@
+harmonization:
+  category_name: dbGAP_variables
+  version: '1'
+  date: '2026-08-19'
+  contacts:
+  - amanning@broadinstitute.org
+  label: dbGAP variables
+  visit_placeholder: _EX
+  missing_codes:
+    categorical: '-9'
+    continuous: .na
+variables:
+- name: Cohort
+  exam_specific: no
+  type: string
+  description: Cohort label
+  coding: e.g. "ARIC", "FHS"
+- name: Cohort_Phase
+  exam_specific: no
+  type: categorical
+  description: Phase/generation of the cohort from which these exams were pulled (one
+    trait file per phase)
+  coding: e.g. Offspring or Omni 1 for FHS
+- name: dbGaP_Subject_ID
+  exam_specific: no
+  type: character
+  description: Unique dbGaP participant identifier
+- name: Subject_ID
+  exam_specific: no
+  type: character
+  description: Unique study participant identifier
+- name: Cohort_ID
+  exam_specific: no
+  type: categorical
+  description: Unique cohort identifier

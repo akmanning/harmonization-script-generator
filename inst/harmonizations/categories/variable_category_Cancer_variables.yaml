@@ -1,0 +1,20 @@
+harmonization:
+  category_name: Cancer_variables
+  version: '1'
+  date: '2026-08-26'
+  contacts: amanning@broadinstitute.org
+  label: Cancer
+  visit_placeholder: _EX
+  missing_codes:
+    categorical: '-9'
+    continuous: .na
+variables:
+- name: CA_EX
+  exam_specific: yes
+  type: categorical
+  description: Cancer diagnosed at or before exam (other than non-melanoma skin cancers),
+    based on medical record, self-report, or study-specific criteria
+  coding:
+    '0': None
+    '1': Yes Cancer
+  missing_convention: -9 = Missing
