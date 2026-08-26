@@ -9,6 +9,17 @@
 DEFAULT_DBGAP_FILE_TEMPLATE <-
   "{phs}.{v}.{p}.{cN}/{phs}.{v}.{pht}.{p}.{cN}.{DATASET}.{CONSENT_TAG}.txt.gz"
 
+#' Default Subject-ID linkage file name template (SPEC section 2.4)
+#'
+#' Same placeholders as [DEFAULT_DBGAP_FILE_TEMPLATE], minus the consent-group
+#' tokens: the linkage dataset is a MULTI file (all consent groups combined)
+#' that dbGaP stores under the c1 folder. Matches the observed ARIC layout,
+#' e.g. `phs000280.v9.p3.c1/phs000280.v9.pht001440.v7.p3.ARIC_Subject.MULTI.txt.gz`;
+#' other cohorts override it per project.
+#' @export
+DEFAULT_LINKAGE_FILE_TEMPLATE <-
+  "{phs}.{v}.{p}.c1/{phs}.{v}.{pht}.{p}.{DATASET}.MULTI.txt.gz"
+
 #' Read a project configuration YAML (SPEC section 2.4)
 #'
 #' @param path path to a project `config.yaml`

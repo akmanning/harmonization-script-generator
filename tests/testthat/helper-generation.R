@@ -34,7 +34,7 @@ test_project_config <- function(dbgap_root = "gs://test-bucket/dbgap",
     linkage = if (linkage) list(
       dataset_accession = "pht001440.v7.p3",
       dataset_name = "ARIC_Subject",
-      file_template = "{phs}.{v}.{p}.c1/{phs}.{v}.{pht}.{p}.MULTI.txt.gz",
+      file_template = DEFAULT_LINKAGE_FILE_TEMPLATE,
       subject_id_column = "SUBJECT_ID",
       dbgap_id_column = "dbGaP_Subject_ID"
     ),

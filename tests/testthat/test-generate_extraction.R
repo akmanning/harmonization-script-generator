@@ -79,7 +79,7 @@ test_that("build_extraction_script_model renders a complete, well-formed Rmd", {
 
   # full join on Subject_ID, linkage merge, QC, outputs, sessionInfo
   expect_match(text, 'dplyr::full_join, by = "Subject_ID"', fixed = TRUE)
-  expect_match(text, "phs000280.v9.p3.c1/phs000280.v9.pht001440.v7.p3.MULTI.txt.gz", fixed = TRUE)
+  expect_match(text, "phs000280.v9.p3.c1/phs000280.v9.pht001440.v7.p3.ARIC_Subject.MULTI.txt.gz", fixed = TRUE)
   expect_match(text, "check_duplicate_ids(merged_df, \"Subject_ID\")", fixed = TRUE)
   expect_match(text, "missingness_table(merged_df)", fixed = TRUE)
   expect_match(text, "_raw_dataframe_", fixed = TRUE)

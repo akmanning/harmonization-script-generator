@@ -37,7 +37,7 @@ test_that("generate_scripts writes the full artifact set for ARIC exam 4", {
     expect_match(extraction_text, pht, fixed = TRUE)
   }
   # the linkage dataset is handled by the linkage chunk, not the dataset loop
-  expect_match(extraction_text, "pht001440.v7.p3.MULTI.txt.gz", fixed = TRUE)
+  expect_match(extraction_text, "pht001440.v7.p3.ARIC_Subject.MULTI.txt.gz", fixed = TRUE)
   expect_no_match(extraction_text, "df_pht001440", fixed = TRUE)
   # helper renames resolved from the exam-4 rules (PHXB6F/PHXB6G feed CA_E4)
   expect_match(extraction_text, "`PHXB6F_derive_CA_E4` = `PHXB6F`", fixed = TRUE)

@@ -50,7 +50,7 @@ test_that("linkage_file_relpath expands the MULTI-file layout", {
   config <- test_project_config()
   expect_equal(
     linkage_file_relpath(config),
-    "phs000280.v9.p3.c1/phs000280.v9.pht001440.v7.p3.MULTI.txt.gz"
+    "phs000280.v9.p3.c1/phs000280.v9.pht001440.v7.p3.ARIC_Subject.MULTI.txt.gz"
   )
   expect_null(linkage_file_relpath(test_project_config(linkage = FALSE)))
 })

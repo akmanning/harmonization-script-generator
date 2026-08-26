@@ -52,7 +52,8 @@ mod_project_ui <- function(id) {
             column(6, textInput(ns("linkage_dataset_accession"), "Dataset accession", placeholder = "pht001440.v7.p3")),
             column(6, textInput(ns("linkage_dataset_name"), "Dataset name", placeholder = "ARIC_Subject"))
           ),
-          textInput(ns("linkage_file_template"), "File template", width = "100%"),
+          textInput(ns("linkage_file_template"), "Subject-ID linkage file name template",
+                    value = DEFAULT_LINKAGE_FILE_TEMPLATE, width = "100%"),
           fluidRow(
             column(6, textInput(ns("linkage_subject_id_column"), "Subject-ID column", value = "SUBJECT_ID")),
             column(6, textInput(ns("linkage_dbgap_id_column"), "dbGaP-ID column", value = "dbGaP_Subject_ID"))
@@ -153,7 +154,8 @@ mod_project_server <- function(id, state) {
       lk <- config$linkage
       updateTextInput(session, "linkage_dataset_accession", value = lk$dataset_accession %||% "")
       updateTextInput(session, "linkage_dataset_name", value = lk$dataset_name %||% "")
-      updateTextInput(session, "linkage_file_template", value = lk$file_template %||% "")
+      updateTextInput(session, "linkage_file_template",
+                      value = lk$file_template %||% DEFAULT_LINKAGE_FILE_TEMPLATE)
       updateTextInput(session, "linkage_subject_id_column", value = lk$subject_id_column %||% "SUBJECT_ID")
       updateTextInput(session, "linkage_dbgap_id_column", value = lk$dbgap_id_column %||% "dbGaP_Subject_ID")
       updateRadioButtons(session, "attendance_mode", selected = config$attendance$mode %||% "keep_all")
