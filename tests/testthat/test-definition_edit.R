@@ -104,3 +104,26 @@ test_that("mapping_row_from_detail emits exactly the mapping CSV columns", {
   expect_equal(row$accession, "phs000280.v9.p3")
   expect_equal(row$useTF, "TRUE")
 })
+
+test_that("definition_new_category builds a valid-shaped category skeleton (D8/D11)", {
+  def <- definition_new_category("Lipid_variables", "1", label = "Lipids")
+  expect_identical(definition_kind(def), "category")
+  expect_equal(def$harmonization$category_name, "Lipid_variables")
+  expect_equal(def$harmonization$label, "Lipids")
+  expect_null(def$harmonization$name)
+  expect_null(def$harmonization$output_file_pattern)
+  expect_length(def$variables, 0)
+
+  def$variables <- list(list(name = "HDL_EX", type = "continuous"))
+  expect_true(validate_definition(def)$valid)
+})
+
+test_that("definition_filename is kind-aware (D12)", {
+  study <- definition_new("TOPMed_Lipids", "0.1")
+  expect_equal(definition_filename(study), "TOPMed_Lipids_v0.1.yaml")
+  expect_equal(definition_filename(study, "csv"), "TOPMed_Lipids_v0.1.csv")
+
+  category <- definition_new_category("Lipid_variables", "1")
+  expect_equal(definition_filename(category), "variable_category_Lipid_variables.yaml")
+  expect_equal(definition_filename(category, "csv"), "variable_category_Lipid_variables.csv")
+})

@@ -67,8 +67,15 @@ mod_project_ui <- function(id) {
         bslib::card(
           bslib::card_header("Active harmonization definition"),
           selectInput(ns("bundled_definition"), "Bundled definitions",
-                      choices = c("(choose)" = "")),
-          actionButton(ns("load_bundled"), "Load bundled definition", class = "btn-outline-primary btn-sm"),
+                      choices = character(0), multiple = TRUE),
+          helpText("Select one file to load it directly (study or category). Select several ",
+                   "category definitions to compose them into a study definition - the core ",
+                   "dbGAP_variables category is always included in a composition (D15)."),
+          fluidRow(
+            column(7, textInput(ns("composed_name"), "Composed study name", value = "Composed_Study")),
+            column(5, textInput(ns("composed_version"), "Version", value = "0.1"))
+          ),
+          actionButton(ns("load_bundled"), "Load bundled definition(s)", class = "btn-outline-primary btn-sm"),
           fileInput(ns("definition_file"), "Or load a definition file (.yaml or CSV import)",
                     accept = c(".yaml", ".yml", ".csv")),
           uiOutput(ns("definition_status")),
@@ -182,23 +189,68 @@ mod_project_server <- function(id, state) {
     )
 
     # ---- definition selection ---------------------------------------------------
+    # Both the study-level files in inst/harmonizations/ and the category
+    # library in inst/harmonizations/categories/, labeled with kind and
+    # label/category_name (milestone 9).
     bundled <- reactive({
-      dir <- system.file("harmonizations", package = "hsgen")
-      files <- list.files(dir, pattern = "\\.ya?ml$", full.names = TRUE)
-      stats::setNames(files, basename(files))
+      base <- system.file("harmonizations", package = "hsgen")
+      study_files <- list.files(base, pattern = "\\.ya?ml$", full.names = TRUE)
+      category_files <- list.files(file.path(base, "categories"),
+                                   pattern = "\\.ya?ml$", full.names = TRUE)
+      label_for <- function(path) {
+        def <- tryCatch(read_definition(path, validate = FALSE), error = function(e) NULL)
+        h <- def$harmonization
+        if (!is.null(h$category_name)) {
+          sprintf("category: %s v%s (%s)", h$category_name, h$version %||% "?", h$label %||% h$category_name)
+        } else {
+          sprintf("study: %s v%s", h$name %||% basename(path), h$version %||% "?")
+        }
+      }
+      list(
+        `Study definitions` = stats::setNames(study_files, vapply(study_files, label_for, character(1))),
+        `Category definitions` = stats::setNames(category_files, vapply(category_files, label_for, character(1)))
+      )
     })
     observeEvent(bundled(), {
-      updateSelectInput(session, "bundled_definition",
-                        choices = c("(choose)" = "", bundled()))
+      # the core category is pre-selected: it is always part of a composed
+      # study definition (D15; compose_definitions() re-adds it if deselected)
+      core <- grep(sprintf("variable_category_%s\\.ya?ml$", CORE_CATEGORY_NAME),
+                   unlist(bundled(), use.names = FALSE), value = TRUE)
+      updateSelectInput(session, "bundled_definition", choices = bundled(), selected = core)
     })
-    observeEvent(input$load_bundled, {
-      req(nzchar(input$bundled_definition %||% ""))
-      def <- notify_errors(read_definition(input$bundled_definition))
-      if (is.null(def)) return()
+
+    load_definition <- function(def, path, sources, label) {
       state$definition(def)
-      state$definition_path(input$bundled_definition)
+      state$definition_path(path)
+      state$definition_sources(sources)
       state_revalidate_mappings(state)
-      showNotification(paste("Loaded definition:", basename(input$bundled_definition)), type = "message")
+      showNotification(paste("Loaded definition:", label), type = "message")
+    }
+
+    observeEvent(input$load_bundled, {
+      paths <- input$bundled_definition
+      paths <- paths[nzchar(paths %||% character(0))]
+      req(length(paths) > 0)
+      if (length(paths) == 1) {
+        def <- notify_errors(read_definition(paths))
+        if (is.null(def)) return()
+        sources <- if (definition_kind(def) == "category") {
+          list(list(file = basename(paths),
+                    category_name = def$harmonization$category_name,
+                    version = def$harmonization$version))
+        } else NULL
+        load_definition(def, paths, sources, basename(paths))
+      } else {
+        name <- trimws(input$composed_name %||% "")
+        if (!nzchar(name)) name <- "Composed_Study"
+        version <- trimws(input$composed_version %||% "")
+        if (!nzchar(version)) version <- "0.1"
+        def <- notify_errors(compose_definitions(as.list(paths), name = name, version = version))
+        if (is.null(def)) return()
+        load_definition(def, NULL, def$harmonization$sources,
+                        sprintf("%s (composed from %d categories)", name,
+                                length(def$harmonization$sources)))
+      }
     })
     observeEvent(input$definition_file, {
       path <- input$definition_file$datapath
@@ -211,18 +263,26 @@ mod_project_server <- function(id, state) {
         }
       })
       if (is.null(def)) return()
-      state$definition(def)
-      state$definition_path(input$definition_file$name)
-      state_revalidate_mappings(state)
-      showNotification(paste("Loaded definition:", input$definition_file$name), type = "message")
+      sources <- if (definition_kind(def) == "category") {
+        list(list(file = input$definition_file$name,
+                  category_name = def$harmonization$category_name,
+                  version = def$harmonization$version))
+      } else def$harmonization$sources
+      load_definition(def, input$definition_file$name, sources, input$definition_file$name)
     })
 
     output$definition_status <- renderUI({
       def <- state$definition()
       if (is.null(def)) return(gate_message("No harmonization definition loaded yet."))
+      kind <- definition_kind(def)
+      h <- def$harmonization
+      identity <- if (kind == "category") h$category_name else h$name
+      cats <- if (kind == "study") definition_categories(def) else NULL
       div(class = "alert alert-success",
-          sprintf("Active definition: %s v%s (%d variables)",
-                  def$harmonization$name, def$harmonization$version, length(def$variables)))
+          sprintf("Active definition: %s v%s (%s%s; %d variables)",
+                  identity, h$version, kind,
+                  if (length(cats) > 0) paste0("; categories: ", paste(cats, collapse = ", ")) else "",
+                  length(def$variables)))
     })
     output$study_status <- renderUI({
       study <- state$active_study()

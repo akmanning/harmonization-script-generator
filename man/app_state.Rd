@@ -21,6 +21,9 @@ results re-query the catalog.
 \item \code{active_study}: accession of the study the app is working against.
 \item \code{config}/\code{config_path}: the active project configuration (SPEC 2.4).
 \item \code{definition}/\code{definition_path}: the active harmonization definition (SPEC 2.3).
+\item \code{definition_sources}: provenance of the active definition's bundled
+category loads - a list of \verb{\{file, category_name, version\}} entries
+(D10), or \code{NULL} when the definition did not come from category files.
 \item \code{rules}/\code{rules_path}: the active cleaning-rule library (SPEC 5.3).
 \item \code{mappings}: named list keyed by exam; each entry is
 \code{list(name, path, parsed, validation)} where \code{path} always points at a

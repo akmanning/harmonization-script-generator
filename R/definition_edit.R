@@ -23,6 +23,51 @@ definition_new <- function(name, version, contacts = NULL) {
   )
 }
 
+#' Create a new, empty category-level harmonization definition
+#'
+#' The Target editor's "new definition" flow with the category kind chosen
+#' (milestone 9): like [definition_new()] but carrying
+#' `harmonization.category_name` instead of `name` (D8), and never an
+#' `output_file_pattern` (study-level only, D11).
+#'
+#' @param category_name the category's identity (e.g. `"Lipid_variables"`)
+#' @param version version string (plain, e.g. `"1"`)
+#' @param label optional human-readable display name (e.g. `"Lipids"`)
+#' @param contacts optional character vector of contact emails
+#' @return a category-level harmonization definition list
+#' @export
+definition_new_category <- function(category_name, version, label = NULL, contacts = NULL) {
+  list(
+    harmonization = compact(list(
+      category_name = category_name,
+      version = as.character(version),
+      date = format(Sys.Date()),
+      contacts = if (length(contacts) > 0) as.list(contacts) else NULL,
+      label = label,
+      visit_placeholder = "_EX",
+      missing_codes = list(categorical = "-9", continuous = NA)
+    )),
+    variables = list()
+  )
+}
+
+#' Kind-aware download filename for a definition (D12)
+#'
+#' Category definitions download as `variable_category_{category_name}.{ext}`
+#' (the D9 library convention); study definitions keep `{name}_v{version}.{ext}`.
+#'
+#' @param def a harmonization definition list
+#' @param ext file extension without the dot (default `"yaml"`)
+#' @return the file name string
+#' @export
+definition_filename <- function(def, ext = "yaml") {
+  if (definition_kind(def) == "category") {
+    sprintf("variable_category_%s.%s", def$harmonization$category_name, ext)
+  } else {
+    sprintf("%s_v%s.%s", def$harmonization$name, def$harmonization$version, ext)
+  }
+}
+
 #' Add or replace one variable in a harmonization definition
 #'
 #' @param def a harmonization definition list

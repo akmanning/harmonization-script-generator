@@ -5,12 +5,13 @@ library(shiny)
 
 set_variable_form <- function(session, name, type = "categorical", coding = "",
                               exam_specific = FALSE, derivation_rule = "",
-                              derivation_yaml = "", units = "", tags = "") {
+                              derivation_yaml = "", units = "", tags = "",
+                              category = "") {
   session$setInputs(
     var_name = name, var_type = type, var_exam_specific = exam_specific,
     var_units = units, var_tags = tags, var_description = "",
     var_coding = coding, var_derivation_rule = derivation_rule,
-    var_derivation_yaml = derivation_yaml
+    var_derivation_yaml = derivation_yaml, var_category = category
   )
 }
 
@@ -86,6 +87,53 @@ test_that("derivation rules and blanking rules attach through the form and valid
                         derivation_yaml = "value_from: [unclosed")
       session$setInputs(add_variable = 4)
       expect_equal(length(state$definition()$variables), 3)
+    })
+  })
+})
+
+test_that("the new-definition flow creates a category definition when that kind is chosen (milestone 9)", {
+  with_temp_catalog({
+    state <- app_state()
+    testServer(mod_target_editor_server, args = list(state = state), {
+      session$setInputs(new_kind = "category", new_name = "Lipid_panel",
+                        new_version = "1", new_label = "Lipids")
+      session$setInputs(new_definition = 1)
+
+      def <- state$definition()
+      expect_identical(definition_kind(def), "category")
+      expect_equal(def$harmonization$category_name, "Lipid_panel")
+      expect_equal(def$harmonization$label, "Lipids")
+      expect_null(def$harmonization$name)
+      expect_null(def$harmonization$output_file_pattern)
+      expect_null(state$definition_sources())
+
+      # variables added inside a category definition carry no per-variable
+      # category stamp (the header's category_name is the identity)
+      set_variable_form(session, "HDL_EX", type = "continuous", exam_specific = TRUE,
+                        category = "Some_other_category")
+      session$setInputs(add_variable = 1)
+      expect_null(state$definition()$variables[[1]]$category)
+      expect_true(validation()$valid)
+    })
+  })
+})
+
+test_that("the variable form's category select stamps variables of a study definition", {
+  with_temp_catalog({
+    state <- app_state()
+    state$definition(definition_new("Mini_Harm", "0.1"))
+    testServer(mod_target_editor_server, args = list(state = state), {
+      set_variable_form(session, "HDL_EX", type = "continuous", exam_specific = TRUE,
+                        category = "Lipid_variables")
+      session$setInputs(add_variable = 1)
+      set_variable_form(session, "Sex", coding = "1 = male\n2 = female")
+      session$setInputs(add_variable = 2)
+
+      def <- state$definition()
+      expect_equal(def$variables[[1]]$category, "Lipid_variables")
+      expect_null(def$variables[[2]]$category)
+      expect_identical(definition_categories(def), "Lipid_variables")
+      expect_true(validation()$valid)
     })
   })
 })

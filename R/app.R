@@ -12,6 +12,9 @@ NULL
 #' - `active_study`: accession of the study the app is working against.
 #' - `config`/`config_path`: the active project configuration (SPEC 2.4).
 #' - `definition`/`definition_path`: the active harmonization definition (SPEC 2.3).
+#' - `definition_sources`: provenance of the active definition's bundled
+#'   category loads - a list of `{file, category_name, version}` entries
+#'   (D10), or `NULL` when the definition did not come from category files.
 #' - `rules`/`rules_path`: the active cleaning-rule library (SPEC 5.3).
 #' - `mappings`: named list keyed by exam; each entry is
 #'   `list(name, path, parsed, validation)` where `path` always points at a
@@ -28,6 +31,7 @@ app_state <- function() {
     config_path = reactiveVal(NULL),
     definition = reactiveVal(NULL),
     definition_path = reactiveVal(NULL),
+    definition_sources = reactiveVal(NULL),
     rules = reactiveVal(list(exams = list())),
     rules_path = reactiveVal(NULL),
     mappings = reactiveVal(list())
@@ -104,6 +108,12 @@ app_server <- function(input, output, session) {
   exportTestValues(
     active_study = state$active_study(),
     definition_name = state$definition()$harmonization$name,
+    definition_categories = if (is.null(state$definition())) character(0)
+                            else definition_categories(state$definition()),
+    definition_source_categories = vapply(
+      state$definition_sources() %||% list(),
+      function(s) s$category_name, character(1)
+    ),
     ingest_summary = ingest$last_summary(),
     mapping_exams = names(state$mappings()),
     mapping_valid = vapply(state$mappings(), function(m) isTRUE(m$validation$valid), logical(1)),

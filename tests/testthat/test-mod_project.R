@@ -58,6 +58,92 @@ test_that("loading a config YAML sets state; loading definitions works for YAML 
   })
 })
 
+bundled_category_path <- function(category_name) {
+  system.file("harmonizations", "categories",
+              sprintf("variable_category_%s.yaml", category_name), package = "hsgen")
+}
+
+test_that("multi-selecting bundled categories composes a study definition with sources (milestone 9)", {
+  state <- app_state()
+  testServer(mod_project_server, args = list(state = state), {
+    session$setInputs(composed_name = "ARIC_prediabetes", composed_version = "0.9")
+    session$setInputs(bundled_definition = c(
+      bundled_category_path("Demographic_variables"),
+      bundled_category_path("Glycemic_variables")
+    ))
+    session$setInputs(load_bundled = 1)
+
+    def <- state$definition()
+    expect_identical(definition_kind(def), "study")
+    expect_equal(def$harmonization$name, "ARIC_prediabetes")
+    expect_equal(def$harmonization$version, "0.9")
+    # core category auto-included and first (D15)
+    expect_identical(
+      definition_categories(def),
+      c("dbGAP_variables", "Demographic_variables", "Glycemic_variables")
+    )
+    expect_length(state$definition_sources(), 3)
+    expect_identical(state$definition_sources(), def$harmonization$sources)
+    expect_null(state$definition_path())
+  })
+})
+
+test_that("selecting a single bundled category loads it directly as a category definition (D12)", {
+  state <- app_state()
+  testServer(mod_project_server, args = list(state = state), {
+    path <- bundled_category_path("Demographic_variables")
+    session$setInputs(bundled_definition = path)
+    session$setInputs(load_bundled = 1)
+
+    def <- state$definition()
+    expect_identical(definition_kind(def), "category")
+    expect_equal(def$harmonization$category_name, "Demographic_variables")
+    sources <- state$definition_sources()
+    expect_length(sources, 1)
+    expect_equal(sources[[1]]$category_name, "Demographic_variables")
+    expect_equal(sources[[1]]$file, "variable_category_Demographic_variables.yaml")
+    expect_equal(state$definition_path(), path)
+  })
+})
+
+test_that("a composition failure notifies and leaves the active definition untouched", {
+  state <- app_state()
+  testServer(mod_project_server, args = list(state = state), {
+    # a study-level file cannot be an input to composition
+    session$setInputs(bundled_definition = c(
+      system.file("harmonizations", "topmed_prediabetes_v1.7.yaml", package = "hsgen"),
+      bundled_category_path("Demographic_variables")
+    ))
+    session$setInputs(load_bundled = 1)
+    expect_null(state$definition())
+    expect_null(state$definition_sources())
+  })
+})
+
+test_that("composing falls back to default name/version when the inputs are blank", {
+  state <- app_state()
+  testServer(mod_project_server, args = list(state = state), {
+    session$setInputs(composed_name = "  ", composed_version = "")
+    session$setInputs(bundled_definition = c(
+      bundled_category_path("Demographic_variables"),
+      bundled_category_path("Lipid_variables")
+    ))
+    session$setInputs(load_bundled = 1)
+    expect_equal(state$definition()$harmonization$name, "Composed_Study")
+    expect_equal(state$definition()$harmonization$version, "0.1")
+  })
+})
+
+test_that("uploading a category YAML file tracks single-category sources", {
+  state <- app_state()
+  testServer(mod_project_server, args = list(state = state), {
+    path <- bundled_category_path("Anthropometry_variables")
+    session$setInputs(definition_file = file_input_value(path, names = basename(path)))
+    expect_identical(definition_kind(state$definition()), "category")
+    expect_equal(state$definition_sources()[[1]]$category_name, "Anthropometry_variables")
+  })
+})
+
 test_that("loading a definition re-validates already-uploaded mappings", {
   with_temp_catalog({
     ingest_ministudy()

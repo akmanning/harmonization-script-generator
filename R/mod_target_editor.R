@@ -26,7 +26,17 @@ mod_target_editor_ui <- function(id) {
                           downloadButton(ns("save_yaml"), "Save YAML", class = "btn-sm"),
                           downloadButton(ns("export_csv"), "Export CSV", class = "btn-sm")))
           ),
+          fluidRow(
+            column(5, radioButtons(ns("new_kind"), NULL, inline = TRUE,
+                                   choices = c("Study definition" = "study",
+                                               "Category definition" = "category"))),
+            column(7, conditionalPanel(
+              sprintf("input['%s'] == 'category'", ns("new_kind")),
+              textInput(ns("new_label"), NULL, placeholder = "Display label (e.g. Lipids)")
+            ))
+          ),
           uiOutput(ns("definition_header")),
+          uiOutput(ns("save_category_ui")),
           DT::DTOutput(ns("variables")),
           div(
             actionButton(ns("move_up"), "Move up", class = "btn-sm"),
@@ -55,6 +65,8 @@ mod_target_editor_ui <- function(id) {
             column(6, textInput(ns("var_units"), "Units")),
             column(6, textInput(ns("var_tags"), "Tags / groups (comma-separated)"))
           ),
+          selectizeInput(ns("var_category"), "Category (pick existing or type a new one)",
+                         choices = c("(none)" = ""), options = list(create = TRUE)),
           textAreaInput(ns("var_description"), "Description", rows = 2, width = "100%"),
           textAreaInput(ns("var_coding"), "Coding (one 'code = label' per line)", rows = 4, width = "100%"),
           selectInput(ns("var_derivation_rule"), "Derivation rule (optional)",
@@ -103,6 +115,14 @@ mod_target_editor_server <- function(id, state) {
       }
       tags_list <- trimws(strsplit(input$var_tags %||% "", ",")[[1]])
       tags_list <- tags_list[nzchar(tags_list)]
+      # per-variable category is a study-definition concept; inside a
+      # category-level definition the header's category_name is the identity
+      # and stamping variables would be redundant (D9)
+      category <- trimws(input$var_category %||% "")
+      def <- state$definition()
+      if (!nzchar(category) || (!is.null(def) && definition_kind(def) == "category")) {
+        category <- NULL
+      }
       compact(list(
         name = trimws(input$var_name),
         exam_specific = isTRUE(input$var_exam_specific),
@@ -111,8 +131,18 @@ mod_target_editor_server <- function(id, state) {
         description = if (nzchar(trimws(input$var_description %||% ""))) trimws(input$var_description) else NULL,
         coding = coding_text_to_list(input$var_coding),
         tags = if (length(tags_list) > 0) as.list(tags_list) else NULL,
-        derivation = derivation
+        derivation = derivation,
+        category = category
       ))
+    }
+
+    definition_category_choices <- function(extra = NULL) {
+      def <- state$definition()
+      cats <- tryCatch(
+        if (is.null(def)) character(0) else definition_categories(def),
+        error = function(e) character(0)
+      )
+      c("(none)" = "", union(cats, extra))
     }
 
     fill_form_from_variable <- function(v) {
@@ -121,6 +151,9 @@ mod_target_editor_server <- function(id, state) {
       updateCheckboxInput(session, "var_exam_specific", value = isTRUE(v$exam_specific))
       updateTextInput(session, "var_units", value = v$units %||% "")
       updateTextInput(session, "var_tags", value = paste(unlist(v$tags), collapse = ", "))
+      updateSelectizeInput(session, "var_category",
+                           choices = definition_category_choices(v$category),
+                           selected = v$category %||% "")
       updateTextAreaInput(session, "var_description", value = v$description %||% "")
       updateTextAreaInput(session, "var_coding", value = coding_list_to_text(v$coding))
       d <- v$derivation
@@ -130,12 +163,26 @@ mod_target_editor_server <- function(id, state) {
                           value = if (length(params) > 0) yaml::as.yaml(params) else "")
     }
 
+    # keep the category picker's choices in step with the active definition
+    observeEvent(state$definition(), {
+      updateSelectizeInput(session, "var_category", choices = definition_category_choices())
+    }, ignoreNULL = FALSE)
+
     # ---- definition-level actions ----------------------------------------------
     observeEvent(input$new_definition, {
       req(nzchar(trimws(input$new_name)), nzchar(trimws(input$new_version)))
-      state$definition(definition_new(trimws(input$new_name), trimws(input$new_version)))
+      def <- if (identical(input$new_kind, "category")) {
+        label <- trimws(input$new_label %||% "")
+        definition_new_category(trimws(input$new_name), trimws(input$new_version),
+                                label = if (nzchar(label)) label else NULL)
+      } else {
+        definition_new(trimws(input$new_name), trimws(input$new_version))
+      }
+      state$definition(def)
       state$definition_path(NULL)
-      showNotification("Started a new (empty) definition - add variables below.", type = "message")
+      state$definition_sources(NULL)
+      showNotification(sprintf("Started a new (empty) %s definition - add variables below.",
+                               definition_kind(def)), type = "message")
     })
 
     selected_index <- reactive(input$variables_rows_selected)
@@ -221,8 +268,12 @@ mod_target_editor_server <- function(id, state) {
       def <- state$definition()
       if (is.null(def)) return(gate_message("No definition loaded - create one above, or load one in Project setup."))
       h <- def$harmonization
-      p(tags$b(h$name), " v", h$version,
-        sprintf(" - %d variables; blanking rules: %d", length(def$variables), length(def$blanking_rules)))
+      kind <- definition_kind(def)
+      identity <- if (kind == "category") h$category_name else h$name
+      cats <- if (kind == "study") definition_categories(def) else NULL
+      p(tags$b(identity), " v", h$version, sprintf(" (%s)", kind),
+        if (length(cats) > 0) sprintf(" - categories: %s;", paste(cats, collapse = ", ")) else " -",
+        sprintf(" %d variables; blanking rules: %d", length(def$variables), length(def$blanking_rules)))
     })
 
     output$variables <- DT::renderDT({
@@ -234,6 +285,7 @@ mod_target_editor_server <- function(id, state) {
       rows <- do.call(rbind, lapply(def$variables, function(v) {
         data.frame(
           name = v$name, type = v$type,
+          category = v$category %||% "",
           exam_specific = isTRUE(v$exam_specific),
           units = v$units %||% "",
           tags = paste(unlist(v$tags), collapse = ", "),
@@ -243,6 +295,9 @@ mod_target_editor_server <- function(id, state) {
           stringsAsFactors = FALSE
         )
       }))
+      # the category column appears only once the definition has >= 1
+      # categorized variable (always true for composed definitions)
+      if (!any(nzchar(rows$category))) rows$category <- NULL
       DT::datatable(rows, rownames = TRUE, selection = "single",
                     options = list(pageLength = 15, dom = "ltip", scrollX = TRUE))
     })
@@ -255,22 +310,45 @@ mod_target_editor_server <- function(id, state) {
           tags$b("Definition validation errors:"), tags$ul(lapply(v$errors, tags$li)))
     })
 
+    # D12: the definition's own kind drives the save - a loaded single
+    # category stays a category file (named per the D9 library convention),
+    # a composed definition is a study file carrying its sources
     output$save_yaml <- downloadHandler(
-      filename = function() {
-        def <- state$definition()
-        sprintf("%s_v%s.yaml", def$harmonization$name, def$harmonization$version)
-      },
+      filename = function() definition_filename(state$definition(), "yaml"),
       content = function(file) {
         write_definition(state$definition(), file)
       }
     )
     output$export_csv <- downloadHandler(
-      filename = function() {
-        def <- state$definition()
-        sprintf("%s_v%s.csv", def$harmonization$name, def$harmonization$version)
-      },
+      filename = function() definition_filename(state$definition(), "csv"),
       content = function(file) {
         export_definition_csv(state$definition(), file)
+      }
+    )
+
+    # "Save category as..." - download one category slice of the active
+    # study definition as a library-ready category file, enabling the
+    # load -> modify -> save-back-as-new-version edit loop
+    output$save_category_ui <- renderUI({
+      def <- state$definition()
+      if (is.null(def) || definition_kind(def) != "study") return(NULL)
+      cats <- definition_categories(def)
+      all_categorized <- length(def$variables) > 0 &&
+        all(vapply(def$variables, function(v) !is.null(v$category), logical(1)))
+      if (length(cats) == 0 || !all_categorized) return(NULL)
+      fluidRow(
+        column(7, selectInput(session$ns("save_category_pick"), "Save one category as its own file",
+                              choices = cats)),
+        column(5, div(style = "margin-top: 32px;",
+                      downloadButton(session$ns("save_category"), "Save category as YAML",
+                                     class = "btn-sm")))
+      )
+    })
+    output$save_category <- downloadHandler(
+      filename = function() sprintf("variable_category_%s.yaml", input$save_category_pick),
+      content = function(file) {
+        parts <- decompose_definition(state$definition())
+        write_definition(parts[[input$save_category_pick]], file)
       }
     )
 
