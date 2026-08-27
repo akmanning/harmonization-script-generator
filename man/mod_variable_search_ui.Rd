@@ -4,10 +4,14 @@
 \alias{mod_variable_search_ui}
 \title{Variable search module UI}
 \usage{
-mod_variable_search_ui(id)
+mod_variable_search_ui(id, multiple = FALSE)
 }
 \arguments{
 \item{id}{module id}
+
+\item{multiple}{if \code{TRUE}, adds the multi-select controls: an "add to
+basket" button under the results and a persistent selection-basket card
+(milestone 11) - pair with \code{mod_variable_search_server(selection = "multiple")}}
 }
 \value{
 a tagList

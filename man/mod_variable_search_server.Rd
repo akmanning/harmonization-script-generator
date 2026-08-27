@@ -4,17 +4,24 @@
 \alias{mod_variable_search_server}
 \title{Variable search module server}
 \usage{
-mod_variable_search_server(id, state)
+mod_variable_search_server(id, state, selection = c("single", "multiple"))
 }
 \arguments{
 \item{id}{module id}
 
 \item{state}{an \code{\link[=app_state]{app_state()}} list (uses \code{catalog_rev} and \code{active_study})}
+
+\item{selection}{\code{"single"} (default) or \code{"multiple"}; with \code{"multiple"}
+the results table multi-selects and a persistent basket accumulates
+picks across searches (milestone 11)}
 }
 \value{
 a list of reactives: \code{use_as_source} and \code{seed_target} (each a
-\code{list(detail, at)} event payload, \code{NULL} until first fired) and
-\code{selected_detail} (the currently shown \code{\link[=get_variable_detail]{get_variable_detail()}} result)
+\code{list(detail, at)} event payload, \code{NULL} until first fired),
+\code{selected_detail} (the currently shown \code{\link[=get_variable_detail]{get_variable_detail()}} result),
+\code{basket} (data.frame of basket rows), and \code{use_many_as_sources}
+(a \code{list(details, at)} event carrying one \code{\link[=get_variable_detail]{get_variable_detail()}}
+result per basket row)
 }
 \description{
 Variable search module server

@@ -92,10 +92,11 @@ app_ui <- function() {
     bslib::nav_panel("2. Project setup", mod_project_ui("project")),
     bslib::nav_panel("3. Target editor", mod_target_editor_ui("target")),
     bslib::nav_panel("4. Mapping upload", mod_mapping_upload_ui("mapping_upload")),
-    bslib::nav_panel("5. Mapping review", mod_mapping_review_ui("mapping_review")),
-    bslib::nav_panel("6. Rule editor", mod_rule_editor_ui("rules")),
-    bslib::nav_panel("7. Generate", mod_generate_ui("generate")),
-    bslib::nav_panel("8. Coverage report", mod_coverage_ui("coverage"))
+    bslib::nav_panel("5. Gap filler", mod_gap_filler_ui("gap_filler")),
+    bslib::nav_panel("6. Mapping review", mod_mapping_review_ui("mapping_review")),
+    bslib::nav_panel("7. Rule editor", mod_rule_editor_ui("rules")),
+    bslib::nav_panel("8. Generate", mod_generate_ui("generate")),
+    bslib::nav_panel("9. Coverage report", mod_coverage_ui("coverage"))
   )
 }
 
@@ -109,6 +110,7 @@ app_server <- function(input, output, session) {
   mod_project_server("project", state)
   mod_target_editor_server("target", state)
   mod_mapping_upload_server("mapping_upload", state)
+  mod_gap_filler_server("gap_filler", state)
   mod_mapping_review_server("mapping_review", state)
   mod_rule_editor_server("rules", state)
   generate <- mod_generate_server("generate", state)

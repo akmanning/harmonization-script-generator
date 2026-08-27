@@ -1,10 +1,8 @@
 # Mapping review tab (SPEC section 3.5): the mapping table grouped by dataset
-# accession, filterable by source_type / dataset, target-coverage status for
-# the selected exam, and the embedded variable search so gaps can be filled
-# by inserting mapping rows directly from the catalog. Row construction
-# delegates to mapping_row_from_detail(); coverage to
-# coverage_status_for_exam(); re-validation to parse_mapping_csv() +
-# validate_mapping() on the written-back working copy.
+# accession, filterable by source_type / dataset, and target-coverage status
+# for the selected exam. Filling gaps from the catalog lives in the dedicated
+# Gap Filler tab (milestone 11); the card here points there. Coverage
+# delegates to coverage_status_for_exam().
 
 #' Mapping review module UI
 #' @param id module id
@@ -30,7 +28,10 @@ mod_mapping_review_ui <- function(id) {
     ),
     bslib::card(
       bslib::card_header("Fill gaps from the catalog"),
-      mod_variable_search_ui(ns("search"))
+      p("Gap filling moved to the dedicated ", tags$b("5. Gap filler"), " tab: pick a ",
+        "category and exam, search the catalog into a multi-select basket, map the ",
+        "basket to a gap (single- or multi-source), and adopt the resulting category ",
+        "mapping into the study - it then shows up here for review.")
     )
   )
 }
@@ -43,8 +44,6 @@ mod_mapping_review_ui <- function(id) {
 mod_mapping_review_server <- function(id, state) {
   moduleServer(id, function(input, output, session) {
     ns <- session$ns
-    search <- mod_variable_search_server("search", state)
-    pending_detail <- reactiveVal(NULL)
 
     output$gate <- renderUI({
       if (length(state$mappings()) == 0) {
@@ -106,60 +105,6 @@ mod_mapping_review_server <- function(id, state) {
                           COVERAGE_STATUSES,
                           c("#d4edda", "#d1ecf1", "#e2e3e5", "#fff3cd", "#f8d7da")
                         ))
-    })
-
-    # ---- insert a mapping row from the catalog detail panel ---------------------
-    observeEvent(search$use_as_source(), {
-      event <- search$use_as_source()
-      req(event)
-      m <- current_mapping()
-      definition <- state$definition()
-      if (is.null(m) || is.null(definition)) {
-        showNotification("Select an exam (and load a definition) before inserting rows.", type = "warning")
-        return()
-      }
-      pending_detail(event$detail)
-      targets <- definition_names_for_exam(definition, m$parsed$exam)
-      showModal(modalDialog(
-        title = paste0("Use ", event$detail$variable$var_name, " as source"),
-        selectInput(ns("insert_target"), "Target variable", choices = targets),
-        selectInput(ns("insert_source_type"), "source_type",
-                    choices = c("dbgap_variable", "helper")),
-        textInput(ns("insert_note"), "Note (helper rows: name the derived target here)"),
-        footer = tagList(modalButton("Cancel"),
-                         actionButton(ns("insert_confirm"), "Insert row", class = "btn-primary"))
-      ))
-    })
-
-    observeEvent(input$insert_confirm, {
-      m <- current_mapping()
-      definition <- state$definition()
-      detail <- pending_detail()
-      req(m, definition, detail)
-      removeModal()
-
-      updated <- notify_errors({
-        target_names <- definition_names_for_exam(definition, m$parsed$exam)
-        target_types <- vapply(definition$variables, function(v) v$type, character(1))
-        row <- mapping_row_from_detail(
-          detail,
-          final_variable_name = input$insert_target,
-          final_data_type = target_types[match(input$insert_target, target_names)],
-          cohort_label = state$config()$project$cohort_label %||% NA_character_,
-          source_type = input$insert_source_type,
-          note = if (nzchar(input$insert_note %||% "")) input$insert_note else NA_character_
-        )
-        # the row goes into the exam's uncategorized slice (created on first
-        # use), which is rewritten on disk and recomposed - the file stays
-        # the source of truth for generation
-        mapping_entry_insert_row(m, row, definition, state$config())
-      })
-      if (is.null(updated)) return()
-      mappings <- state$mappings()
-      mappings[[as.character(updated$parsed$exam)]] <- updated
-      state$mappings(mappings)
-      pending_detail(NULL)
-      showNotification("Mapping row inserted and re-validated.", type = "message")
     })
 
     list(current_mapping = current_mapping)

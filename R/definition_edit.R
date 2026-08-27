@@ -201,6 +201,71 @@ seed_variable_from_detail <- function(detail) {
   ))
 }
 
+#' Build the multi-source derivation rows for one derived target
+#'
+#' The Gap Filler's basket-to-target action with several sources selected
+#' (milestone 11): mirrors the multi-source convention of the ARIC reference
+#' CSVs - one `derived` row carrying the final-variable metadata
+#' (`needs_derived = "Y"`, blank source columns), plus one `helper` row per
+#' source variable (full catalog metadata, blank final fields) whose note
+#' names its `<VARNAME>_derive_<target>` extraction column so the extraction
+#' plan can resolve it.
+#'
+#' @param details a list of [get_variable_detail()] results (the sources)
+#' @param final_variable_name the derived target's (exam-expanded) name
+#' @param final_data_type the target's type
+#' @param cohort_label optional cohort label to pre-fill
+#' @param note free-text note for the `derived` row; defaults to naming the
+#'   source variables
+#' @param category optional mapping category (D14)
+#' @return a data.frame with exactly [MAPPING_CSV_COLUMNS]:
+#'   the `derived` row first, then one `helper` row per source
+#' @export
+derived_mapping_rows <- function(details, final_variable_name, final_data_type,
+                                 cohort_label = NA_character_, note = NA_character_,
+                                 category = NA_character_) {
+  stopifnot(length(details) >= 1)
+  source_names <- vapply(details, function(d) d$variable$var_name, character(1))
+  if (is.na(note) || !nzchar(trimws(note))) {
+    note <- sprintf("Derived from %s", paste(source_names, collapse = ", "))
+  }
+
+  derived <- data.frame(
+    accession = details[[1]]$variable$study_accession %||% NA_character_,
+    cohort_label = cohort_label,
+    dataset_accession = NA_character_, dataset_name = NA_character_,
+    dataset_description = NA_character_, variable_accession = NA_character_,
+    variable_name = NA_character_, variable_description = NA_character_,
+    useTF = "TRUE", needs_derived = "Y",
+    final_variable_name = final_variable_name, final_data_type = final_data_type,
+    source_type = "derived", note = note, category = category,
+    stringsAsFactors = FALSE
+  )[, MAPPING_CSV_COLUMNS]
+
+  helpers <- lapply(details, function(d) {
+    v <- d$variable
+    data.frame(
+      accession = v$study_accession %||% NA_character_,
+      cohort_label = cohort_label,
+      dataset_accession = v$dataset_accession,
+      dataset_name = v$dataset_name %||% NA_character_,
+      dataset_description = NA_character_,
+      variable_accession = v$phv_id,
+      variable_name = v$var_name,
+      variable_description = v$description %||% NA_character_,
+      useTF = "TRUE", needs_derived = "Y",
+      final_variable_name = NA_character_, final_data_type = NA_character_,
+      source_type = "helper",
+      note = sprintf("Input to derived %s; extracted as %s_derive_%s",
+                     final_variable_name, v$var_name, final_variable_name),
+      category = category,
+      stringsAsFactors = FALSE
+    )[, MAPPING_CSV_COLUMNS]
+  })
+
+  do.call(rbind, c(list(derived), helpers))
+}
+
 #' Build a mapping CSV row from a catalog variable detail
 #'
 #' The detail panel's "use as source for selected target variable" action:

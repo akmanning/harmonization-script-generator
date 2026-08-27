@@ -5,9 +5,12 @@
 
 #' Variable search module UI
 #' @param id module id
+#' @param multiple if `TRUE`, adds the multi-select controls: an "add to
+#'   basket" button under the results and a persistent selection-basket card
+#'   (milestone 11) - pair with `mod_variable_search_server(selection = "multiple")`
 #' @return a tagList
 #' @export
-mod_variable_search_ui <- function(id) {
+mod_variable_search_ui <- function(id, multiple = FALSE) {
   ns <- NS(id)
   tagList(
     fluidRow(
@@ -17,6 +20,19 @@ mod_variable_search_ui <- function(id) {
       column(4, selectInput(ns("type"), "Type filter", choices = c("All types" = "")))
     ),
     DT::DTOutput(ns("results")),
+    if (multiple) div(
+      style = "margin-top: 8px;",
+      actionButton(ns("basket_add"), "Add selected to basket", class = "btn-outline-primary btn-sm")
+    ),
+    if (multiple) bslib::card(
+      bslib::card_header("Selection basket (kept across searches)"),
+      DT::DTOutput(ns("basket")),
+      div(
+        actionButton(ns("basket_remove"), "Remove selected", class = "btn-sm"),
+        actionButton(ns("basket_clear"), "Clear basket", class = "btn-sm"),
+        actionButton(ns("use_basket"), "Use basket as sources", class = "btn-primary btn-sm")
+      )
+    ),
     uiOutput(ns("detail"))
   )
 }
@@ -25,16 +41,30 @@ mod_variable_search_ui <- function(id) {
 #'
 #' @param id module id
 #' @param state an [app_state()] list (uses `catalog_rev` and `active_study`)
+#' @param selection `"single"` (default) or `"multiple"`; with `"multiple"`
+#'   the results table multi-selects and a persistent basket accumulates
+#'   picks across searches (milestone 11)
 #' @return a list of reactives: `use_as_source` and `seed_target` (each a
-#'   `list(detail, at)` event payload, `NULL` until first fired) and
-#'   `selected_detail` (the currently shown [get_variable_detail()] result)
+#'   `list(detail, at)` event payload, `NULL` until first fired),
+#'   `selected_detail` (the currently shown [get_variable_detail()] result),
+#'   `basket` (data.frame of basket rows), and `use_many_as_sources`
+#'   (a `list(details, at)` event carrying one [get_variable_detail()]
+#'   result per basket row)
 #' @export
-mod_variable_search_server <- function(id, state) {
+mod_variable_search_server <- function(id, state, selection = c("single", "multiple")) {
+  selection <- match.arg(selection)
   moduleServer(id, function(input, output, session) {
     ns <- session$ns
 
     use_as_source <- reactiveVal(NULL)
     seed_target <- reactiveVal(NULL)
+    use_many_as_sources <- reactiveVal(NULL)
+    empty_basket <- data.frame(
+      var_name = character(0), phv_id = character(0), dataset_name = character(0),
+      dataset_accession = character(0), type = character(0), description = character(0),
+      stringsAsFactors = FALSE
+    )
+    basket <- reactiveVal(empty_basket)
 
     datasets <- reactive({
       state$catalog_rev()
@@ -77,8 +107,45 @@ mod_variable_search_server <- function(id, state) {
                              rownames = FALSE, selection = "none", options = list(dom = "t")))
       }
       show <- res[, c("var_name", "phv_id", "dataset_name", "dataset_accession", "type", "units", "n", "description")]
-      DT::datatable(show, rownames = FALSE, selection = "single",
+      DT::datatable(show, rownames = FALSE, selection = selection,
                     options = list(pageLength = 10, dom = "ltip", scrollX = TRUE))
+    })
+
+    # ---- selection basket (selection = "multiple", milestone 11) ---------------
+    observeEvent(input$basket_add, {
+      sel <- input$results_rows_selected
+      res <- results()
+      req(length(sel) > 0, nrow(res) > 0)
+      picked <- res[sel, c("var_name", "phv_id", "dataset_name", "dataset_accession", "type", "description"), drop = FALSE]
+      merged <- rbind(basket(), picked)
+      basket(merged[!duplicated(merged$phv_id), , drop = FALSE])
+    })
+
+    observeEvent(input$basket_remove, {
+      sel <- input$basket_rows_selected
+      req(length(sel) > 0)
+      basket(basket()[-sel, , drop = FALSE])
+    })
+
+    observeEvent(input$basket_clear, basket(empty_basket))
+
+    output$basket <- DT::renderDT({
+      b <- basket()
+      if (nrow(b) == 0) {
+        return(DT::datatable(data.frame(message = "Basket empty - select result rows and add them."),
+                             rownames = FALSE, selection = "none", options = list(dom = "t")))
+      }
+      DT::datatable(b, rownames = FALSE, selection = "multiple",
+                    options = list(pageLength = 5, dom = "tip", scrollX = TRUE))
+    })
+
+    observeEvent(input$use_basket, {
+      b <- basket()
+      req(nrow(b) > 0)
+      details <- lapply(b$phv_id, function(phv) notify_errors(get_variable_detail(phv)))
+      details <- Filter(Negate(is.null), details)
+      req(length(details) > 0)
+      use_many_as_sources(list(details = details, at = input$use_basket))
     })
 
     selected_detail <- reactive({
@@ -178,7 +245,9 @@ mod_variable_search_server <- function(id, state) {
     list(
       use_as_source = use_as_source,
       seed_target = seed_target,
-      selected_detail = selected_detail
+      selected_detail = selected_detail,
+      basket = basket,
+      use_many_as_sources = use_many_as_sources
     )
   })
 }

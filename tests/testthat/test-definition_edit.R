@@ -127,3 +127,35 @@ test_that("definition_filename is kind-aware (D12)", {
   expect_equal(definition_filename(category), "variable_category_Lipid_variables.yaml")
   expect_equal(definition_filename(category, "csv"), "variable_category_Lipid_variables.csv")
 })
+
+test_that("derived_mapping_rows mirrors the ARIC multi-source convention (milestone 11)", {
+  a <- fake_detail(var_name = "GTAA1AHM", description = "Time began drinking glucola")
+  b <- fake_detail(var_name = "GTAA3AHM", description = "Time of 2 hour blood sample")
+  b$variable$phv_id <- "phv00206625.v3.p3"
+
+  rows <- derived_mapping_rows(list(a, b), final_variable_name = "TwohrG_E4",
+                               final_data_type = "continuous", cohort_label = "ARIC",
+                               category = "Glycemic_variables")
+  expect_equal(names(rows), MAPPING_CSV_COLUMNS)
+  expect_equal(nrow(rows), 3)
+
+  # first the derived row: final metadata, blank sources, default note
+  expect_equal(rows$source_type[1], "derived")
+  expect_equal(rows$needs_derived[1], "Y")
+  expect_equal(rows$final_variable_name[1], "TwohrG_E4")
+  expect_true(is.na(rows$variable_accession[1]))
+  expect_equal(rows$note[1], "Derived from GTAA1AHM, GTAA3AHM")
+
+  # then one helper per source: full metadata, blank final fields, resolvable note
+  expect_equal(rows$source_type[2:3], c("helper", "helper"))
+  expect_equal(rows$variable_name[2:3], c("GTAA1AHM", "GTAA3AHM"))
+  expect_true(all(is.na(rows$final_variable_name[2:3])))
+  expect_equal(rows$note[2], "Input to derived TwohrG_E4; extracted as GTAA1AHM_derive_TwohrG_E4")
+  expect_true(all(rows$category == "Glycemic_variables"))
+})
+
+test_that("derived_mapping_rows keeps a user note on the derived row", {
+  rows <- derived_mapping_rows(list(fake_detail()), final_variable_name = "BMI_E4",
+                               final_data_type = "continuous", note = "custom recode")
+  expect_equal(rows$note[1], "custom recode")
+})
