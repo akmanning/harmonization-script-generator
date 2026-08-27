@@ -67,6 +67,17 @@ placeholders):
 - `inst/examples/ARIC/` — reference project mapping CSVs.
 - `inst/harmonizations/` — the reference harmonization target (CSV source +
   converted YAML).
+- `inst/harmonizations/categories/` — the bundled **category library**: one
+  category-level definition per file, named
+  `variable_category_<category_name>.yaml` (SPEC section 2.3, decisions
+  D8–D15). Categories compose into study definitions in the Project tab
+  (the core `dbGAP_variables` category is always included); the Target
+  editor saves are kind-aware — a category definition downloads as
+  `variable_category_{category_name}.yaml`, a study definition as
+  `{name}_v{version}.yaml` with its `sources:` provenance. Per-category
+  exam-mapping CSVs follow the `..._exam<N>_<category>.csv` naming
+  convention and compose into one study mapping per exam; the Gap filler
+  tab builds them from the catalog.
 - `inst/templates/` — Rmd generation templates (later milestones).
 - `docs/` — specification and milestone walkthroughs.
 - `data-raw/` — one-off authoring scripts that produce files shipped in

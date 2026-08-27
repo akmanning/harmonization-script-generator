@@ -57,6 +57,20 @@ UTF-8, one row per variable:
 | `final_data_type` | categorical / continuous / character / string |
 | `source_type` | controlled vocabulary: `dbgap_variable`, `derived`, `constant`, `not_available`, `merge_key`, `helper` |
 | `note` | recode instructions, unit conversions, caveats, alternatives |
+| `category` | *optional* (D14): the harmonization category this row belongs to (a `category_name` from the active definition, section 2.3) |
+
+**Category mapping slices (D14, milestone 10).** The `category` column is optional:
+legacy 14-column files parse with an `info` finding (never an error) as
+*uncategorized*. A file's category is the column's single unique non-blank value;
+when the column is absent it is inferred from the `..._exam<N>_<category>.csv`
+filename convention (e.g. `ministudy_exam4_Glycemic_variables.csv`; the exam number
+must follow `exam` with no separator, so legacy `ARIC_Exam_4_...` names never
+match). An explicit column wins over the filename. Several files may be uploaded
+per exam — one per category — and they compose into one study mapping per exam:
+downstream consumers (review, rules, generation, coverage) always see the composed
+frame. Rows for the core `dbGAP_variables` category are auto-generated from the
+project configuration (D15) and prepended to every composed mapping; a
+user-supplied CSV claiming that category is rejected.
 
 Semantics the generator must honor:
 - `dbgap_variable` -> pull this column from the dataset file, rename to `final_variable_name`.
@@ -168,6 +182,62 @@ and shared.
 The v1.7 prediabetes definition is the reference instance and drives the ARIC
 acceptance tests, but it is loaded like any other definition.
 
+**Definition schema v2: category-level definitions (milestones 7–9, decisions
+D8–D13/D15).** A definition is either *study-level* or *category-level*; the kind
+is inferred from which identity key the `harmonization` header carries — never a
+separate `kind:` field (D8):
+
+- **Study definition**: `harmonization.name` (everything above; backward
+  compatible — all previously saved files keep loading as study definitions).
+- **Category definition**: `harmonization.category_name` instead of `name` (e.g.
+  `Demographic_variables`), with `label` as its human-readable display name (D9).
+  `version`, `date`, `contacts`, `visit_placeholder`, and `missing_codes` are
+  valid at both levels; `output_file_pattern` and `sources` are study-level only
+  and are rejected on a category file by the validator (D10/D11). Category
+  variables may omit `tags`/`derivation`, and a category file may omit
+  `blanking_rules`.
+
+The bundled **category library** lives in `inst/harmonizations/categories/`, one
+file per category named `variable_category_<category_name>.yaml` (D9). The
+shipped library splits the v1.7 study definition into categories
+(`dbGAP_variables`, `Demographic_variables`, `Diabetes_status_variables`,
+`Glycemic_variables`, `Anthropometry_variables`, `Cardiovascular_variables`,
+`Cancer_variables`, `Blood_pressure_variables`, `Medication_variables`,
+`Lipid_variables`; assignments reviewed 2026-08-26 —
+`data-raw/split_prediabetes_categories.R`).
+
+**Composition** (`compose_definitions()`, milestone 8): category definitions
+concatenate into one study definition. Each variable is stamped with a `category`
+field from its source's `category_name`; provenance is recorded under
+`harmonization.sources:` as `{file, category_name, version}` entries —
+informational only: on reload the app uses the study file's own contents (D10).
+Conflict policy (D13): a variable name defined in two categories fails with an
+actionable error naming both; `missing_codes`/`visit_placeholder` must agree
+across inputs; blanking rules are concatenated, with `{group: <tag>}` references
+resolved against the union of tags after merge. `decompose_definition()` inverts
+a fully categorized study definition back into per-category files (the
+category-library edit loop).
+
+**The core category (D15).** `variable_category_dbGAP_variables.yaml` (`Cohort`,
+`Cohort_Phase`, `dbGaP_Subject_ID`, `Subject_ID`, `Cohort_ID`) is always part of
+every study composition: pre-selected in the Project tab's multi-select and
+implicitly prepended by `compose_definitions()` even if omitted. Its mapping
+rows are auto-generated, not user-authored — constants from the project
+configuration plus `merge_key` rows from the Subject-ID linkage machinery — so
+no category mapping CSV exists for it, coverage treats it as always satisfied,
+and the Gap Filler never lists its variables as gaps. The file itself remains
+editable in the library (it evolves by version), but a study definition can
+never exclude it.
+
+**Save semantics (D12).** The active definition's own kind drives Save YAML in
+the Target editor: a category definition downloads as
+`variable_category_{category_name}.yaml`, a study definition as
+`{name}_v{version}.yaml` (a composed study carries its `sources:`). "Save
+category as…" downloads one category slice of a fully categorized study
+definition as a library-ready file. Exported CSVs append a trailing `category`
+column only when at least one variable is categorized, keeping the legacy
+9-column layout byte-identical otherwise.
+
 ### 2.4 Project configuration (entered in the app, saved as YAML/JSON)
 
 - Cohort label, phase label(s), study accession.
@@ -227,11 +297,24 @@ Tabs/workflow:
    The staging directory layout is `{app_data}/studies/{phs}.{v}.{p}/` so fetched
    bundles are versioned, reusable, and re-ingestable without re-downloading.
 2. **Project setup** — configuration form (section 2.4); save/load config; select the
-   active harmonization definition and active study.
+   active harmonization definition and active study. The bundled-definitions picker
+   is a multi-select over both the study files and the category library
+   (section 2.3), labeled by kind: one selection loads directly (study or
+   category), several compose into a study definition via `compose_definitions()`
+   with the core `dbGAP_variables` category pre-selected and always included
+   (D15); composition errors surface as notifications. The status line shows kind
+   and categories, e.g. "Active definition: X v1.0 (study; categories:
+   dbGAP_variables, Demographic_variables; 9 variables)".
 3. **Target editor** — create/edit/import/export harmonization definitions
    (section 2.3): variable list with form-based add/remove/reorder, coding tables,
    derivation rule picker, tags/groups, blanking rules, format validation, versioned
    save. Starting a new harmonization project must take minutes, not code changes.
+   The "new definition" flow offers a study/category kind choice (category asks for
+   `category_name` + optional `label`, and has no `output_file_pattern`, D11); the
+   variable form has a category picker (existing categories or free text); the
+   table shows a `category` column once any variable is categorized; saves are
+   kind-aware (D12), including "Save category as…" for one slice of a study
+   definition.
 
    **Built-in variable search (required):** a simple search box over the ingested
    catalog — matches variable name, phv, description keywords, dataset name, and
@@ -244,27 +327,51 @@ Tabs/workflow:
    variable" (pre-fills a mapping row) and "seed a new target variable from this"
    (pre-fills name/type/units/coding in the definition form). The same search
    component is reused in the Mapping review tab.
-4. **Mapping upload & validation** — upload one or more exam mapping CSVs; run the
-   validation suite (section 4.3) **against the active harmonization definition and
-   the ingested catalog**; render a pass/fail report with row-level messages. Offer
-   a blank mapping-CSV template generated from the active definition (one row per
-   target variable, ready to fill with dbGaP accessions).
-5. **Mapping review** — table view (DT) grouped by dataset accession, mirroring the
+4. **Mapping upload & validation** — upload one or more exam mapping CSVs (several
+   per exam allowed, one per category, D14 — they compose into one study mapping
+   per exam); run the validation suite (section 4.3) **against the active
+   harmonization definition and the ingested catalog**; render a pass/fail report
+   with row-level messages and an exam × category status list with per-slice
+   results. Offer a blank mapping-CSV template generated from the active
+   definition (one row per target variable, ready to fill with dbGaP accessions),
+   with a per-category picker (the category column pre-filled and the D14
+   filename convention applied; the core category is excluded, D15).
+5. **Gap filler** (milestone 11) — a dedicated tab for filling a category's
+   per-exam mapping gaps from the catalog. Left to right: (a) *Definition &
+   scope*: pick the working category — from the active definition's categories or
+   a bundled category definition loaded directly — and exam (the core category
+   never appears: its rows are auto-generated, D15); (b) *Gap list*: the
+   category's definition variables with live per-exam coverage status (study
+   mapping + in-progress rows); selecting a gap sets the current target;
+   (c) *Catalog search* upgraded to multi-select with a persistent **selection
+   basket** kept across queries; (d) *Assignment*: "Use basket as sources" maps
+   the basket to the target — one source inserts a `dbgap_variable` row
+   (`needs_derived = "N"`), several insert the ARIC multi-source convention (one
+   `derived` row with the final-variable metadata plus one `helper` row per
+   source), with a note field and source_type override; SUBJECT_ID merge-key rows
+   are auto-added for newly used datasets. The tab maintains one in-progress
+   mapping CSV per (exam, category) — "Save mapping CSV" downloads it under the
+   D14 name, "Adopt into study" registers it as a category slice in the study
+   mappings; existing category CSVs load back in.
+6. **Mapping review** — table view (DT) grouped by dataset accession, mirroring the
    Excel-filtered screenshots embedded in the old notebooks; filterable by
    `source_type`, exam, dataset; shows which target variables are covered, missing,
-   or `not_available`; embeds the variable search component so gaps can be filled by
-   searching the catalog and inserting mapping rows directly.
-6. **Rule editor** — view/edit cleaning rules (section 5.3) attached to each mapping
+   or `not_available`; the "fill gaps from the catalog" card points at the Gap
+   filler tab.
+7. **Rule editor** — view/edit cleaning rules (section 5.3) attached to each mapping
    row; rules are data (YAML), not free-form code; live preview of the R code a rule
    will generate. Rule proposals use var_report coded values/labels (e.g., seeing
    codes {0, 1, T} auto-proposes `map_values {T: "-9"}`).
-7. **Generate scripts** — select exams; emit per exam: extraction `.Rmd`, cleaning
+8. **Generate scripts** — select exams; emit per exam: extraction `.Rmd`, cleaning
    `.Rmd`, plus one shared `functions.R`. Download as zip and/or write directly to a
-   chosen directory; also emit a `README.md` describing the run order.
-8. **Coverage report** — matrix of target variables (from the active definition) x
-   exams with status (mapped / derived / constant / not available), exportable; this
-   doubles as the "Harmonizing Information" starting point required by the working
-   group.
+   chosen directory; also emit a `README.md` describing the run order. Generation
+   consumes the composed per-exam mapping and requires a study-level definition
+   (D11).
+9. **Coverage report** — matrix of target variables (from the active definition) x
+   exams with status (mapped / derived / constant / not available), exportable,
+   with category as a grouping/filter dimension (core-category variables never
+   report missing, D15); this doubles as the "Harmonizing Information" starting
+   point required by the working group.
 
 Implementation notes:
 - Plain Shiny + `bslib`, `DT`, `yaml`, `glue`, `xml2`, `readr`, `dplyr`, `purrr`.
@@ -317,7 +424,16 @@ Naming rule: avoid syntactically invalid R names — the old pipeline's `2hrG_E4
 - Every `final_variable_name` resolves to a variable in the active harmonization
   definition (after `_EX` expansion); all definition variables covered per exam
   (any status); list gaps and orphans.
-- `final_variable_name` values unique per exam and syntactically valid in R.
+- `final_variable_name` values unique per exam and syntactically valid in R
+  (uniqueness is checked on the composed frame, so duplicates across category
+  slices are caught).
+- Category checks (D14/D15, milestone 10): every mapping `category` exists in the
+  active definition; only auto-generated rows may claim the core
+  `dbGAP_variables` category (user rows claiming it are an error). For a
+  categorized definition, coverage reports per category ("category
+  Anthropometry_variables: 0/5 variables mapped (missing: …)") instead of a wall
+  of per-variable misses; uncategorized definition variables keep per-variable
+  warnings; the core category never reports gaps.
 - Warn list: rows whose `note` contains "CAUTION", "verify", or "DO NOT USE"
   (e.g., ARIC `CHOLMDCODE51` whose dbGaP description begins "DO NOT USE"; the
   CHEM2/pht012503 visit-assignment question).
@@ -448,6 +564,25 @@ harmonization-script-generator/
 6. Every generated script is self-contained: params at top, `functions.R` sourced,
    assertions inline, `sessionInfo()` at bottom; no absolute paths outside params.
 7. No subject-level data is read by the app itself.
+8. **Category composition (milestones 7–8):** both reference category files load
+   verbatim as category definitions; composing the whole bundled category library
+   reproduces the v1.7 study definition's 41-variable set and both blanking
+   rules; compose → write → read → decompose returns each category's variables
+   exactly as authored.
+9. **Category mapping slices (milestone 10):** two category mapping CSVs for one
+   exam compose into a single study mapping with the auto-generated core rows
+   prepended; the per-category coverage summary reads "category X: n/m variables
+   mapped"; a user CSV claiming the core category is rejected. **Backward
+   compatibility:** the 7 legacy ARIC exam CSVs (no category column) still
+   validate and generate byte-identical scripts through the unchanged
+   single-definition workflow.
+10. **Gap Filler end-to-end (milestones 11–12):** ingest the ministudy → compose
+    two bundled category definitions via the multi-select (core auto-included) →
+    the saved study YAML's `sources:` lists all three categories → upload two
+    category mapping CSVs for one exam → gap-fill one variable from the catalog
+    basket and adopt it → generation is enabled, and the generated output data
+    dictionary carries the core variables (`Cohort`, `dbGaP_Subject_ID`,
+    `Subject_ID`, …).
 
 ---
 
@@ -475,6 +610,34 @@ harmonization-script-generator/
   HbA1c, lipids (both units) in long format for all 7 visits — a future single-source
   option for the glycemic/lipid block. Out of scope for v1, but do not design the
   mapping schema in a way that precludes a long-format source later.
+- **D8 Definition kind by header key:** a definition carries exactly one of
+  `harmonization.name` (study) or `harmonization.category_name` (category); the
+  key determines the kind — no separate `kind:` field. Backward compatible with
+  every previously saved file.
+- **D9 Category identity:** `category_name` is the identity, `label` the display
+  name; category files share the study header fields except the study-only ones;
+  composed variables gain a `category` field; library filenames are
+  `variable_category_<category_name>.yaml` under `inst/harmonizations/categories/`.
+- **D10 Study provenance:** composed study definitions record their inputs under
+  `harmonization.sources:` (`{file, category_name, version}`); informational only.
+- **D11 `output_file_pattern` scope:** study-level only; the validator rejects it
+  on category files; composition supplies the study default; generation asserts a
+  study-level definition.
+- **D12 Save semantics:** the active definition's kind drives Save YAML — category
+  → `variable_category_{category_name}.yaml`, study → `{name}_v{version}.yaml`.
+- **D13 Composition conflicts:** duplicate variable names across categories error
+  (no silent last-wins); `missing_codes`/`visit_placeholder` must agree; blanking
+  rules concatenate with `{group: <tag>}` resolved against the merged tag union.
+- **D14 Category mapping CSVs:** optional `category` column appended to the
+  mapping schema (legacy 14-column files parse with an `info` finding); filename
+  convention `..._exam<N>_<category>.csv` when the column is absent (explicit
+  column wins); per-exam category slices compose into one study mapping.
+- **D15 Core category (decided 2026-08-26):** `dbGAP_variables` is always included
+  in every study composition; its mapping rows are auto-generated from the
+  project configuration and the Subject-ID linkage machinery (source types
+  `merge_key`/`constant`); coverage treats it as satisfied; user-supplied CSVs
+  claiming it are rejected; the category file itself stays editable in the
+  library.
 
 ---
 

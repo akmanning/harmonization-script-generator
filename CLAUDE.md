@@ -8,12 +8,23 @@ dbGaP phenotype harmonization (TOPMed T2D Working Group). Runs on Terra/AnVIL.
 ## Repository contents
 
 - `docs/SPEC.md` — full project specification (inputs, app tabs, generated artifacts,
-  rule library, acceptance criteria, known decisions D1-D7).
+  rule library, acceptance criteria, known decisions D1-D15).
+- `docs/PLAN_category_definitions_and_gap_filler.md` — the milestone 7-12 plan
+  (category-level definitions, category mapping slices, the Gap Filler tab).
 - `inst/examples/ARIC/` — 7 exam-specific variable mapping CSVs (the reference
   project; schema in SPEC section 2.1, incl. the `source_type` vocabulary).
 - `inst/harmonizations/TOPMed_Prediabetes_data_dictionary_v1.7.csv` — the reference
-  harmonization target (41 variables); convert to the YAML definition format
-  (SPEC section 2.3) as an early task.
+  harmonization target (41 variables); `topmed_prediabetes_v1.7.yaml` is its
+  converted YAML definition (SPEC section 2.3).
+- `inst/harmonizations/categories/` — the category library:
+  `variable_category_<category_name>.yaml`, one category-level definition per
+  file (D8/D9). Categories compose into study definitions
+  (`compose_definitions()`, core `dbGAP_variables` always included, D15);
+  Target-editor saves are kind-aware (D12: category files keep the library
+  naming, study files save as `{name}_v{version}.yaml` with `sources:`).
+  Regenerate the split files with `data-raw/split_prediabetes_categories.R`.
+  Per-category exam-mapping CSVs are named `..._exam<N>_<category>.csv` (D14)
+  and compose into one study mapping per exam.
 - `reference/` — the two legacy Jupyter notebooks (R kernel) this app replaces.
   Read them to understand the extraction and cleaning workflow being generated,
   including embedded-image documentation. Do not reuse their code verbatim; several

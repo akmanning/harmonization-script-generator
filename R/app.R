@@ -87,6 +87,7 @@ state_revalidate_mappings <- function(state) {
 app_ui <- function() {
   bslib::page_navbar(
     title = "Harmonization Script Generator",
+    id = "main_nav",
     theme = bslib::bs_theme(version = 5, preset = "shiny"),
     bslib::nav_panel("1. Study ingestion", mod_ingest_ui("ingest")),
     bslib::nav_panel("2. Project setup", mod_project_ui("project")),
