@@ -1,0 +1,368 @@
+---
+title: "4. The category library and study definitions"
+subtitle: "Splitting a harmonization into reusable categories, and composing them back together"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{4. The category library and study definitions}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+
+# Use the installed package if there is one; otherwise load the source
+# checkout (this vignette lives in <repo>/vignettes/).
+if (file.exists("../DESCRIPTION") && requireNamespace("pkgload", quietly = TRUE)) {
+  pkgload::load_all("..", quiet = TRUE)
+} else {
+  library(hsgen)
+}
+```
+
+Vignette 3 treated a harmonization definition as one file. A real harmonization
+can have dozens of variables, and many of them (demographics, blood pressure,
+lipids) turn up in project after project. So `hsgen` lets you keep them in
+**category** definitions: small, reusable files, each covering one topic. A
+**study** definition is then composed from the categories a project needs.
+
+This vignette covers the bundled category library, how to compose a study
+definition from it, the rules that keep composition safe, and how to take a study
+definition apart again so a single category can be edited.
+
+# Two kinds of definition
+
+Both kinds have the same layout (header, variables, blanking rules), and they differ
+in one header key. A **study** definition has `harmonization.name`. A **category**
+definition has `harmonization.category_name` instead. Exactly one of the two must be
+present, and which one it is decides the kind. There is no separate "kind" field.
+
+```{r setup-paths}
+hsgen_file <- function(...) {
+  p <- system.file(..., package = "hsgen")
+  if (nzchar(p)) p else file.path("../inst", ...)
+}
+
+study    <- read_definition(hsgen_file("harmonizations", "topmed_prediabetes_v1.7.yaml"))
+category <- read_definition(hsgen_file("harmonizations", "categories",
+                                       "variable_category_Lipid_variables.yaml"))
+
+definition_kind(study)
+definition_kind(category)
+
+names(study$harmonization)
+names(category$harmonization)
+```
+
+A few fields only make sense on one level. `output_file_pattern` (how the final file
+is named) and `sources` (where a study came from) belong to a study, so the validator
+rejects them on a category:
+
+```{r category-rules}
+bad <- category
+bad$harmonization$output_file_pattern <- "{COHORT}_{LABEL}"
+
+cat(validate_definition(bad)$errors, sep = "\n")
+```
+
+Each variable in a category may also carry a `category` field naming its category.
+It is added for you when categories are composed, as shown below.
+
+# The bundled library
+
+The package ships a library of categories, one file per category, named
+`variable_category_<category_name>.yaml`. They were made by splitting the 41
+variables of the TOPMed Prediabetes v1.7 definition by topic.
+
+```{r library}
+library_dir <- hsgen_file("harmonizations", "categories")
+files <- list.files(library_dir, pattern = "\\.yaml$", full.names = TRUE)
+
+lib <- lapply(files, read_definition)
+data.frame(
+  file      = sub("^variable_category_", "", basename(files)),
+  category  = vapply(lib, function(d) d$harmonization$category_name, ""),
+  label     = vapply(lib, function(d) d$harmonization$label, ""),
+  version   = vapply(lib, function(d) d$harmonization$version, ""),
+  variables = vapply(lib, function(d) length(d$variables), 1L)
+)
+```
+
+Two of these files, `Demographic_variables` and `Demographic_variables_v2`, have the
+same `category_name`. The second adds `Race` and `Ethnicity` to the first four
+variables:
+
+```{r demo-versions}
+demo_v1 <- read_definition(file.path(library_dir, "variable_category_Demographic_variables.yaml"))
+demo_v2 <- read_definition(file.path(library_dir, "variable_category_Demographic_variables_v2.yaml"))
+
+vapply(demo_v1$variables, `[[`, "", "name")
+vapply(demo_v2$variables, `[[`, "", "name")
+```
+
+They are two alternatives for the same category, so a study uses one or the other,
+never both (composition would refuse, as shown later).
+
+One category is special. `dbGAP_variables` holds the identifiers that every output
+file needs: `Cohort`, `Cohort_Phase`, `dbGaP_Subject_ID`, `Subject_ID` and
+`Cohort_ID`. The merge-key and linkage steps are the same for every study, so this
+**core category** is always part of a study. `is_core_category()` identifies it:
+
+```{r core}
+CORE_CATEGORY_NAME
+vapply(lib, is_core_category, logical(1))
+```
+
+# Composing a study definition
+
+`compose_definitions()` takes a list of category definitions, or paths to their
+files, and returns one study definition. You give the study a name and a version:
+
+```{r compose}
+cat_path <- function(name) {
+  file.path(library_dir, sprintf("variable_category_%s.yaml", name))
+}
+
+mini <- compose_definitions(
+  list(cat_path("Demographic_variables"), cat_path("Glycemic_variables")),
+  name = "Mini_Study", version = "1"
+)
+
+definition_kind(mini)
+length(mini$variables)
+```
+
+Three things happened that you did not ask for.
+
+**The core category was added.** You listed two categories, but the result has three:
+
+```{r compose-core}
+definition_categories(mini)
+```
+
+**Every variable was stamped with its category,** so you can always tell where it
+came from:
+
+```{r compose-stamp}
+data.frame(
+  variable = vapply(mini$variables, `[[`, "", "name"),
+  category = vapply(mini$variables, `[[`, "", "category")
+)
+```
+
+**Provenance was recorded.** `harmonization.sources` lists every input with its file,
+category and version:
+
+```{r compose-sources}
+do.call(rbind, lapply(mini$harmonization$sources, as.data.frame))
+```
+
+The composed definition is an ordinary study definition: it validates, it can be
+written with `write_definition()`, and it can be used to generate scripts.
+
+```{r compose-valid}
+validate_definition(mini)$valid
+definition_filename(mini)
+```
+
+The result is only as dated as you make it: pass `date =` to record one, and
+`contacts =` and `label =` to override the defaults (the union of the inputs'
+contacts, and the study name).
+
+## The order of the variables
+
+Variable order is the column order of the output file (Vignette 3). A composed
+definition lists the categories in the order you gave them, with each category's
+variables kept in their own order. The core category goes first when you leave it
+out, as in `mini` above, and stays where you put it when you list it yourself. The
+result is not necessarily the order of the original definition.
+
+Composing every category except the second demographics file recreates the 41
+variables of v1.7:
+
+```{r compose-all}
+all_files <- files[!grepl("_v2", files)]
+
+full <- compose_definitions(as.list(all_files),
+                            name = "TOPMed_Prediabetes_composed", version = "1.7")
+
+length(full$variables)
+definition_categories(full)
+```
+
+It has the same variables as the original, and the same blanking rules:
+
+```{r compose-compare}
+orig_names <- vapply(study$variables, `[[`, "", "name")
+full_names <- vapply(full$variables, `[[`, "", "name")
+
+setequal(orig_names, full_names)
+identical(orig_names, full_names)
+c(original = length(study$blanking_rules), composed = length(full$blanking_rules))
+```
+
+The order differs, because the categories were composed in alphabetical file order.
+If the column order matters to you, order the list of inputs the way you want, or
+reorder the result with `definition_move_variable()`.
+
+# What composition refuses to do
+
+Composition stops with a clear message rather than guess. These rules mean a
+composed definition always means what its parts meant.
+
+**The same category twice.** The two demographics files share a category name, so
+they cannot both be used:
+
+```{r err-dup-category, error = TRUE}
+compose_definitions(
+  list(cat_path("Demographic_variables"), cat_path("Demographic_variables_v2")),
+  name = "x", version = "1"
+)
+```
+
+**The same variable in two categories.** There is no "last one wins". Here a second
+category redefines `Study_Site`:
+
+```{r err-dup-variable, error = TRUE}
+clash <- definition_new_category("Other_variables", version = "1")
+clash <- definition_upsert_variable(clash, list(name = "Study_Site", type = "categorical"))
+
+compose_definitions(list(demo_v1, clash), name = "x", version = "1")
+```
+
+**Categories that disagree on how variables are built.** The placeholder for the
+exam, and the codes for missing values, must be the same everywhere:
+
+```{r err-header, error = TRUE}
+odd <- demo_v1
+odd$harmonization$visit_placeholder <- "_VX"
+
+compose_definitions(list(odd, read_definition(cat_path("Glycemic_variables"))),
+                    name = "x", version = "1")
+```
+
+**A study as an input.** Only category definitions can be composed:
+
+```{r err-study, error = TRUE}
+compose_definitions(list(study), name = "x", version = "1")
+```
+
+# Adding your own category
+
+A category does not have to come from the library. Build one as in Vignette 3, but
+with `definition_new_category()`, and compose it alongside library categories.
+Definitions can be passed as lists as well as paths:
+
+```{r own-category}
+smoking <- definition_new_category("Smoking_variables", version = "1", label = "Smoking")
+smoking <- definition_upsert_variable(smoking, list(
+  name = "Smoker_EX", exam_specific = TRUE, type = "categorical",
+  description = "Current smoker", coding = list(`0` = "No", `1` = "Yes")
+))
+smoking <- definition_upsert_variable(smoking, list(
+  name = "Cigs_per_day_EX", exam_specific = TRUE, type = "continuous",
+  description = "Cigarettes per day", units = "cigarettes/day"
+))
+
+definition_kind(smoking)
+definition_filename(smoking)      # the library naming convention
+validate_definition(smoking)$valid
+```
+
+```{r own-compose}
+my_study <- compose_definitions(list(demo_v2, smoking), name = "My_Study", version = "0.1")
+
+definition_categories(my_study)
+do.call(rbind, lapply(my_study$harmonization$sources, as.data.frame))
+```
+
+Look closely at the `file` column. For a definition passed as a list, `sources`
+records the *conventional* library file name for its category, not the file it
+actually came from. Here `demo_v2` was read from the `_v2` file, but its row shows
+`variable_category_Demographic_variables.yaml`. When you pass file paths, as in the
+earlier compositions, the real file names are recorded. Pass paths whenever the
+provenance matters.
+
+Save your category in the library folder under that name, and it can be composed in
+the same way as the bundled ones:
+
+```{r own-save}
+lib_copy <- file.path(tempdir(), "my_library")
+write_definition(smoking, file.path(lib_copy, definition_filename(smoking)))
+list.files(lib_copy)
+```
+
+# Taking a study definition apart
+
+The reverse of composing is `decompose_definition()`. It groups a study definition's
+variables by their `category` stamp and rebuilds one category definition for each, so
+you can edit a single category and save it back to the library.
+
+```{r decompose}
+parts <- decompose_definition(mini)
+
+names(parts)
+vapply(parts, function(p) length(p$variables), 1L)
+vapply(parts, definition_kind, "")
+```
+
+The variables come back as they went in, with the `category` stamp removed:
+
+```{r decompose-check}
+glycemic_in_library <- read_definition(cat_path("Glycemic_variables"))
+all.equal(parts$Glycemic_variables$variables, glycemic_in_library$variables)
+```
+
+A typical use is to change one category and then re-compose. This sets a new
+description on one glycemic variable and rebuilds the study:
+
+```{r decompose-edit}
+gly <- parts$Glycemic_variables
+idx <- which(vapply(gly$variables, `[[`, "", "name") == "GLU_EX")
+gly$variables[[idx]]$description <- "Glucose (edited)"
+
+rebuilt <- compose_definitions(list(parts$Demographic_variables, gly),
+                               name = "Mini_Study", version = "2")
+rebuilt$variables[[which(vapply(rebuilt$variables, `[[`, "", "name") == "GLU_EX")]]$description
+```
+
+Two limits are worth knowing:
+
+* Every variable must have a `category`. A study that was not composed from
+  categories, such as the plain v1.7 file, cannot be decomposed:
+
+```{r decompose-uncategorized, error = TRUE}
+decompose_definition(study)
+```
+
+* A category's human-readable `label` is not stored in the study's `sources`, so
+  decomposed categories do not get their labels back. Blanking rules go to the one
+  category that holds all the variables they refer to, and a rule that spans
+  several categories makes decomposition stop with an error.
+
+# Summary
+
+| Task | Function |
+|---|---|
+| Tell a study from a category | `definition_kind()` |
+| Start a new category | `definition_new_category()` |
+| Name a file by the library convention | `definition_filename()` |
+| Combine categories into a study | `compose_definitions()` |
+| See which categories a definition has | `definition_categories()` |
+| Recognize the always-included category | `is_core_category()`, `CORE_CATEGORY_NAME` |
+| Split a study back into categories | `decompose_definition()` |
+
+In the app, the Target editor does the same: you tick the categories you want, the
+core category is always on, and saving a single loaded category writes a category
+file while saving several writes a study file with its `sources`.
+
+The next vignette, *Mapping CSVs*, connects a study definition to the variables in
+your cohort's data.
+
+# Session information
+
+```{r session-info}
+sessionInfo()
+```
