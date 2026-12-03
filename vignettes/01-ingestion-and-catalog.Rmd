@@ -1,0 +1,379 @@
+---
+title: "1. Ingesting dbGaP metadata and building the catalog"
+subtitle: "Parsing the XML, filling the local catalog, and the three ways to fetch files"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{1. Ingesting dbGaP metadata and building the catalog}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+
+# Use the installed package if there is one; otherwise load the source
+# checkout (this vignette lives in <repo>/vignettes/).
+if (file.exists("../DESCRIPTION") && requireNamespace("pkgload", quietly = TRUE)) {
+  pkgload::load_all("..", quiet = TRUE)
+} else {
+  library(hsgen)
+}
+
+# Keep this vignette's catalog out of your real one: see "Where the catalog
+# lives" below. The temporary folder disappears when the R session ends.
+Sys.setenv(HSGEN_APP_DATA = file.path(tempdir(), "hsgen_app_data"))
+```
+
+Before you can map anything, `hsgen` needs to know what variables the study has.
+That knowledge comes from the metadata files dbGaP publishes alongside every
+study. This vignette shows how to read those files, load them into a searchable
+**catalog**, and get them from a local folder, NCBI or a Google Cloud bucket.
+
+Everything here is **metadata only**: variable names, descriptions, codings and
+summary statistics. None of these functions reads subject-level phenotype data.
+
+# What dbGaP metadata looks like
+
+dbGaP publishes two XML files for each dataset (each dataset has a `pht`
+accession):
+
+| File | Contains | Parsed by |
+|---|---|---|
+| `*.data_dict.xml` | each variable's name, description, type, units and coded values | `parse_data_dict()` |
+| `*.var_report.xml` | what was actually observed: counts, means, coded-value frequencies, example values, per consent group | `parse_var_report()` |
+
+A small real sample from the ARIC study (`phs000280.v9.p3`) ships with the
+package. It holds two complete datasets (`ANTA`, anthropometry at visit 1, and
+`DERIVE13`, derived variables) and a third, `GENEVA_ARIC_Subject_Phenotypes`,
+that has only a data dictionary.
+
+```{r sample-files}
+# Find a file shipped with the package (or in the source checkout)
+hsgen_file <- function(...) {
+  p <- system.file(..., package = "hsgen")
+  if (nzchar(p)) p else file.path("../inst", ...)
+}
+
+sample_dir <- hsgen_file("extdata", "phs000280_sample")
+list.files(sample_dir)
+```
+
+# Parsing a single file
+
+You rarely need the parsers directly, because the ingestion functions call them
+for you. They are useful for inspecting one file, and for seeing exactly what the
+catalog stores.
+
+## The data dictionary
+
+`parse_data_dict()` returns the dataset, its variables and its coded values as
+data frames.
+
+```{r parse-dict}
+dd <- parse_data_dict(file.path(sample_dir, "phs000280.v9.pht004032.v4.ANTA.data_dict.xml"))
+names(dd)
+
+dd$dataset
+head(dd$variables[, c("phv_id", "var_name", "type", "unit")], 5)
+```
+
+Each variable has a `phv` accession. Variables with a fixed set of answers also
+get their codes and labels listed in `dd$values`:
+
+```{r dict-values}
+dd$values
+```
+
+## The variable report
+
+`parse_var_report()` adds the observed statistics. It returns the dataset, the
+variables with their statistics, the frequency table for each coded variable
+(`enums`) and the most common values (`examples`).
+
+```{r parse-report}
+vr <- parse_var_report(
+  file.path(sample_dir, "phs000280.v9.pht004063.v4.p3.DERIVE13.var_report.xml")
+)
+names(vr)
+vr$dataset
+```
+
+A continuous variable carries its summary statistics. Here is body mass index in
+the whole study (`consent_group == "total"`):
+
+```{r report-bmi}
+bmi <- vr$variables[vr$variables$var_name == "BMI01" & vr$variables$consent_group == "total", ]
+bmi[, c("var_name", "n", "mean", "sd", "median", "min", "max", "units")]
+```
+
+A coded variable carries a frequency table instead. Here is the fasting-status
+variable:
+
+```{r report-enum}
+fast_id <- vr$variables$phv_id[vr$variables$var_name == "FAST0802"][1]
+enum <- vr$enums[vr$enums$phv_id == fast_id & vr$enums$consent_group == "total", ]
+enum[, c("code", "label", "count")]
+```
+
+Every variable appears once for the whole study (`"total"`) and once for each
+consent group (`"c1"`, `"c2"`, and so on), so you can see how a variable differs
+between groups.
+
+```{r report-consent}
+vr$variables[vr$variables$var_name == "BMI01", c("consent_group", "n", "mean")]
+```
+
+# Building the catalog from a local folder
+
+`local_fetch_and_ingest()` reads every `data_dict` and `var_report` file in a
+folder and loads them into the catalog. Files are paired by dataset, and the
+function returns a summary.
+
+```{r ingest-local}
+summary <- local_fetch_and_ingest(dir = sample_dir, accession = "phs000280.v9.p3")
+
+summary[c("datasets_found", "variables_indexed", "paired", "dict_only", "report_only")]
+```
+
+Two datasets had both files (`paired`). The third had only a dictionary
+(`dict_only`). That is common for datasets shared between consortium projects,
+whose reports are filed under a different study accession. A dataset with one
+file type is still ingested, with less detail, and reported as a warning rather
+than dropped or treated as a failure:
+
+```{r ingest-warnings}
+cat(strwrap(summary$warnings, width = 80, exdent = 2), sep = "\n")
+```
+
+Ingestion is **idempotent**: running it again replaces that study's rows, so you
+can safely re-run it after adding files.
+
+```{r ingest-again}
+again <- local_fetch_and_ingest(sample_dir, "phs000280.v9.p3")
+identical(again$variables_indexed, summary$variables_indexed)
+nrow(list_studies())
+```
+
+A file that can't be parsed is reported in the warnings, and the rest of the
+folder is still loaded. A folder with no matching files at all is an error.
+
+```{r ingest-empty, error = TRUE}
+empty <- file.path(tempdir(), "empty_folder")
+dir.create(empty, showWarnings = FALSE)
+local_fetch_and_ingest(empty, "phs000280.v9.p3")
+```
+
+# Looking at what is in the catalog
+
+```{r list-studies}
+# staging_dir is a long local path, so leave it out of the printout
+list_studies()[, c("accession", "phs_id", "version", "participant_set", "source")]
+```
+
+```{r list-datasets}
+list_datasets()
+```
+
+`list_variable_types()` shows the variable types found in the catalog. You can use
+it to fill a type filter when searching.
+
+```{r list-types}
+list_variable_types()
+```
+
+The catalog is an ordinary SQLite database, so you can also query it directly.
+`open_catalog_db()` opens it, creating the tables if needed. Remember to close the
+connection when you are done.
+
+```{r sql-tables}
+con <- open_catalog_db()
+
+tables <- DBI::dbListTables(con)
+counts <- vapply(tables, function(t) {
+  DBI::dbGetQuery(con, paste("SELECT count(*) AS n FROM", t))$n
+}, numeric(1))
+data.frame(table = tables, rows = counts, row.names = NULL)
+```
+
+| Table | One row per |
+|---|---|
+| `studies` | ingested study (accession, source, when it was ingested) |
+| `datasets` | dataset, with flags for which of the two files it had |
+| `variables` | variable, with its description, type, units and total-study statistics |
+| `variable_dict_values` | coded value defined in the data dictionary |
+| `variable_enums` | coded value with its observed count, per consent group |
+| `variable_examples` | example value with its count, per consent group |
+| `variable_consent_stats` | variable and consent group, with that group's statistics |
+
+```{r sql-query}
+DBI::dbGetQuery(con, "
+  SELECT d.name AS dataset, count(*) AS variables,
+         sum(v.has_report) AS with_statistics
+  FROM variables v JOIN datasets d ON d.accession = v.dataset_accession
+  GROUP BY d.name")
+
+DBI::dbDisconnect(con)
+```
+
+Finding a specific variable is covered in the next vignette. As a quick check that
+the catalog works:
+
+```{r quick-search}
+waist <- search_variables("waist")
+waist[, c("var_name", "dataset_name", "has_report")]
+```
+
+The two upper-case rows (`ANTA07A` and `WSTHPR01`) come from the complete datasets
+and have statistics (`has_report = 1`). The lower-case rows come from the
+dictionary-only GENEVA dataset from earlier, which repeats the same measurements
+without any statistics. Keep this in mind when you pick a variable: `has_report`
+tells you which kind of row you have.
+
+## Removing a study
+
+`remove_study()` deletes a study's rows from every table. Use it to clean up, or
+before ingesting the same accession under different settings.
+
+```{r remove-study}
+con <- open_catalog_db()
+remove_study(con, "phs000280.v9.p3")
+DBI::dbDisconnect(con)
+
+nrow(list_studies())
+```
+
+```{r reingest, include = FALSE}
+# put the study back for the rest of the vignette
+invisible(local_fetch_and_ingest(sample_dir, "phs000280.v9.p3"))
+```
+
+# Where the catalog lives
+
+The catalog and the files fetched for it are kept in a per-user folder.
+`app_data_dir()` returns it, and creates it if needed. The `HSGEN_APP_DATA`
+environment variable moves it, which this vignette used in its setup chunk to
+stay out of your real catalog.
+
+```{r app-data}
+app_data_dir()
+catalog_db_path()
+study_staging_dir("phs000280.v9.p3")
+```
+
+Because the catalog is a plain file, it persists: closing R and reopening it later
+sees the same data, with no re-ingestion. On a platform where the home folder is
+reset between sessions, set `HSGEN_APP_DATA` to a folder that persists (before
+loading the package, or at the top of your notebook) so the catalog is kept.
+
+# Fetching the files: local, NCBI or a bucket
+
+The three fetch functions differ only in how the XML files reach the staging
+folder. All three then call the same `ingest_study()`, so the catalog comes out
+identical whichever you use.
+
+| Function | Where the files come from | Needs |
+|---|---|---|
+| `local_fetch_and_ingest()` | a folder already on disk | nothing |
+| `ncbi_fetch_and_ingest()` | NCBI's public dbGaP server, over HTTPS | internet access; no credentials |
+| `gcs_fetch_and_ingest()` | a Google Cloud Storage bucket | `gsutil`, installed and authenticated |
+
+## From the NCBI public repository
+
+dbGaP's variable summaries are public, so this route needs no login and works on
+any machine with internet access, not just Terra. `ncbi_url_for_accession()`
+builds the directory address from the accession:
+
+```{r ncbi-url}
+url <- ncbi_url_for_accession("phs000280.v9.p3")
+url
+```
+
+It needs a full accession, with a version and participant set:
+
+```{r ncbi-url-bad, error = TRUE}
+ncbi_url_for_accession("phs000280")
+```
+
+Listing and fetching need the network, so they are not run in this vignette:
+
+```{r ncbi-fetch, eval = FALSE}
+# What would be downloaded? Only files for this study (not companion studies
+# that share the directory)
+files <- ncbi_list_files(url, "phs000280.v9.p3")
+length(files)
+
+# Download and ingest, reporting progress every 100 files
+summary <- ncbi_fetch_and_ingest(
+  url, "phs000280.v9.p3",
+  progress = function(done, total, filename) {
+    if (done %% 100 == 0) message(done, " / ", total)
+  }
+)
+```
+
+For the full ARIC study this is roughly 800 files (about 415 data dictionaries and
+398 variable reports), so the first run takes a while. Files are saved in the
+study's staging folder, and re-running skips files already downloaded
+(`files_skipped_existing` in the summary). An interrupted download therefore
+resumes where it stopped, and the catalog is always rebuilt from the files on
+disk. Each failed download is retried (`retries = 3` by default) before the
+function stops with an error.
+
+## From a Google Cloud bucket
+
+If the metadata files are already in your Terra workspace bucket, fetch them from
+there. `gcs_list_files()` searches the consent-group subfolders under the prefix
+for the study's files, so you can check what it finds before copying anything:
+
+```{r gcs-fetch, eval = FALSE}
+gsutil_available()     # FALSE when the Google Cloud SDK isn't on this machine
+
+gcs_list_files("gs://my-workspace-bucket/dbgap", "phs000280")
+
+gcs_fetch_and_ingest("gs://my-workspace-bucket/dbgap", "phs000280.v9.p3")
+```
+
+The matching files are copied to the staging folder with `gsutil`, then ingested
+exactly as in the local case. If one of the two file types has no matches that is
+fine, but any other `gsutil` failure (not installed, not authenticated, no such
+bucket) stops with the underlying message instead of returning an empty catalog.
+The Vignette 0 section on local files and cloud buckets explains how this fits
+with the rest of the package.
+
+# Small helpers
+
+Two helpers that the fetch and search code uses are exported, and are handy on
+their own:
+
+```{r helpers}
+parse_phs_accession("phs000280.v9.p3")
+
+expand_path_template(
+  NCBI_URL_TEMPLATE,
+  list(phs = "phs000280", v = "v9", p = "p3")
+)
+
+# The text each variable is indexed under for searching
+build_search_text("ANTA07A", "Waist girth", "ANTA", c("Computer", "Paper"))
+```
+
+# Summary
+
+| Task | Function |
+|---|---|
+| Read one dictionary or report | `parse_data_dict()`, `parse_var_report()` |
+| Load a study into the catalog | `local_fetch_and_ingest()`, `ncbi_fetch_and_ingest()`, `gcs_fetch_and_ingest()`, `ingest_study()` |
+| See what is loaded | `list_studies()`, `list_datasets()`, `list_variable_types()` |
+| Query or remove | `open_catalog_db()`, `remove_study()` |
+| Find the catalog on disk | `app_data_dir()`, `catalog_db_path()`, `study_staging_dir()` |
+
+The next vignette, *Searching variables and inspecting detail*, uses this catalog
+to find variables and read their codings and statistics.
+
+# Session information
+
+```{r session-info}
+sessionInfo()
+```
