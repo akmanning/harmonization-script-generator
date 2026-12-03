@@ -30,7 +30,11 @@ run_gsutil <- function(args) {
 #' List data_dict/var_report files for a study under a GCS bucket prefix
 #'
 #' Searches consent-group subfolders (e.g. `phs000280.v9.p3.c1/`) under
-#' `bucket_prefix` for `*{phs}*data_dict.xml` and `*{phs}*var_report.xml`.
+#' `bucket_prefix` for `*{phs}*data_dict.xml` and for `var_report.xml`
+#' objects. Because a substudy dataset's `var_report` carries the substudy's
+#' phs (not `phs`), all `var_report` objects are listed and then reduced to
+#' those that start with `phs` or whose dataset id (`pht.vN`) matches one of
+#' this study's data dictionaries; see `select_study_metadata_files()`.
 #'
 #' @param bucket_prefix e.g. `"gs://fc-secure-.../dbgap/"`
 #' @param phs bare phs id, e.g. `"phs000280"` (no version/participant-set)
@@ -40,7 +44,7 @@ gcs_list_files <- function(bucket_prefix, phs) {
   prefix <- sub("/+$", "", bucket_prefix)
   patterns <- c(
     paste0(prefix, "/**/*", phs, "*data_dict.xml"),
-    paste0(prefix, "/**/*", phs, "*var_report.xml")
+    paste0(prefix, "/**/*var_report.xml")
   )
   paths <- unlist(lapply(patterns, function(p) {
     tryCatch(
@@ -59,7 +63,7 @@ gcs_list_files <- function(bucket_prefix, phs) {
     )
   }))
   paths <- paths[grepl("^gs://", paths)]
-  sort(unique(paths))
+  select_study_metadata_files(paths, phs)
 }
 
 #' Download study metadata files from a GCS bucket and ingest them

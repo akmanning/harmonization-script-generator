@@ -17,16 +17,60 @@ ncbi_url_for_accession <- function(accession) {
   expand_path_template(NCBI_URL_TEMPLATE, list(phs = parsed$phs, v = parsed$v, p = parsed$p))
 }
 
+#' Select a study's data_dict/var_report files from a list of file names
+#'
+#' dbGaP file names are
+#' `{phs}.{v}.{pht}.{ptv}.{dataset}.data_dict.xml` and
+#' `{phs}.{v}.{pht}.{ptv}.{p}.{dataset}.var_report.xml`. For datasets that
+#' belong to a substudy of a larger consortium (e.g. the GENEVA, PAGE/CALiCo
+#' and ESP companions of ARIC), the `data_dict` carries the parent study's phs
+#' accession but the `var_report` carries the **substudy's** (e.g.
+#' `phs000090.v8.pht000114.v4.p2.GENEVA_ARIC_Subject_Phenotypes.var_report.xml`
+#' pairs with `phs000280.v8.pht000114.v4.GENEVA_ARIC_Subject_Phenotypes.data_dict.xml`),
+#' so a phs prefix alone cannot find the report.
+#'
+#' Selection rule, applied to base names:
+#' 1. every `data_dict` whose name starts with the study's `phs[.version].`;
+#' 2. every `var_report` whose name starts with the same prefix;
+#' 3. every other `var_report` whose dataset key (`pht.vN`) equals that of a
+#'    selected `data_dict`, regardless of its phs prefix.
+#'
+#' Files for datasets that have no `data_dict` under this study (genuinely
+#' foreign companion studies sharing the directory) are still excluded.
+#'
+#' @param files character vector of file names or paths (matched on
+#'   `basename()`, returned as given)
+#' @param phs bare phs id, e.g. `"phs000280"`
+#' @param version optional version token, e.g. `"v8"`; when `NA` any version
+#'   of `phs` matches (used by the GCS path, which only knows the bare phs)
+#' @return sorted unique subset of `files`
+#' @keywords internal
+#' @noRd
+select_study_metadata_files <- function(files, phs, version = NA_character_) {
+  base <- basename(files)
+  prefix <- if (is.na(version)) paste0(phs, ".") else paste0(phs, ".", version, ".")
+  own <- startsWith(base, prefix)
+  is_dict <- grepl("\\.data_dict\\.xml$", base) & own
+  is_report <- grepl("\\.var_report\\.xml$", base)
+  key_re <- "pht[0-9]+\\.v[0-9]+"
+  dataset_key <- ifelse(grepl(key_re, base), sub(paste0(".*?(", key_re, ").*"), "\\1", base, perl = TRUE), NA_character_)
+  substudy_report <- is_report & !is.na(dataset_key) & dataset_key %in% dataset_key[is_dict]
+  sort(unique(files[is_dict | (is_report & own) | substudy_report]))
+}
+
 #' List the data_dict/var_report files at an NCBI `pheno_variable_summaries` URL
 #'
 #' Retrieves the directory listing over HTTPS and filters to
-#' `*.data_dict.xml` / `*.var_report.xml` whose filename starts with the given
-#' phs accession (the shared ARIC-family directory also lists files
-#' belonging to other phs accessions, e.g. GENEVA/CHARGE/CCDG companion
-#' studies, which must be excluded).
+#' `*.data_dict.xml` / `*.var_report.xml` belonging to the given phs
+#' accession. The shared ARIC-family directory also lists files for other phs
+#' accessions (GENEVA/PAGE/ESP/CHARGE/CCDG companion studies). Companion
+#' `var_report` files that pair with one of this study's data dictionaries
+#' (same `pht.vN` dataset id, different phs prefix) are kept; files for
+#' datasets this study does not define are excluded. See
+#' `select_study_metadata_files()`.
 #'
 #' @param url the directory URL (e.g. from [ncbi_url_for_accession()])
-#' @param accession full study accession used as the filename filter prefix
+#' @param accession full study accession used to identify the study's files
 #' @return character vector of matched filenames (not full URLs)
 #' @export
 ncbi_list_files <- function(url, accession) {
@@ -39,16 +83,8 @@ ncbi_list_files <- function(url, accession) {
   hrefs <- xml2::xml_attr(xml2::xml_find_all(doc, "//a"), "href")
   hrefs <- hrefs[!is.na(hrefs)]
   filenames <- basename(hrefs)
-  # Both filename shapes start with "{phs}.{v}." - the participant-set tag
-  # appears later (only in var_report names, after the pht token), so it is
-  # not part of this prefix. Filtering on phs+version excludes files that
-  # belong to other phs accessions sharing this directory (e.g. GENEVA/CHARGE
-  # companion studies), which is what matters for correctness.
   parsed <- parse_phs_accession(accession)
-  prefix <- paste0(parsed$phs, ".", parsed$v, ".")
-  is_dict <- grepl("\\.data_dict\\.xml$", filenames) & startsWith(filenames, prefix)
-  is_report <- grepl("\\.var_report\\.xml$", filenames) & startsWith(filenames, prefix)
-  sort(unique(filenames[is_dict | is_report]))
+  select_study_metadata_files(filenames, parsed$phs, parsed$v)
 }
 
 #' Download NCBI metadata files and ingest them into the catalog

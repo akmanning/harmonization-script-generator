@@ -18,8 +18,8 @@ test_that("gcs_list_files searches consent-group subfolders for both file types 
       seen_args[[length(seen_args) + 1]] <<- args
       if (grepl("data_dict", args[2])) {
         c(
-          "gs://fake-bucket/dbgap/phs000280.v9.p3.c1/x.data_dict.xml",
-          "gs://fake-bucket/dbgap/phs000280.v9.p3.c2/x.data_dict.xml"
+          "gs://fake-bucket/dbgap/phs000280.v9.p3.c1/phs000280.v9.pht000001.v1.X.data_dict.xml",
+          "gs://fake-bucket/dbgap/phs000280.v9.p3.c2/phs000280.v9.pht000001.v1.X.data_dict.xml"
         )
       } else {
         stop("CommandException: One or more URLs matched no objects.")
@@ -30,7 +30,27 @@ test_that("gcs_list_files searches consent-group subfolders for both file types 
   expect_length(files, 2)
   expect_true(all(grepl("data_dict", files)))
   expect_match(seen_args[[1]][2], "gs://fake-bucket/dbgap/\\*\\*/\\*phs000280\\*data_dict\\.xml")
-  expect_match(seen_args[[2]][2], "gs://fake-bucket/dbgap/\\*\\*/\\*phs000280\\*var_report\\.xml")
+  expect_match(seen_args[[2]][2], "gs://fake-bucket/dbgap/\\*\\*/\\*var_report\\.xml")
+})
+
+test_that("gcs_list_files keeps substudy var_reports that pair with the study's dicts and drops foreign ones", {
+  d <- "gs://fake-bucket/dbgap/phs000280.v8.p2.c1/"
+  testthat::local_mocked_bindings(
+    run_gsutil = function(args) {
+      if (grepl("data_dict", args[2])) {
+        paste0(d, "phs000280.v8.pht000114.v4.GENEVA_ARIC_Subject_Phenotypes.data_dict.xml")
+      } else {
+        c(
+          paste0(d, "phs000090.v8.pht000114.v4.p2.GENEVA_ARIC_Subject_Phenotypes.var_report.xml"),
+          paste0(d, "phs000090.v8.pht009999.v1.p2.GENEVA_Other.var_report.xml")
+        )
+      }
+    }
+  )
+  files <- gcs_list_files("gs://fake-bucket/dbgap/", "phs000280")
+  expect_length(files, 2)
+  expect_true(any(grepl("pht000114\\.v4\\.p2.*var_report", files)))
+  expect_false(any(grepl("pht009999", files)))
 })
 
 test_that("gcs_fetch_and_ingest copies matched objects then ingests them", {
