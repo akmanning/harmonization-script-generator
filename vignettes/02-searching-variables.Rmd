@@ -1,0 +1,343 @@
+---
+title: "2. Searching variables and inspecting detail"
+subtitle: "Finding variables in the catalog and reading their codings and statistics"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{2. Searching variables and inspecting detail}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+
+# Use the installed package if there is one; otherwise load the source
+# checkout (this vignette lives in <repo>/vignettes/).
+if (file.exists("../DESCRIPTION") && requireNamespace("pkgload", quietly = TRUE)) {
+  pkgload::load_all("..", quiet = TRUE)
+} else {
+  library(hsgen)
+}
+
+# Keep this vignette's catalog out of your real one (see Vignette 1).
+Sys.setenv(HSGEN_APP_DATA = file.path(tempdir(), "hsgen_app_data"))
+```
+
+Mapping a cohort's variables to a harmonization target starts with finding the
+right source variables. Once the study's metadata is in the catalog (Vignette 1),
+`hsgen` lets you search it by name, description, accession or coded-value label,
+and then look closely at any variable: how it is coded, how many people have it,
+how it is distributed.
+
+The same functions power the variable search panel in the app's Target editor and
+Mapping review tabs, so what you do here is what the app does.
+
+# Setup: a catalog to search
+
+This vignette uses the small ARIC sample that ships with the package (two complete
+datasets and one dictionary-only dataset), loaded exactly as in Vignette 1. With
+your own catalog you can skip this step.
+
+```{r setup-catalog}
+hsgen_file <- function(...) {
+  p <- system.file(..., package = "hsgen")
+  if (nzchar(p)) p else file.path("../inst", ...)
+}
+
+invisible(local_fetch_and_ingest(
+  hsgen_file("extdata", "phs000280_sample"), "phs000280.v9.p3"
+))
+
+list_datasets()
+```
+
+# Searching
+
+`search_variables()` matches your text, ignoring case, against each variable's
+name, its description, its dataset name, the labels of its coded values, and its
+`phv` accession.
+
+```{r first-search}
+hits <- search_variables("waist")
+hits[, c("var_name", "dataset_name", "type", "units", "has_report")]
+```
+
+Each row is one variable. These columns are the ones you will use most:
+
+| Column | Meaning |
+|---|---|
+| `phv_id` | the variable's unique key in the catalog |
+| `phv_base` | the accession without version or participant set (stable across versions) |
+| `var_name` | the variable name as it appears in the data file |
+| `dataset_name`, `dataset_accession` | the dataset it belongs to |
+| `description`, `type`, `units` | what dbGaP says about it |
+| `n`, `nulls`, `mean`, `sd`, `median`, `min`, `max` | observed statistics for the whole study |
+| `has_dict`, `has_report` | which of the two metadata files it came from |
+
+## What the search looks at
+
+Because coded-value labels are searched too, you can find a variable by what its
+answers say, not only by its name. This finds the fasting-status variable from a
+phrase in one of its labels:
+
+```{r search-label}
+search_variables("fasting 8 hours")[, c("var_name", "dataset_name", "n")]
+```
+
+You can also search by accession, or by dataset name:
+
+```{r search-accession}
+search_variables("phv00203159")[, c("phv_id", "var_name", "dataset_name")]
+
+nrow(search_variables("DERIVE13"))      # every variable in that dataset
+```
+
+# Narrowing a search
+
+Four optional arguments restrict a search. They combine with each other and with
+the text.
+
+| Argument | Restricts to |
+|---|---|
+| `dataset_accession` | one dataset, by its `pht` accession (for example `"pht004032.v4"`) |
+| `study_accession` | one ingested study |
+| `type_filter` | one or more variable types |
+| `limit` | the number of rows returned (default 200) |
+
+`list_datasets()` and `list_variable_types()` give you the values to use:
+
+```{r filters-values}
+list_datasets(study_accession = "phs000280.v9.p3")
+list_variable_types()
+```
+
+```{r filters-use}
+# the anthropometry dataset, everything in it
+anta <- search_variables(dataset_accession = "pht004032.v4")
+nrow(anta)
+head(anta[, c("var_name", "type", "units")], 6)
+```
+
+```{r filters-combine}
+# coded variables in one dataset
+search_variables(dataset_accession = "pht004032.v4", type_filter = "enum_integer")[
+  , c("var_name", "type")]
+
+# waist variables in one dataset of one study
+search_variables("waist", study_accession = "phs000280.v9.p3",
+                 dataset_accession = "pht004063.v4")[, c("var_name", "dataset_name")]
+```
+
+A blank or missing query returns every variable, subject to the filters. That is
+how you browse a dataset.
+
+## Things to watch for
+
+**A multi-word query is matched as one phrase.** The words must appear next to
+each other, in that order, in the variable's indexed text. This finds nothing
+because "girth" sits between the two words in the description:
+
+```{r gotcha-phrase}
+nrow(search_variables("girth waist"))
+nrow(search_variables("waist girth"))
+```
+
+When a phrase finds nothing, search one distinctive word and then narrow with the
+filters.
+
+**Results are capped.** `limit` defaults to 200, and rows beyond it are dropped
+without a warning. If `nrow()` equals your limit, there may be more:
+
+```{r gotcha-limit}
+nrow(search_variables())                 # default limit
+nrow(search_variables(limit = 1000))     # everything in this small catalog
+```
+
+**The same measurement can appear twice.** Our sample's third dataset is
+dictionary-only, and it repeats variables from the complete datasets in lower
+case, without statistics. `has_report` tells them apart, so filter on it when you
+want a variable that has data behind it:
+
+```{r gotcha-dup}
+bmi <- search_variables("BMI01")
+bmi[, c("phv_id", "var_name", "dataset_name", "has_report", "n")]
+
+# the one with statistics
+bmi <- bmi[bmi$has_report == 1, ]
+```
+
+**`%` and `_` are wildcards.** They are passed to the database's pattern matching,
+so `_` stands for any single character. That rarely matters for ordinary words, but
+it can match more than you expect when a name contains an underscore.
+
+# Inspecting one variable
+
+`get_variable_detail()` takes a variable's `phv_id` and returns everything the
+catalog knows about it.
+
+```{r detail-structure}
+detail <- get_variable_detail(bmi$phv_id)
+names(detail)
+```
+
+| Element | Contents |
+|---|---|
+| `variable` | one row: the same columns as a search result, plus the dataset name |
+| `dict_values` | the codes and labels *defined* in the data dictionary |
+| `enums` | the codes *observed*, with how many participants had each (whole study) |
+| `examples` | the most common values and their counts (whole study) |
+| `consent_stats` | the statistics for the whole study and for each consent group |
+
+## A continuous variable
+
+For a measured quantity such as body mass index, the useful parts are the summary
+statistics and how they differ between consent groups:
+
+```{r detail-continuous}
+detail$variable[, c("var_name", "dataset_name", "type", "units",
+                    "n", "nulls", "mean", "sd", "median", "min", "max")]
+
+detail$consent_stats[, c("consent_group", "n", "nulls", "mean", "sd")]
+```
+
+`n` is the number of participants with a value and `nulls` the number without.
+There are no codes to list, so `dict_values` and `enums` are empty. `examples`
+shows the most frequent raw values:
+
+```{r detail-examples}
+head(detail$examples[, c("value", "count")], 5)
+```
+
+## A coded variable
+
+A coded variable has two views of its answers. `dict_values` is what the
+dictionary says the codes mean. `enums` is what was actually found, with counts.
+Compare the two when you plan a recoding, because the codes found in the data are
+the ones the recoding has to handle:
+
+```{r detail-coded}
+fast <- search_variables("FAST0802")
+fast <- fast[fast$has_report == 1, ]
+fast_detail <- get_variable_detail(fast$phv_id)
+
+fast_detail$variable[, c("var_name", "type", "reported_type", "n")]
+fast_detail$dict_values[, c("code", "label")]
+fast_detail$enums[, c("code", "label", "count")]
+```
+
+The observed counts show how common each code is. In this case code `T` marks
+participants whose fasting status could not be determined, and a harmonization
+target often wants such codes recoded to missing. Seeing how many participants
+carry each code helps you judge that, when you write a recoding rule
+(Vignette 7).
+
+## A dictionary-only variable
+
+A variable from a dictionary-only dataset has its definition and codes but no
+statistics, and the other elements come back empty:
+
+```{r detail-dictonly}
+lower <- search_variables("FAST0802")
+lower <- lower[lower$has_report == 0, ]
+dict_only <- get_variable_detail(lower$phv_id)
+
+vapply(dict_only, nrow, integer(1))
+dict_only$variable[, c("var_name", "has_dict", "has_report", "n")]
+```
+
+An unknown `phv_id` is an error, not an empty result:
+
+```{r detail-missing, error = TRUE}
+get_variable_detail("phv00000000.v1.p1")
+```
+
+# Looking up observed codes
+
+When a recoding rule is drafted for a mapped variable, it needs the codes that
+appear in the data. `enum_codes_for_base()` returns them for a variable given its
+`phv` accession.
+
+```{r enum-codes}
+enum_codes_for_base(fast$phv_base)
+```
+
+It looks the variable up by its **base** accession, without the version and
+participant set, so it still finds the variable when a mapping file was written
+against an older version of the dbGaP data. A full accession is accepted and is
+reduced to its base:
+
+```{r enum-codes-full}
+enum_codes_for_base(fast$phv_id)
+```
+
+A variable with no observed codes returns an empty vector. This is how the rule
+proposal engine, and the app's Rule editor, find the codes to propose a recoding
+from.
+
+```{r enum-codes-none}
+enum_codes_for_base(bmi$phv_base)         # a continuous variable
+```
+
+# Searching many variables at once
+
+Each call opens and closes its own connection to the catalog. When you look up
+many variables, open one connection and pass it with `con`. This builds a compact
+profile of several variables of interest:
+
+```{r many-lookups}
+wanted <- c("BMI01", "WSTHPR01", "ANTA07A", "FAST0802")
+
+con <- open_catalog_db()
+profile <- do.call(rbind, lapply(wanted, function(v) {
+  hit <- search_variables(v, con = con)
+  hit <- hit[hit$var_name == v & hit$has_report == 1, ]
+  d <- get_variable_detail(hit$phv_id[1], con = con)$variable
+  data.frame(
+    variable = v,
+    dataset  = d$dataset_name,
+    type     = d$type,
+    units    = d$units,
+    n        = d$n,
+    missing  = d$nulls,
+    mean     = d$mean
+  )
+}))
+DBI::dbDisconnect(con)
+
+profile
+```
+
+# From a search to a mapping row
+
+Choosing a variable ends in a row of a mapping file (Vignette 5): the dataset and
+variable accessions, the variable name, and what it becomes in the harmonized data.
+The search result already has what you need to fill the source side:
+
+```{r to-mapping}
+pick <- bmi[1, ]
+pick[, c("dataset_accession", "dataset_name", "phv_id", "var_name", "description")]
+```
+
+The Gap Filler (Vignette 6) turns a selection like this into a draft mapping row
+for you.
+
+# Summary
+
+| Task | Function |
+|---|---|
+| Find variables by text, dataset, study or type | `search_variables()` |
+| Read one variable's codings and statistics | `get_variable_detail()` |
+| Get the datasets, to filter by | `list_datasets()` |
+| Get the variable types, to filter by | `list_variable_types()` |
+| Get the observed codes for a variable | `enum_codes_for_base()` |
+
+The next vignette, *Harmonization definitions*, describes the target side: the
+variables you are mapping *to*.
+
+# Session information
+
+```{r session-info}
+sessionInfo()
+```
