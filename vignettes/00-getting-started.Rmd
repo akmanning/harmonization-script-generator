@@ -42,8 +42,42 @@ Four inputs drive generation:
 | **Mapping CSVs** (one per exam) | which source variables feed each target variable | `parse_mapping_csv()` |
 | **Cleaning rules** (`rules.yaml`) | how raw values become harmonized values | `read_rules()` |
 
-This vignette covers the first one. Everything below uses the ARIC reference
-project that ships in `inst/examples/ARIC/`.
+Everything below uses the ARIC reference project that ships in
+`inst/examples/ARIC/`. This vignette covers the project configuration in
+detail, explains how `hsgen` works with local files versus cloud buckets, and
+then runs the whole pipeline once, end to end. The other inputs have a vignette
+each.
+
+# The workflow at a glance
+
+Harmonizing a cohort follows the same path every time. Each step is available as
+an R function and as a tab of the Shiny app, so you can work in either one
+(or mix them).
+
+| # | Step | App tab | Main functions | Vignette |
+|---|---|---|---|---|
+| 1 | Ingest the study's dbGaP metadata into a local catalog | 1. Study ingestion | `ingest_study()`, `local_fetch_and_ingest()`, `ncbi_fetch_and_ingest()`, `gcs_fetch_and_ingest()` | 1 |
+| 2 | Search the catalog for variables | (used in tabs 3 to 5) | `search_variables()`, `get_variable_detail()` | 2 |
+| 3 | Describe the project | 2. Project setup | `read_project_config()`, `assemble_project_config()` | **0** (below) |
+| 4 | Choose or edit the harmonization target | 3. Target editor | `read_definition()`, `compose_definitions()` | 3, 4 |
+| 5 | Map source variables to target variables, fill gaps, validate | 4. Mapping upload, 5. Gap filler, 6. Mapping review | `parse_mapping_csv()`, `validate_mapping()` | 5, 6 |
+| 6 | Define the cleaning rules | 7. Rule editor | `read_rules()`, `compile_rule()` | 7 |
+| 7 | Generate the scripts | 8. Generate | `generate_scripts()` | **0** (below), 8 |
+| 8 | Check coverage across exams | 9. Coverage report | `coverage_matrix()` | 6 |
+| 9 | Knit the generated scripts on Terra: extraction, then cleaning | (outside the app) | | **0** (below) |
+
+Steps 1 to 8 use metadata only. The data is read in step 9, by scripts that you
+have already been able to inspect.
+
+For each exam, the generated scripts do two jobs:
+
+* The **extraction** script pulls the mapped variables from each dbGaP
+  consent-group file, merges them on the subject ID, attaches the dbGaP subject
+  ID, runs QC checks, and writes a *raw dataframe* with its data dictionary.
+* The **cleaning** script reads that raw dataframe, cleans each target variable
+  in the order of the harmonization definition (before and after tables, with
+  assertions), applies the blanking rules last, and writes the *cleaned
+  per-exam file* with its data dictionary.
 
 # Project configuration
 
@@ -499,8 +533,162 @@ should be contained:
 
 This is also recorded in `docs/SPEC.md` (section 9).
 
-The next vignette, *Ingesting dbGaP metadata and building the catalog*, builds
-the searchable variable catalog that the mapping and validation steps rely on.
+# Quick start: generate scripts for one ARIC exam
+
+With a configuration in hand, the other three inputs for ARIC are already in the
+package, so you can generate a complete set of scripts in a few lines. This is
+the scripted equivalent of the app's **Generate** tab.
+
+```{r qs-inputs}
+# Find a file shipped with the package (or in the source checkout)
+hsgen_file <- function(...) {
+  p <- system.file(..., package = "hsgen")
+  if (nzchar(p)) p else file.path("../inst", ...)
+}
+
+definition <- read_definition(hsgen_file("harmonizations", "topmed_prediabetes_v1.7.yaml"))
+rules      <- read_rules(hsgen_file("examples", "ARIC", "rules.yaml"))
+mapping    <- hsgen_file("examples", "ARIC", "ARIC_Exam_4_dbGaP_variables_revised_AUG2026.csv")
+
+definition$harmonization$name
+length(definition$variables)         # target variables in the definition
+```
+
+`generate_scripts()` takes the mapping file(s), the definition, the rules and the
+configuration, and writes everything into `out_dir`. It needs a *study-level*
+definition (see the vignette on the category library), and it validates the
+configuration before it starts. The exam number is read from each mapping file's
+name.
+
+```{r qs-generate}
+out_dir <- file.path(tempdir(), "generated_scripts")
+
+result <- generate_scripts(
+  mapping_paths = mapping,
+  definition    = definition,
+  rules         = rules,
+  config        = config,       # the ARIC configuration read earlier
+  out_dir       = out_dir,
+  exams         = 4
+)
+
+basename(result$files)
+```
+
+For each exam you get an extraction Rmd, a cleaning Rmd and two data
+dictionaries. The shared `functions.R` (the helpers from the previous section)
+and a `README.md` with the run order are written once.
+
+### Findings
+
+Generation never hides a problem. Anything it could not fully resolve comes back
+as a *finding*, a data frame with a severity, the check that raised it, and a
+message, rather than being dropped silently.
+
+```{r qs-findings}
+summarize_findings(result$findings)
+result$findings[, c("severity", "check_id", "column")]
+```
+
+Here the warnings point at helper columns whose target names could not be
+inferred (they keep their dbGaP variable names), and at one rule whose inputs
+belong to a later derivation step. Generation still completes. Read the warnings
+before you run the scripts, and decide whether each one needs a fix in the
+mapping or the rules.
+
+### What the generated cleaning script looks like
+
+Every configuration value ends up in the `params` block, so the script can be
+re-run with different settings without regenerating it. The output location below
+is the placeholder bucket from the configuration read earlier in this vignette.
+
+```{r qs-peek}
+cleaning <- readLines(file.path(out_dir, "ARIC_Exam4_cleaning.Rmd"))
+cat(cleaning[1:16], sep = "\n")
+```
+
+The README that came with the scripts spells out the run order:
+
+```{r qs-readme}
+readme <- readLines(file.path(out_dir, "README.md"))
+start <- grep("^## Run order", readme)
+cat(readme[start:(start + 3)], sep = "\n")
+```
+
+If you have a catalog (see the next vignette), pass an open connection and the raw
+data dictionary is enriched with each variable's type and units from the catalog:
+
+```{r qs-con, eval = FALSE}
+con <- open_catalog_db()
+generate_scripts(mapping, definition, rules, config, out_dir, exams = 4, con = con)
+DBI::dbDisconnect(con)
+```
+
+### Running the generated scripts
+
+The scripts are run outside `hsgen`, normally on Terra. Copy the output folder
+into the workspace (keeping `functions.R` next to the Rmds) and, for each exam,
+knit the extraction script first and then the cleaning script. In a notebook:
+
+```{r qs-run, eval = FALSE}
+rmarkdown::render("ARIC_Exam4_extraction.Rmd")   # reads dbGaP files, writes raw_data/
+rmarkdown::render("ARIC_Exam4_cleaning.Rmd")     # reads raw_data/, writes transformed_data/
+```
+
+To test the scripts without Terra, use `data_mode = "local"` with a local
+directory laid out like the bucket (see the previous section), and
+`generate_synthetic_fixtures()` to build one with synthetic values.
+
+# Using the Shiny app
+
+Everything above is also available interactively. The app shares its state across
+the tabs: what you ingest, load and edit in one tab is what the next one works
+with.
+
+```{r run-app, eval = FALSE}
+hsgen::run_app()
+
+# or, from a source checkout (loads the package from "." if it isn't installed)
+shiny::runApp()
+```
+
+| Tab | What you do there |
+|---|---|
+| **1. Study ingestion** | Fetch the dbGaP metadata from a local folder, NCBI or a GCS bucket, and build the catalog |
+| **2. Project setup** | Fill in the project configuration (the form behind `assemble_project_config()`) |
+| **3. Target editor** | Load, edit and save the harmonization definition, with a variable search panel |
+| **4. Mapping upload** | Upload the per-exam mapping CSVs and see the validation findings |
+| **5. Gap filler** | Pick unmapped target variables and fill them from the catalog |
+| **6. Mapping review** | Review the mappings against the catalog and the definition |
+| **7. Rule editor** | Add and preview cleaning rules |
+| **8. Generate** | Write the scripts into a folder you choose |
+| **9. Coverage report** | See which target variables are covered for each exam |
+
+The **Generate** button stays disabled while any mapping validation error
+remains, and tells you why. The app is metadata-only, so it never opens a
+phenotype data file.
+
+# Where to go next
+
+The remaining vignettes take one function family each. They all work offline on
+the bundled ARIC metadata, and each ends with a note on pointing the same code at
+your own files or bucket.
+
+| Vignette | You will learn how to |
+|---|---|
+| **1. Ingesting dbGaP metadata and building the catalog** | parse the XML files and fill the local catalog from a folder, NCBI or GCS |
+| **2. Searching variables and inspecting detail** | search the catalog and read a variable's codings and statistics |
+| **3. Harmonization definitions** | read, validate, edit and write definitions, and convert to and from CSV |
+| **4. The category library and study definitions** | compose category definitions into a study definition |
+| **5. Mapping CSVs** | parse, template and validate per-exam mapping files |
+| **6. The Gap Filler and coverage** | find unmapped variables, draft mapping rows and check coverage |
+| **7. The cleaning rule library** | write and compile each rule type, and get rule proposals |
+| **8. Generating the scripts** | build the script models, data dictionaries and fixtures behind `generate_scripts()` |
+
+Vignettes 1 to 8 are still being written. Until they are, the walkthroughs in the
+repository's `docs/` folder (`MILESTONE_1_INGESTION.md` through
+`MILESTONE_5_GENERATION.md`) cover the same ground in more detail, and
+`docs/SPEC.md` is the authoritative specification.
 
 # Session information
 
