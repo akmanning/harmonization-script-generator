@@ -1,0 +1,509 @@
+---
+title: "0. Getting started with hsgen"
+subtitle: "The workflow at a glance, and project configuration"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{0. Getting started with hsgen}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+
+# Use the installed package if there is one; otherwise load the source
+# checkout (this vignette lives in <repo>/vignettes/).
+if (file.exists("../DESCRIPTION") && requireNamespace("pkgload", quietly = TRUE)) {
+  pkgload::load_all("..", quiet = TRUE)
+} else {
+  library(hsgen)
+}
+```
+
+`hsgen` generates the **data extraction** and **data cleaning** R Markdown
+scripts for a dbGaP phenotype harmonization (for example the TOPMed T2D
+Working Group). It works from metadata only (dbGaP data dictionaries, variable
+reports, and your mapping files) and never reads subject-level phenotype
+data. The generated scripts are what read the data, and they run on
+Terra/AnVIL.
+
+The same functions that back the Shiny app (`run_app()`) are available from R,
+so every step can also be scripted in an R Markdown or Jupyter (R kernel)
+notebook. This series of vignettes walks through each function family.
+
+Four inputs drive generation:
+
+| Input | What it says | Read with |
+|---|---|---|
+| **Project configuration** | which study, consent groups, file locations, linkage and attendance policy | `read_project_config()` |
+| **Harmonization definition** | the target variables, types, codings | `read_definition()` |
+| **Mapping CSVs** (one per exam) | which source variables feed each target variable | `parse_mapping_csv()` |
+| **Cleaning rules** (`rules.yaml`) | how raw values become harmonized values | `read_rules()` |
+
+This vignette covers the first one. Everything below uses the ARIC reference
+project that ships in `inst/examples/ARIC/`.
+
+# Project configuration
+
+The project configuration is a small YAML file (`config.yaml`) that holds
+everything about *your* project that is not part of the harmonization itself:
+the study accession, who is running it, how dbGaP files are laid out in your
+bucket, and how to link participants to their dbGaP subject IDs. Keeping this
+separate from the harmonization definition is what lets the same definition be
+reused across cohorts.
+
+The configuration values become the **default `params`** in each generated
+Rmd. Nothing is frozen at generation time: you can override any of them when
+you knit, without regenerating the scripts.
+
+## Read and inspect the shipped ARIC configuration
+
+`read_project_config()` parses the YAML and validates it in one step. It
+returns a plain nested list.
+
+```{r read-config}
+config_path <- system.file("examples", "ARIC", "config.yaml", package = "hsgen")
+if (!nzchar(config_path)) config_path <- "../inst/examples/ARIC/config.yaml"
+
+config <- read_project_config(config_path)
+
+# The shipped file points at the project's real Terra buckets. Swap in
+# placeholders so this vignette doesn't depend on, or display, them.
+config$paths$dbgap_root   <- "gs://my-workspace-bucket/dbgap"
+config$paths$output_root  <- "gs://my-workspace-bucket/harmonization/ARIC"
+
+names(config)
+```
+
+The blocks and what each controls:
+
+```{r show-blocks}
+str(config$project)
+str(config$consent_groups)
+str(config$attendance)
+```
+
+* **`project`**: `cohort_label`, `study_accession` (a *full* accession such as
+  `phs000280.v9.p3`), `analyst`, and `date_string` are required.
+  `phase_label` is `"N/A"` for single-phase cohorts. These feed the output file
+  names, e.g. `{COHORT}_{PHASE}_{EXAM}_{ANALYST}_{DATE}_{LABEL}`.
+* **`consent_groups`**: one `{suffix, tag}` pair per dbGaP consent group.
+  dbGaP ships a separate file per consent group, and the generated extraction
+  script reads every group and stacks them.
+* **`paths`**: `dbgap_root` (where dbGaP files live), `output_root` (where
+  results are delivered), the `raw_data` / `transformed_data` subfolders, and
+  `dbgap_file_template` (how to find a file; see below).
+* **`linkage`** (optional): the dataset that maps the study's subject ID to
+  the dbGaP subject ID. The extraction script merges it in so every output
+  carries `dbGaP_Subject_ID`.
+* **`attendance`**: `keep_all` retains every participant, while `filter`
+  keeps only those who attended the exam, using the named `variable`. Either
+  way, the generated cleaning script reports the counts.
+
+## Validate a configuration
+
+`validate_project_config()` returns a list with `valid` and a vector of
+`errors`, and each error names the field at fault. `assert_valid_project_config()`
+is the stop-on-error form that `read_project_config()` and
+`write_project_config()` call for you.
+
+```{r validate-ok}
+validate_project_config(config)
+```
+
+Here is what a few mistakes look like: an incomplete accession, a missing
+analyst, a consent group without a tag, and an unknown attendance mode.
+
+```{r validate-bad}
+bad <- config
+bad$project$study_accession <- "phs000280"          # needs version + participant set
+bad$project$analyst <- NULL
+bad$consent_groups[[2]]$tag <- NULL
+bad$attendance$mode <- "drop_everyone"
+
+result <- validate_project_config(bad)
+result$valid
+cat(result$errors, sep = "\n")
+```
+
+```{r assert-bad, error = TRUE}
+assert_valid_project_config(bad)
+```
+
+## Build a configuration from scratch
+
+You don't need a YAML file to start. `assemble_project_config()` builds the
+same nested list from plain values (it is what the app's **Project** tab calls
+when you press the button) and validates it before returning, so an invalid
+set of inputs can never become the active configuration.
+
+Consent groups can be given as `suffix = tag` lines, the format used by the
+form field, and `parse_consent_groups_text()` converts them.
+
+```{r assemble}
+groups <- parse_consent_groups_text("
+  c1 = HMB-IRB
+  c2 = DS-CVD-IRB
+")
+str(groups)
+
+new_config <- assemble_project_config(
+  project = list(
+    cohort_label    = "ARIC",
+    phase_label     = "N/A",
+    study_accession = "phs000280.v9.p3",
+    analyst         = "XYZ",
+    date_string     = "DEC2026"
+  ),
+  consent_groups = groups,
+  paths = list(
+    dbgap_root              = "gs://my-workspace-bucket/dbgap",
+    output_root             = "gs://my-workspace-bucket/harmonization/ARIC",
+    raw_data_subdir         = "raw_data",
+    transformed_data_subdir = "transformed_data",
+    dbgap_file_template     = DEFAULT_DBGAP_FILE_TEMPLATE
+  ),
+  linkage = list(
+    dataset_accession = "pht001440.v7.p3",
+    dataset_name      = "ARIC_Subject",
+    file_template     = DEFAULT_LINKAGE_FILE_TEMPLATE,
+    subject_id_column = "SUBJECT_ID",
+    dbgap_id_column   = "dbGaP_Subject_ID"
+  ),
+  attendance = list(mode = "filter", variable = "Attended_exam_EX")
+)
+
+new_config$attendance
+```
+
+`format_consent_groups_text()` is the reverse of `parse_consent_groups_text()`.
+
+```{r format-groups}
+cat(format_consent_groups_text(new_config$consent_groups))
+```
+
+## Save and reload
+
+`write_project_config()` validates and then writes YAML, creating the folder if
+needed. Reading it back gives an identical configuration.
+
+```{r roundtrip}
+out <- file.path(tempdir(), "my_project", "config.yaml")
+write_project_config(new_config, out)
+
+identical(read_project_config(out), new_config)
+```
+
+## Resolve dbGaP file locations
+
+dbGaP file names follow a pattern that includes the study version, the dataset
+accession, the consent group and its tag. The configuration stores that pattern
+as a template, and `dbgap_file_relpath()` expands it for one dataset and one
+consent group.
+
+The default template matches the layout observed for ARIC:
+
+```{r default-template}
+DEFAULT_DBGAP_FILE_TEMPLATE
+```
+
+| Placeholder | Meaning | ARIC example |
+|---|---|---|
+| `{phs}`, `{v}`, `{p}` | study accession parts | `phs000280`, `v9`, `p3` |
+| `{cN}` | consent-group suffix | `c1` |
+| `{pht}` | dataset accession, versioned | `pht012813.v2` |
+| `{DATASET}` | dataset name | `DERIVE48` |
+| `{CONSENT_TAG}` | consent-group tag | `HMB-IRB` |
+
+The result is *relative* to `dbgap_root`. That is why the same path works
+whether the root is a Terra bucket or a local directory.
+
+```{r relpath}
+# One dataset, across every consent group in the project
+for (cg in config$consent_groups) {
+  print(dbgap_file_relpath(config, "pht012813.v2.p3", "DERIVE48", cg))
+}
+```
+
+```{r full-uri}
+# Prepend the root to get the full location
+file.path(
+  config$paths$dbgap_root,
+  dbgap_file_relpath(config, "pht012813.v2.p3", "DERIVE48", config$consent_groups[[1]])
+)
+```
+
+The Subject-ID linkage file is a "MULTI" file (all consent groups in one file),
+so it has its own template and helper:
+
+```{r linkage-relpath}
+linkage_file_relpath(config)
+```
+
+`linkage_file_relpath()` returns `NULL` when the configuration has no `linkage`
+block.
+
+```{r no-linkage}
+no_linkage <- config
+no_linkage$linkage <- NULL
+linkage_file_relpath(no_linkage)
+```
+
+### Other cohorts: override the template
+
+A cohort whose files are laid out differently only needs a different
+`dbgap_file_template`. The package contains no cohort-specific defaults beyond
+that one constant. `expand_path_template()` is the generic expander the helpers
+above use, and you can call it directly to test a template before putting it in
+the configuration:
+
+```{r custom-template}
+my_template <- "{phs}/{DATASET}_{cN}.txt.gz"
+
+expand_path_template(
+  my_template,
+  list(phs = "phs000007", DATASET = "ex1_20", cN = "c1")
+)
+```
+
+A placeholder with no value is an error, not a silent blank:
+
+```{r template-missing, error = TRUE}
+expand_path_template("{phs}/{DATASET}_{cN}.txt.gz", list(phs = "phs000007"))
+```
+
+## Where the configuration goes next
+
+Pass the configuration to `generate_scripts()` along with a harmonization
+definition, mapping CSVs, and rules (the later vignettes cover each). The
+configuration is validated again on entry, and its values are written into the
+generated Rmds as defaults:
+
+```{r generate, eval = FALSE}
+generate_scripts(
+  mapping_paths = mapping_csvs,   # one CSV per exam
+  definition    = definition,     # a *study* definition
+  rules         = rules,
+  config        = config,
+  out_dir       = "generated_scripts"
+)
+```
+
+Two settings are deliberately **not** in the configuration, because they depend
+on where you run rather than on the project. They are `params` of the generated
+Rmds, so you set them when you knit:
+
+* `data_mode`: `"gsutil"` (the default; on Terra, files are copied from the
+  workspace bucket) or `"local"` (`dbgap_root` is a local directory with the
+  same relative layout).
+* Any of the configuration-derived params, such as `dbgap_root`, `output_root`,
+  `analyst`, or `date_string`, if you want a one-off run to differ from the
+  saved configuration.
+
+```{r knit-override, eval = FALSE}
+rmarkdown::render(
+  "generated_scripts/ARIC_Exam1_extraction.Rmd",
+  params = list(data_mode = "local", dbgap_root = "~/dbgap_downloads")
+)
+```
+
+On Terra, the configuration file lives in your workspace like any other file.
+You can keep it in the bucket and read it with
+`read_project_config("config.yaml")` after copying it to the notebook's working
+directory with `gsutil cp`.
+
+# Working with local files and cloud buckets
+
+`hsgen` touches files in two separate places, and each one handles "local" and
+"bucket" differently. Keeping them apart is the key to understanding the design.
+
+| Stage | What it reads | Where it runs | Local | GCP bucket |
+|---|---|---|---|---|
+| **1. Metadata ingestion** (the app / R functions) | dbGaP `data_dict` and `var_report` XML | wherever you run `hsgen` | a folder of XML files | `gsutil` copies the XML into a local staging folder first |
+| **2. Generated scripts** (the Rmds you knit) | the dbGaP phenotype files themselves | usually Terra | a local directory laid out like the bucket | `gsutil` copies each file down, and results back up |
+
+The package itself only ever works with metadata. The subject-level data is read
+by the *generated* scripts, in whichever environment you knit them.
+
+## Stage 1: metadata ingestion
+
+There are three ways to get the XML metadata into the catalog. All three
+converge on one function, `ingest_study()`, so the catalog is built the same
+way regardless of where the files came from.
+
+| Function | Source | Needs |
+|---|---|---|
+| `local_fetch_and_ingest(dir, accession)` | a local folder of XML files | nothing |
+| `ncbi_fetch_and_ingest(url, accession)` | NCBI's public dbGaP mirror over HTTPS | internet access, no credentials |
+| `gcs_fetch_and_ingest(bucket_prefix, accession)` | a Google Cloud Storage bucket | the `gsutil` command, authenticated |
+
+The catalog itself is always a **local** SQLite file. A bucket is never queried
+in place: the GCS path lists the matching objects, copies them to a local staging
+directory (`study_staging_dir()`), and then ingests from there.
+
+By default these live in your per-user R data directory. The `HSGEN_APP_DATA`
+environment variable relocates them, and the chunk below uses it to point at a
+temporary folder so that knitting this vignette doesn't create anything in your
+real catalog location.
+
+```{r catalog-location}
+old_app_data <- Sys.getenv("HSGEN_APP_DATA", unset = NA)
+Sys.setenv(HSGEN_APP_DATA = file.path(tempdir(), "hsgen_app_data"))
+
+app_data_dir()           # where the catalog and staging folders live
+catalog_db_path()
+study_staging_dir("phs000280.v9.p3")
+
+# Restore the previous setting
+if (is.na(old_app_data)) Sys.unsetenv("HSGEN_APP_DATA") else Sys.setenv(HSGEN_APP_DATA = old_app_data)
+```
+
+`gsutil_available()` tells you whether the GCS path can work in the current
+session. It is `FALSE` on a laptop without the Google Cloud SDK, and `TRUE` on
+Terra.
+
+```{r gsutil-available}
+gsutil_available()
+```
+
+The calls look like this (they aren't run here, since they need data on disk or
+a bucket; the next vignette runs the local path on bundled files):
+
+```{r ingest-calls, eval = FALSE}
+# Local folder
+local_fetch_and_ingest("~/dbgap_metadata/phs000280", "phs000280.v9.p3")
+
+# GCS bucket: searches the consent-group subfolders under the prefix
+gcs_list_files("gs://my-workspace-bucket/dbgap", "phs000280")   # preview matches
+gcs_fetch_and_ingest("gs://my-workspace-bucket/dbgap", "phs000280.v9.p3")
+```
+
+If `gsutil` is missing or the account isn't authenticated, the GCS functions stop
+with the underlying `gsutil` message rather than returning an empty result.
+
+## Stage 2: the generated scripts
+
+The generated extraction and cleaning Rmds make the same choice with a single
+`data_mode` param, and read and write through two small helpers in the
+`functions.R` file that `generate_scripts()` copies next to them:
+
+* `acquire_file(relpath, data_mode, root, workdir)` returns a local path to read.
+* `deliver_output(local_path, dest_root, subdir, data_mode)` puts a result where
+  it belongs.
+
+| `data_mode` | `acquire_file()` | `deliver_output()` |
+|---|---|---|
+| `"gsutil"` (default) | `gsutil cp {root}/{relpath}` into the working directory | `gsutil cp` to `{output_root}/{subdir}/` |
+| `"local"` | reads `{root}/{relpath}` in place (no copy) | `file.copy()` to `{output_root}/{subdir}/` |
+
+Both modes use the **same relative path**, the one that
+`dbgap_file_relpath()` computes from the project configuration. So a local
+directory only has to mirror the bucket's layout, and the same generated script
+works in both places with no edits. If a file is missing or a copy fails, the
+helpers stop with an error instead of continuing with partial data.
+
+Here is the local mode end to end, using a throwaway directory that mimics a
+dbGaP bucket. (This stands in for real data. `hsgen` itself never reads these
+files.)
+
+```{r local-mode-demo}
+# Load the same helpers the generated scripts use
+helpers <- new.env()
+source(system.file("templates", "functions.R", package = "hsgen"), local = helpers)
+if (!exists("acquire_file", envir = helpers)) {
+  source("../inst/templates/functions.R", local = helpers)
+}
+
+# A fake "dbGaP root" with one consent-group file at the configured relative path
+dbgap_root <- file.path(tempdir(), "fake_dbgap")
+relpath <- dbgap_file_relpath(config, "pht012813.v2.p3", "DERIVE48",
+                              config$consent_groups[[1]])
+dir.create(file.path(dbgap_root, dirname(relpath)), recursive = TRUE, showWarnings = FALSE)
+writeLines(c("# dbGaP header comment", "SUBJECT_ID\tVALUE", "1\t10", "2\t20"),
+           file.path(dbgap_root, relpath))
+
+# Read it the way a generated script does
+input_path <- helpers$acquire_file(relpath, data_mode = "local", root = dbgap_root)
+helpers$read_dbgap_tsv(input_path)
+```
+
+```{r local-mode-deliver}
+# Deliver a result to <output_root>/transformed_data/
+output_root <- file.path(tempdir(), "fake_outputs")
+result_file <- file.path(tempdir(), "ARIC_Exam1_example.csv")
+write.csv(data.frame(x = 1:3), result_file, row.names = FALSE)
+
+helpers$deliver_output(result_file, output_root, "transformed_data", data_mode = "local")
+list.files(output_root, recursive = TRUE)
+```
+
+A missing input is an error, not an empty result:
+
+```{r local-mode-missing, error = TRUE}
+helpers$acquire_file("no/such/file.txt.gz", data_mode = "local", root = dbgap_root)
+```
+
+For a real Terra run, switch to the bucket by changing only the root and the
+mode, either in the project configuration (the roots) or at knit time (the mode):
+
+```{r bucket-mode, eval = FALSE}
+rmarkdown::render(
+  "generated_scripts/ARIC_Exam1_extraction.Rmd",
+  params = list(
+    data_mode  = "gsutil",
+    dbgap_root = "gs://my-workspace-bucket/dbgap",
+    output_root = "gs://my-workspace-bucket/harmonization/ARIC"
+  )
+)
+```
+
+`generate_synthetic_fixtures()` builds a small synthetic local directory in
+exactly this layout from a mapping file and the catalog, so the generated scripts
+can be tested end to end in `"local"` mode without touching real data or a bucket.
+
+## Future work: other cloud environments
+
+Google Cloud (through `gsutil`) is currently the only supported cloud backend.
+That matches the target platform, Terra/AnVIL, but it is hard-wired in a few
+places:
+
+* `gcs_list_files()` and `gcs_fetch_and_ingest()` for metadata ingestion;
+* `acquire_file()` and `deliver_output()` in `functions.R`, which only know the
+  `"gsutil"` and `"local"` modes;
+* the default `data_mode = "gsutil"` baked into the generated params, and the
+  Google-specific "Google workspace bucket" card on the app's Ingest tab.
+
+Roots such as `dbgap_root` and `output_root` are plain strings. The `"gsutil"`
+mode passes them to `gsutil` as they are, so nothing checks or interprets the
+`gs://` scheme today.
+
+A planned task is to make storage pluggable so the same projects can run on other
+platforms (for example Amazon S3 for Seven Bridges or other AWS-based workspaces,
+Azure Blob Storage, or DNAnexus). Because every file already goes through
+`acquire_file()` and `deliver_output()` using a relative path, the extension
+should be contained:
+
+1. Add new `data_mode` values for each backend, such as `"s3"` and `"azure"`,
+   each using that platform's command-line or R client.
+2. Add matching list/fetch functions for the metadata ingestion path, next to
+   `gcs_fetch_and_ingest()`, feeding the same `ingest_study()`.
+3. Validate that each root's URL scheme (`gs://`, `s3://`, and so on) matches
+   the chosen mode, so a mismatch fails early with a clear message.
+4. Pull the backend-specific code behind one internal interface (list, copy in,
+   copy out) so each backend is a single small file, tested the same way as
+   `"local"` mode.
+5. Update the generated README, the app's Project and Ingest tabs, and the
+   specification to describe the new options.
+
+This is also recorded in `docs/SPEC.md` (section 9).
+
+The next vignette, *Ingesting dbGaP metadata and building the catalog*, builds
+the searchable variable catalog that the mapping and validation steps rely on.
+
+# Session information
+
+```{r session-info}
+sessionInfo()
+```

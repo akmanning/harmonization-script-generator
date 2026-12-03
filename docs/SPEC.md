@@ -649,3 +649,18 @@ harmonization-script-generator/
   GWAS-ready files) — the generated cleaned per-exam files are the deliverable.
 - Non-dbGaP data sources (cohort-direct files), except as free-text notes carried
   into the coverage report.
+
+### Planned future work
+
+- **Other cloud environments.** v1 supports Google Cloud Storage via `gsutil`
+  (the Terra/AnVIL target) plus local files. Storage access is already
+  concentrated in `gcs_list_files()` / `gcs_fetch_and_ingest()` (metadata
+  ingestion) and `acquire_file()` / `deliver_output()` in
+  `inst/templates/functions.R` (generated scripts), all keyed on a relative
+  path. Extend to other platforms (e.g. S3 for AWS-based workspaces, Azure Blob
+  Storage, DNAnexus) by adding `data_mode` values and matching ingestion
+  fetchers behind one internal list / copy-in / copy-out interface, validating
+  each root's URL scheme against the chosen mode, and updating the generated
+  README and the Project / Ingest tabs. Test each backend the way `"local"`
+  mode is tested today. See the "Future work: other cloud environments"
+  section of `vignettes/00-getting-started.Rmd`.
