@@ -1,0 +1,498 @@
+---
+title: "3. Harmonization definitions"
+subtitle: "The target format: reading, validating, building, and converting to and from CSV"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{3. Harmonization definitions}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+
+# Use the installed package if there is one; otherwise load the source
+# checkout (this vignette lives in <repo>/vignettes/).
+if (file.exists("../DESCRIPTION") && requireNamespace("pkgload", quietly = TRUE)) {
+  pkgload::load_all("..", quiet = TRUE)
+} else {
+  library(hsgen)
+}
+
+# Keep this vignette's catalog out of your real one (see Vignette 1).
+Sys.setenv(HSGEN_APP_DATA = file.path(tempdir(), "hsgen_app_data"))
+```
+
+Vignettes 1 and 2 were about the *source* side of a harmonization: the variables a
+study has. This one is about the *target* side: the variables you are mapping to,
+and what each of them must look like. In `hsgen` that target is a **harmonization
+definition**.
+
+A definition describes target variable names, types, codings and derivation rules.
+It holds no data. The same definition can be reused across cohorts, and it is what
+the generated cleaning script is built around.
+
+# The shape of a definition
+
+A definition is a plain nested R list with three parts. On disk it is a YAML file.
+
+| Part | Purpose |
+|---|---|
+| `harmonization` | the header: name, version, date, contacts, how files are named, how missing values are coded |
+| `variables` | the ordered list of target variables. **The order is the column order of the output file** |
+| `blanking_rules` | optional rules that set groups of variables to missing under some condition |
+
+The package ships a real one: the 41-variable TOPMed Prediabetes v1.7 definition,
+used throughout this series.
+
+```{r read}
+hsgen_file <- function(...) {
+  p <- system.file(..., package = "hsgen")
+  if (nzchar(p)) p else file.path("../inst", ...)
+}
+
+def <- read_definition(hsgen_file("harmonizations", "topmed_prediabetes_v1.7.yaml"))
+
+length(def$variables)
+str(def$harmonization)
+```
+
+`read_definition()` checks the file as it reads it, so a malformed definition fails
+immediately and tells you why (see "Validating" below).
+
+## The header
+
+| Field | Meaning |
+|---|---|
+| `name`, `version` | the identity of this harmonization (both required) |
+| `date`, `contacts`, `label` | bookkeeping, and a short label used in output file names |
+| `output_file_pattern` | how the cleaned file is named, built from the project configuration |
+| `visit_placeholder` | the text in a variable name that stands for the exam (here `_EX`) |
+| `missing_codes` | the value that means "missing" for each kind of variable |
+
+The `visit_placeholder` is how one definition covers every exam. A variable such as
+`Attended_exam_EX` is the pattern, and for exam 4 it becomes `Attended_exam_E4`.
+
+## The variables
+
+```{r variables}
+nm <- vapply(def$variables, `[[`, character(1), "name")
+head(nm, 12)
+
+table(type = vapply(def$variables, `[[`, character(1), "type"))
+```
+
+Variables that repeat per exam have `exam_specific: yes`. The others, such as the
+participant identifiers, appear once:
+
+```{r exam-specific}
+table(exam_specific = vapply(def$variables, function(v) isTRUE(v$exam_specific), logical(1)))
+```
+
+Each variable is a list. Most have these fields:
+
+```{r one-variable}
+str(def$variables[[8]])
+```
+
+| Field | Meaning |
+|---|---|
+| `name`, `type` | required. The type must come from the vocabulary below |
+| `exam_specific` | whether the name carries the exam placeholder |
+| `description`, `units` | documentation, carried into the data dictionary |
+| `coding` | for a coded variable, a map of code to label (or free text where there is no fixed coding) |
+| `missing_convention`, `conditional_rules` | free-text notes on missing values and on when the variable is blanked |
+| `tags` | labels used to group variables, for example in blanking rules |
+| `derivation` | a structured rule for computing the variable (see below) |
+| `category` | the category the variable belongs to (Vignette 4) |
+
+The allowed variable types are a fixed list:
+
+```{r types}
+DEFINITION_VARIABLE_TYPES
+```
+
+## Derivations, tags and blanking rules
+
+Three fields turn a description into something the generator can act on.
+
+A **derivation** names one of the rule types in the cleaning rule library
+(Vignette 7) and gives its parameters. This one keeps fasting glucose only when the
+participant fasted:
+
+```{r derivation}
+fg <- def$variables[[which(nm == "FG_EX")]]
+fg$derivation
+```
+
+The rule types a definition may use are a fixed list too:
+
+```{r rule-types}
+DEFINITION_RULE_TYPES
+```
+
+**Tags** group variables. These four share one tag because they are all about
+type 2 diabetes status:
+
+```{r tags}
+tagged <- Filter(function(v) !is.null(v$tags), def$variables)
+data.frame(variable = vapply(tagged, `[[`, "", "name"),
+           tag      = vapply(tagged, function(v) paste(unlist(v$tags), collapse = ", "), ""))
+```
+
+**Blanking rules** set whole groups to missing under a condition. The `when` is an
+R expression, and each `set_na` target is either a variable name or a
+`{group: <tag>}` reference to every variable carrying that tag:
+
+```{r blanking}
+str(def$blanking_rules, max.level = 3)
+```
+
+The cleaning script applies these last, after every variable has been cleaned.
+
+# Validating
+
+`validate_definition()` returns whether a definition is valid and a located message
+for each problem, rather than stopping. It checks the format itself, not any
+particular trait list, so the same checks apply to every definition.
+
+```{r validate-ok}
+validate_definition(def)
+```
+
+Here are two mistakes at once, an unknown type and a duplicated name:
+
+```{r validate-bad}
+bad <- def
+bad$variables[[1]]$type <- "float"
+bad$variables[[2]]$name <- bad$variables[[1]]$name
+
+cat(validate_definition(bad)$errors, sep = "\n")
+```
+
+The validator also reports a missing name or version, an empty variable list, an
+unknown derivation rule, tags that are not a list of strings, a blanking rule
+without a `when` or a `set_na`, and a blanking target that refers to a variable or
+tag that does not exist:
+
+```{r validate-ref}
+bad2 <- def
+bad2$blanking_rules[[1]]$set_na <- list(list(group = "no_such_tag"), "No_Such_Variable")
+
+cat(validate_definition(bad2)$errors, sep = "\n")
+```
+
+`assert_valid_definition()` is the stop-on-error version. It is what
+`read_definition()` and `write_definition()` call for you, and it reports all the
+problems in one message:
+
+```{r assert-bad, error = TRUE}
+assert_valid_definition(bad)
+```
+
+# Building a definition by hand
+
+You can start from nothing. `definition_new()` makes a header with sensible defaults
+(`_EX` placeholder, `-9` for missing categorical values) and an empty variable list.
+
+```{r new}
+mine <- definition_new(name = "Example_Traits", version = "0.1",
+                       contacts = "analyst@example.org")
+names(mine$harmonization)
+```
+
+An empty definition is not valid yet. A definition needs at least one variable, and
+this is the first thing the Target editor tells you too:
+
+```{r new-invalid}
+validate_definition(mine)$errors
+```
+
+## Adding, replacing, moving and removing variables
+
+`definition_upsert_variable()` appends a variable, or replaces one when you give it
+an `index`. A variable needs at least a `name` and a `type`.
+
+```{r upsert}
+mine <- definition_upsert_variable(mine, list(
+  name = "Age_EX", exam_specific = TRUE, type = "continuous",
+  description = "Age at exam", units = "years"
+))
+mine <- definition_upsert_variable(mine, list(
+  name = "Sex", exam_specific = FALSE, type = "categorical",
+  description = "Participant sex", coding = list(`1` = "Male", `2` = "Female")
+))
+mine <- definition_upsert_variable(mine, list(
+  name = "Smoker_EX", exam_specific = TRUE, type = "categorical",
+  description = "Current smoker", coding = list(`0` = "No", `1` = "Yes")
+))
+
+vapply(mine$variables, `[[`, "", "name")
+validate_definition(mine)$valid
+```
+
+Names must stay unique, so adding a duplicate is an error. Give an `index` to replace
+a variable on purpose:
+
+```{r upsert-dup, error = TRUE}
+definition_upsert_variable(mine, list(name = "Sex", type = "categorical"))
+```
+
+```{r upsert-replace}
+mine <- definition_upsert_variable(
+  mine,
+  list(name = "Sex", exam_specific = FALSE, type = "categorical",
+       description = "Participant sex (1 = male, 2 = female)",
+       coding = list(`1` = "Male", `2` = "Female")),
+  index = 2
+)
+mine$variables[[2]]$description
+```
+
+Because the order is the column order of the output file, there are helpers to
+reorder. A negative offset moves a variable up, and a positive one moves it down
+(it stops at the ends):
+
+```{r move}
+mine <- definition_move_variable(mine, index = 2, offset = -1)   # Sex to the top
+vapply(mine$variables, `[[`, "", "name")
+```
+
+```{r remove}
+mine <- definition_remove_variable(mine, index = 3)
+vapply(mine$variables, `[[`, "", "name")
+```
+
+## Writing codings as text
+
+A `coding` is a map of code to label. When you are typing one, it is easier as one
+`code = label` pair per line, and `coding_text_to_list()` and
+`coding_list_to_text()` convert between the two (this is what the Target editor's
+coding field does):
+
+```{r coding}
+coding <- coding_text_to_list("0 = No\n1 = Yes\n2 = Former")
+str(coding)
+
+cat(coding_list_to_text(coding))
+```
+
+Text that is not cleanly `code = label` throughout is kept as it is, because some
+variables have no fixed coding and just carry a note:
+
+```{r coding-free}
+coding_text_to_list("Site codes, as assigned by the study")
+```
+
+## File names
+
+`definition_filename()` gives the conventional file name for saving a definition:
+
+```{r filename}
+definition_filename(mine)
+definition_filename(mine, ext = "csv")
+```
+
+# Starting a variable from the catalog
+
+You do not have to type a target variable from scratch if a good model already
+exists in your study's data. `seed_variable_from_detail()` takes a catalog variable
+(from `get_variable_detail()`, Vignette 2) and pre-fills a definition variable from
+it: the name, a type, units, the description, and, for a coded variable, the coding
+from the observed values.
+
+Load the sample catalog from Vignette 1 and find a measured variable and a coded one:
+
+```{r seed-setup}
+invisible(local_fetch_and_ingest(
+  hsgen_file("extdata", "phs000280_sample"), "phs000280.v9.p3"
+))
+
+detail_of <- function(name) {
+  hit <- search_variables(name)
+  hit <- hit[hit$var_name == name & hit$has_report == 1, ]
+  get_variable_detail(hit$phv_id[1])
+}
+
+bmi  <- seed_variable_from_detail(detail_of("BMI01"))
+fast <- seed_variable_from_detail(detail_of("FAST0802"))
+```
+
+The measured variable becomes a `continuous` one, with its units:
+
+```{r seed-bmi}
+str(bmi)
+```
+
+The coded variable becomes `categorical`, with one coding entry per code that was
+observed:
+
+```{r seed-fast}
+str(fast$coding)
+fast$type
+```
+
+A seed is a starting point to edit, not a finished target. The names here are the
+study's own, and the coding keeps the study's codes, including `T` for "missing".
+Rename it to your harmonized name, make the coding match your target, and then
+add it:
+
+```{r seed-edit}
+bmi$name <- "BMI_EX"
+bmi$exam_specific <- TRUE
+
+mine <- definition_upsert_variable(mine, bmi)
+vapply(mine$variables, `[[`, "", "name")
+validate_definition(mine)$valid
+```
+
+# Writing and reading YAML
+
+`write_definition()` validates a definition (by default) and writes it as YAML,
+keeping the order of variables and blanking rules. `read_definition()` reads it
+back.
+
+```{r write}
+yaml_path <- file.path(tempdir(), "Example_Traits_v0.1.yaml")
+write_definition(mine, yaml_path)
+
+back <- read_definition(yaml_path)
+
+identical(back$variables, mine$variables)   # every variable comes back unchanged
+all.equal(back, mine)                        # what differs, if anything
+```
+
+The variables, their order and their codings all come back unchanged. The one
+difference is cosmetic: a single contact is held as a one-item list in memory, and
+YAML reads a one-item list back as a plain string. It is the same information.
+
+The file is ordinary, readable YAML:
+
+```{r yaml-head}
+cat(readLines(yaml_path, n = 22), sep = "\n")
+```
+
+An invalid definition is refused when you write it, so you cannot save a broken
+definition by accident:
+
+```{r write-invalid, error = TRUE}
+write_definition(definition_new("Empty", "0.1"), file.path(tempdir(), "empty.yaml"))
+```
+
+Pass `validate = FALSE` to `read_definition()` or `write_definition()` only when you
+need to save or inspect a definition that is still being worked on.
+
+# Converting to and from CSV
+
+Working groups usually share a harmonization as a spreadsheet, not as YAML. A flat
+CSV with one row per variable is the exchange format, and `hsgen` converts in both
+directions. The package ships the v1.7 CSV that the YAML above was built from:
+
+```{r csv-read}
+csv_path <- hsgen_file("harmonizations", "TOPMed_Prediabetes_data_dictionary_v1.7.csv")
+names(read.csv(csv_path, nrows = 1))
+```
+
+## Import
+
+`import_definition_csv()` turns the CSV into a definition. The header values are not
+in the CSV, so you give them:
+
+```{r csv-import}
+from_csv <- import_definition_csv(
+  csv_path,
+  name = "TOPMed_Prediabetes", version = "1.7",
+  contacts = list("analyst@example.org"), label = "Prediabetes"
+)
+
+length(from_csv$variables)
+validate_definition(from_csv)$valid
+```
+
+A coding written in a cell as `0 = No T2D; 1 = T2D` becomes the ordered map you saw
+above. A cell that is not cleanly `code = label` throughout is kept as text:
+
+```{r csv-coding}
+parse_coding_cell("0 = No T2D; 1 = T2D")
+parse_coding_cell('e.g. "ARIC", "FHS"')
+```
+
+The conversion is deliberately generic. It maps the CSV columns across and nothing
+more. It does **not** work out `tags`, `derivation` or `blanking_rules` from the
+free-text description columns, because that takes knowledge of the particular trait
+list. So an imported definition has none of them:
+
+```{r csv-lost}
+sum(vapply(from_csv$variables, function(v) !is.null(v$derivation), logical(1)))
+is.null(from_csv$blanking_rules)
+
+# the shipped YAML has them, added by hand on top of the same CSV
+sum(vapply(def$variables, function(v) !is.null(v$derivation), logical(1)))
+length(def$blanking_rules)
+```
+
+The shipped YAML was produced from this CSV and then enriched once, by an authoring
+script (`data-raw/convert_topmed_prediabetes_v1.7.R`) that documents each decision.
+That is the intended route for a new trait: import the CSV, then add the structured
+parts you need.
+
+## Export
+
+`export_definition_csv()` goes the other way. It writes the same flat layout, so you
+can hand a definition to colleagues who work in a spreadsheet:
+
+```{r csv-export}
+out_csv <- file.path(tempdir(), "definition.csv")
+export_definition_csv(def, out_csv)
+
+exported <- read.csv(out_csv)
+dim(exported)
+exported[8, c("variable_pattern", "type", "coding", "missing_convention")]
+```
+
+The CSV has no columns for `tags`, `derivation` or `blanking_rules`, so exporting
+drops them. **Keep the YAML as the master copy,** and treat the CSV as a readable
+export of it.
+
+## A full round trip
+
+Import, write YAML, read it back, then export, and check each step:
+
+```{r roundtrip}
+tmp_yaml <- file.path(tempdir(), "roundtrip.yaml")
+tmp_csv  <- file.path(tempdir(), "roundtrip.csv")
+
+step1 <- import_definition_csv(csv_path, name = "TOPMed_Prediabetes", version = "1.7")
+write_definition(step1, tmp_yaml)
+step2 <- read_definition(tmp_yaml)
+export_definition_csv(step2, tmp_csv)
+
+c(valid = validate_definition(step1)$valid,
+  yaml_roundtrip_identical = identical(step1, step2),
+  csv_written = file.exists(tmp_csv),
+  same_variable_count = nrow(read.csv(tmp_csv)) == length(step2$variables))
+```
+
+# Summary
+
+| Task | Function |
+|---|---|
+| Read or write a definition | `read_definition()`, `write_definition()` |
+| Check a definition | `validate_definition()`, `assert_valid_definition()` |
+| Start a new one | `definition_new()` |
+| Add, replace, move, remove variables | `definition_upsert_variable()`, `definition_move_variable()`, `definition_remove_variable()` |
+| Edit codings as text | `coding_text_to_list()`, `coding_list_to_text()` |
+| Start a variable from the catalog | `seed_variable_from_detail()` |
+| Name the saved file | `definition_filename()` |
+| Convert to and from the CSV exchange format | `import_definition_csv()`, `export_definition_csv()` |
+
+The next vignette, *The category library and study definitions*, shows how large
+definitions are split into reusable categories and composed back together.
+
+# Session information
+
+```{r session-info}
+sessionInfo()
+```
