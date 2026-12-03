@@ -47,3 +47,24 @@ test_that("parse_var_report errors clearly on a non-report file", {
     "Not a dbGaP var_report file"
   )
 })
+
+test_that("top-coded stats (e.g. '>89') parse to NA without warnings; other junk still warns", {
+  xml_for <- function(max_value) {
+    f <- tempfile(fileext = ".var_report.xml")
+    writeLines(c(
+      '<data_table id="pht000001.v1.p1" study_id="phs000001.v1.p1" study_name="T" participant_set="1" date_created="x" dataset_id="pht000001.v1" name="TOP">',
+      '<variable id="phv00000001.v1.p1" var_name="AGE" calculated_type="integer" reported_type="integer">',
+      '<description>age</description>',
+      sprintf('<total><stats><stat n="10" nulls="0" mean="60" sd="5" median="&gt;89" min="40" max="%s"/></stats></total>', max_value),
+      '</variable>',
+      '</data_table>'
+    ), f)
+    f
+  }
+  expect_no_warning(vr <- parse_var_report(xml_for("&gt;300")))
+  expect_true(is.na(vr$variables$max))
+  expect_true(is.na(vr$variables$median))
+  expect_equal(vr$variables$min, 40)
+  expect_equal(vr$variables$mean, 60)
+  expect_warning(parse_var_report(xml_for("abc")), "NAs introduced by coercion")
+})

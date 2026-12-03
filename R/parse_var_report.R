@@ -126,11 +126,16 @@ split_consent_id <- function(ids) {
   list(base_id = base_id, consent_group = consent_group)
 }
 
+# dbGaP top-codes some summary statistics for de-identification, reporting a
+# bound such as ">89" or ">300" in place of a number. The true value is not
+# known, so these are stored as NA (deliberately, and without the "NAs
+# introduced by coercion" warning). Anything else non-numeric still warns.
 num_attr <- function(stat_nodes, name) {
   purrr::map_dbl(stat_nodes, function(n) {
     if (length(n) == 0 || is.na(n)) return(NA_real_)
     v <- xml2::xml_attr(n, name)
-    if (is.na(v)) NA_real_ else as.numeric(v)
+    if (is.na(v) || grepl("^\\s*[<>]=?\\s*-?[0-9.]+\\s*$", v)) return(NA_real_)
+    as.numeric(v)
   })
 }
 
