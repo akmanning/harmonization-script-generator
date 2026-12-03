@@ -12,21 +12,57 @@ build-order summary.
 
 ## Setup
 
-Requires R >= 4.1. Install package dependencies:
+Requires R >= 4.1. `hsgen` is not on CRAN, so **its dependencies must be
+installed first**; `install.packages(<folder>, repos = NULL, type = "source")`
+does not fetch them and fails with `ERROR: dependency 'zip' is not available
+for package 'hsgen'` (or the same for any other missing package).
+
+### 1. Install the dependencies
+
+The list matches `Imports:` in [`DESCRIPTION`](DESCRIPTION) (`tools` ships
+with R). `testthat`, `knitr` and `rmarkdown` are needed only for the tests
+and vignettes; `pkgload` only for running from a source checkout.
 
 ```r
 install.packages(c(
   "xml2", "DBI", "RSQLite", "dplyr", "purrr", "readr", "stringr",
-  "glue", "yaml", "testthat", "pkgload", "shiny", "bslib", "DT", "whisker"
+  "glue", "yaml", "whisker", "shiny", "bslib", "DT", "zip",
+  "testthat", "knitr", "rmarkdown", "pkgload"
 ))
 ```
 
-Load the package from a source checkout (no `install.packages()` needed for
-local development):
+Alternatively, let R work out the dependencies from `DESCRIPTION` (this
+needs the `remotes` package):
+
+```r
+install.packages("remotes")
+remotes::install_deps("harmonization-script-generator", dependencies = TRUE)
+```
+
+### 2. Install or load `hsgen`
+
+Install it into your R library (run from the folder that *contains* the
+checkout, or give the full path):
+
+```r
+install.packages("harmonization-script-generator", repos = NULL, type = "source")
+library(hsgen)
+hsgen::run_app()
+```
+
+Or, for development, load the package from a source checkout without
+installing it:
 
 ```r
 pkgload::load_all(".")
 ```
+
+On Terra/AnVIL (RStudio or a Jupyter R kernel) the same steps apply:
+upload or `git clone` the repository into the workspace, install the
+dependencies in step 1 once per cloud environment, then install or load
+`hsgen` as above. Packages go into your user library
+(e.g. `~/R/x86_64-pc-linux-gnu-library/`), which is lost when the cloud
+environment is deleted, so repeat step 1 after recreating it.
 
 Run the full test suite:
 

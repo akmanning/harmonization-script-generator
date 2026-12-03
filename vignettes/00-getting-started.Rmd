@@ -33,6 +33,34 @@ The same functions that back the Shiny app (`run_app()`) are available from R,
 so every step can also be scripted in an R Markdown or Jupyter (R kernel)
 notebook. This series of vignettes walks through each function family.
 
+## Installing `hsgen`
+
+`hsgen` is not on CRAN, so install its dependencies first and then the
+package from the source folder. Skipping the first step fails with
+`ERROR: dependency 'zip' is not available for package 'hsgen'`.
+
+```{r install, eval = FALSE}
+# 1. Dependencies (the Imports in DESCRIPTION; testthat/knitr/rmarkdown are
+#    only for the tests and vignettes, pkgload for running from a checkout)
+install.packages(c(
+  "xml2", "DBI", "RSQLite", "dplyr", "purrr", "readr", "stringr",
+  "glue", "yaml", "whisker", "shiny", "bslib", "DT", "zip",
+  "testthat", "knitr", "rmarkdown", "pkgload"
+))
+
+# 2. The package itself, from the folder that contains the checkout
+install.packages("harmonization-script-generator", repos = NULL, type = "source")
+library(hsgen)
+
+# or, without installing, from inside the checkout:
+# pkgload::load_all(".")
+```
+
+On Terra, do this in the RStudio or Jupyter (R kernel) cloud environment.
+Packages are installed in your user library, which does not survive deleting
+the environment, so repeat step 1 after recreating it. The README's *Setup*
+section has the same instructions.
+
 Four inputs drive generation:
 
 | Input | What it says | Read with |
