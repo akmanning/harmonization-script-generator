@@ -11,7 +11,10 @@
 #' @param type_filter optional vector of `type` values to restrict to (e.g. `"string"`)
 #' @param limit maximum rows to return, default 200
 #' @param con optional open catalog connection; defaults to a fresh [open_catalog_db()]
-#' @return data.frame of matching variables (one row per variable, `dataset_name` joined in)
+#' @return data.frame of matching variables (one row per variable, `dataset_name` joined in).
+#'   When more variables match than `limit` allows, only the first `limit` rows
+#'   are returned, a [message()] reports the total, and the result carries
+#'   attributes `truncated = TRUE`, `total` (all matches) and `limit`.
 #' @export
 search_variables <- function(query = NULL, study_accession = NULL, dataset_accession = NULL,
                               type_filter = NULL, limit = 200, con = NULL) {
@@ -46,10 +49,26 @@ search_variables <- function(query = NULL, study_accession = NULL, dataset_acces
     params <- c(params, as.list(type_filter))
   }
 
-  sql <- paste0(sql, " ORDER BY v.dataset_accession, v.var_name LIMIT ?;")
-  params <- c(params, list(as.integer(limit)))
+  # fetch one extra row so we can tell whether the limit cut results off
+  limit <- as.integer(limit)
+  full_sql <- paste0(sql, " ORDER BY v.dataset_accession, v.var_name LIMIT ?;")
+  res <- DBI::dbGetQuery(con, full_sql, params = c(params, list(limit + 1L)))
 
-  DBI::dbGetQuery(con, sql, params = params)
+  if (nrow(res) > limit) {
+    count_sql <- sub("SELECT v\\.\\*, d\\.name AS dataset_name", "SELECT COUNT(*) AS n", sql)
+    total <- DBI::dbGetQuery(
+      con, count_sql, params = if (length(params) > 0) params else NULL
+    )$n
+    res <- res[seq_len(limit), , drop = FALSE]
+    attr(res, "truncated") <- TRUE
+    attr(res, "total") <- total
+    attr(res, "limit") <- limit
+    message(sprintf(
+      "search_variables(): %d variables match but only the first %d are returned; narrow the search or raise `limit`.",
+      total, limit
+    ))
+  }
+  res
 }
 
 #' Full detail for one variable, rendered from the var_report + data_dict

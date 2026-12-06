@@ -102,3 +102,19 @@ test_that("list_variable_types returns the catalog's distinct types", {
     expect_equal(list_variable_types("phs999999.v1.p1"), character(0))
   })
 })
+
+test_that("search reports a message and attributes when results exceed limit", {
+  with_temp_catalog({
+    ingest_study(fixture_dir(), "phs000280.v9.p3", source = "local")
+    total <- nrow(search_variables(limit = 100000))
+    expect_gt(total, 2)
+    expect_message(res <- search_variables(limit = 2), "only the first 2")
+    expect_equal(nrow(res), 2)
+    expect_true(attr(res, "truncated"))
+    expect_equal(attr(res, "total"), total)
+    expect_equal(attr(res, "limit"), 2)
+    # exactly at the limit is not truncation
+    expect_no_message(res2 <- search_variables(limit = total))
+    expect_null(attr(res2, "truncated"))
+  })
+})

@@ -147,8 +147,10 @@ nrow(search_variables("waist girth"))
 When a phrase finds nothing, search one distinctive word and then narrow with the
 filters.
 
-**Results are capped.** `limit` defaults to 200, and rows beyond it are dropped
-without a warning. If `nrow()` equals your limit, there may be more:
+**Results are capped.** `limit` defaults to 200, and rows beyond it are dropped.
+When that happens `search_variables()` prints a message giving the total number
+of matches (also stored in the result's `total` attribute), and the search tab
+shows the same notice:
 
 ```{r gotcha-limit}
 nrow(search_variables())                 # default limit

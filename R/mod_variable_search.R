@@ -19,6 +19,7 @@ mod_variable_search_ui <- function(id, multiple = FALSE) {
       column(4, selectInput(ns("dataset"), "Dataset filter", choices = c("All datasets" = ""))),
       column(4, selectInput(ns("type"), "Type filter", choices = c("All types" = "")))
     ),
+    uiOutput(ns("truncated_note")),
     DT::DTOutput(ns("results")),
     if (multiple) div(
       style = "margin-top: 8px;",
@@ -98,6 +99,15 @@ mod_variable_search_server <- function(id, state, selection = c("single", "multi
         dataset_accession = if (nzchar(input$dataset %||% "")) input$dataset else NULL,
         type_filter = if (nzchar(input$type %||% "")) input$type else NULL
       )) %||% data.frame()
+    })
+
+    output$truncated_note <- renderUI({
+      res <- results()
+      if (isTRUE(attr(res, "truncated"))) {
+        div(class = "alert alert-warning py-1 px-2",
+            sprintf("Showing the first %d of %d matching variables. Narrow the search or use the dataset/type filters to see the rest.",
+                    attr(res, "limit"), attr(res, "total")))
+      }
     })
 
     output$results <- DT::renderDT({
