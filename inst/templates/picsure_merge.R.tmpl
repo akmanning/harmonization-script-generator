@@ -1,0 +1,46 @@
+# full join across all extracted dataset frames on the PIC-SURE participant id
+dataset_frames <- list(
+{{{frame_list}}}
+)
+invisible(lapply(names(dataset_frames), function(nm) {
+  message(sprintf("%s: %d rows x %d cols", nm, nrow(dataset_frames[[nm]]), ncol(dataset_frames[[nm]])))
+}))
+
+merged_df <- purrr::reduce(dataset_frames, dplyr::full_join, by = PICSURE_KEY)
+value_cols <- setdiff(unique(unlist(lapply(dataset_frames, colnames))), PICSURE_KEY)
+message(sprintf("merged: %d rows x %d cols", nrow(merged_df), ncol(merged_df)))
+
+# a dbGaP-file extraction only contains participants present in a dataset
+# file; PIC-SURE can also return participants with no value for any requested
+# variable. Drop those rows so both methods describe the same participants.
+if (isTRUE(params$drop_all_missing)) {
+  has_value <- rowSums(!is.na(merged_df[value_cols])) > 0
+  message(sprintf("dropping %d participant(s) with no value for any extracted variable", sum(!has_value)))
+  merged_df <- merged_df[has_value, , drop = FALSE]
+}
+{{#has_ids}}
+
+# attach the identifier concepts
+merged_df <- dplyr::left_join(merged_df, ids_df, by = PICSURE_KEY)
+{{/has_ids}}
+{{^has_subject_concept}}
+
+# no subject_id_concept is configured: Subject_ID falls back to the PIC-SURE
+# participant id, which is NOT the dbGaP SUBJECT_ID of the study files
+merged_df$Subject_ID <- merged_df[[PICSURE_KEY]]
+warning("Subject_ID is the PIC-SURE participant id, not the dbGaP SUBJECT_ID", call. = FALSE)
+{{/has_subject_concept}}
+
+merged_df <- merged_df %>%
+  dplyr::select(-dplyr::all_of(PICSURE_KEY)) %>%
+  dplyr::relocate(Subject_ID, .before = dplyr::everything())
+n_no_id <- sum(is.na(merged_df$Subject_ID))
+if (n_no_id > 0) {
+  warning(sprintf("%d participant(s) have no Subject_ID value; fix the identifier concept before cleaning", n_no_id),
+          call. = FALSE)
+}
+{{#dbgap_id_column}}
+merged_df <- merged_df %>%
+  dplyr::relocate(`{{{dbgap_id_column}}}`, .before = Subject_ID)
+{{/dbgap_id_column}}
+dim(merged_df)

@@ -87,6 +87,16 @@ validate_project_config <- function(config) {
     ))
   }
 
+  method <- trait_source_method(config)
+  if (!(method %in% TRAIT_SOURCE_METHODS)) {
+    errors <- c(errors, sprintf(
+      "trait_source.method: must be one of %s (got '%s')",
+      paste0("'", TRAIT_SOURCE_METHODS, "'", collapse = ", "), method
+    ))
+  } else if (identical(method, "picsure")) {
+    errors <- c(errors, validate_picsure_config(config)$errors)
+  }
+
   list(valid = length(errors) == 0, errors = errors)
 }
 
@@ -205,10 +215,21 @@ format_consent_groups_text <- function(consent_groups) {
 #'   `NULL` or an all-blank list omits the block
 #' @param attendance named list: `mode` (`"keep_all"`/`"filter"`) and
 #'   optional `variable`
+#' @param trait_source optional named list with `method`
+#'   (`"dbgap_files"`/`"picsure"`, decision D16); `NULL` omits the block
+#'   (equivalent to `"dbgap_files"`)
+#' @param picsure optional PIC-SURE settings list (see
+#'   [validate_picsure_config()]); blank values are dropped, and the whole
+#'   block is omitted when `NULL`
 #' @return a validated project configuration list
 #' @export
 assemble_project_config <- function(project, consent_groups, paths,
-                                    linkage = NULL, attendance = list(mode = "keep_all")) {
+                                    linkage = NULL, attendance = list(mode = "keep_all"),
+                                    trait_source = NULL, picsure = NULL) {
+  if (!is.null(picsure)) {
+    picsure <- Filter(function(x) !is.null(x) && nzchar(trimws(as.character(x))), picsure)
+    if (length(picsure) == 0) picsure <- NULL
+  }
   if (!is.null(linkage) && all(vapply(linkage, function(x) is.null(x) || !nzchar(trimws(as.character(x %||% ""))), logical(1)))) {
     linkage <- NULL
   }
@@ -217,7 +238,9 @@ assemble_project_config <- function(project, consent_groups, paths,
     consent_groups = consent_groups,
     paths = paths,
     linkage = linkage,
-    attendance = attendance
+    attendance = attendance,
+    trait_source = trait_source,
+    picsure = picsure
   ))
   assert_valid_project_config(config)
   config

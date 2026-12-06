@@ -160,3 +160,55 @@ test_that("loading a definition re-validates already-uploaded mappings", {
     })
   })
 })
+
+# ---- trait data source (decision D16) ----------------------------------------
+
+test_that("the trait-source card assembles a picsure config; the token is never part of it", {
+  state <- app_state()
+  testServer(mod_project_server, args = list(state = state), {
+    set_valid_project_form(session)
+    session$setInputs(
+      trait_method = "picsure", picsure_platform = "BDC_OPEN",
+      picsure_token_env = "MY_PICSURE_TOKEN", picsure_token_file = "",
+      picsure_concept_path_template = DEFAULT_PICSURE_CONCEPT_TEMPLATE,
+      picsure_subject_id_concept = "\\_subject\\", picsure_dbgap_subject_id_concept = ""
+    )
+    session$setInputs(apply = 1)
+    config <- state$config()
+    expect_equal(trait_source_method(config), "picsure")
+    expect_equal(config$picsure$platform, "BDC_OPEN")
+    expect_equal(config$picsure$token_env, "MY_PICSURE_TOKEN")
+    expect_equal(config$picsure$subject_id_concept, "\\_subject\\")
+    # blank optional fields are dropped
+    expect_null(config$picsure$token_file)
+    expect_null(config$picsure$dbgap_subject_id_concept)
+  })
+})
+
+test_that("an invalid PIC-SURE form (platform label) is rejected and leaves the config unchanged", {
+  state <- app_state()
+  testServer(mod_project_server, args = list(state = state), {
+    set_valid_project_form(session)
+    session$setInputs(apply = 1)
+    expect_equal(trait_source_method(state$config()), "dbgap_files")
+
+    session$setInputs(trait_method = "picsure", picsure_platform = "BDC Authorized",
+                      picsure_token_env = "PICSURE_TOKEN")
+    session$setInputs(apply = 2)
+    expect_equal(trait_source_method(state$config()), "dbgap_files")
+    expect_match(paste(output$config_status$html, collapse = ""), "platform labels")
+  })
+})
+
+test_that("loading a config YAML fills the trait-source controls and keeps its method", {
+  state <- app_state()
+  testServer(mod_project_server, args = list(state = state), {
+    config <- aric_config()
+    config$trait_source <- list(method = "picsure")
+    path <- tempfile(fileext = ".yaml")
+    write_project_config(config, path)
+    session$setInputs(config_file = file_input_value(path, names = "picsure_config.yaml"))
+    expect_equal(trait_source_method(state$config()), "picsure")
+    expect_equal(state$config()$picsure$platform, "BDC_AUTHORIZED")
+  })
+})

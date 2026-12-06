@@ -1,0 +1,12 @@
+# QC: participants extracted
+message(sprintf("%d participants", nrow(merged_df)))
+
+# QC: duplicate Subject_ID check
+check_duplicate_ids(merged_df, "Subject_ID")
+
+# QC: per-column missingness
+print(missingness_table(merged_df))
+
+# QC: distinct values of every non-numeric column - raw dbGaP codes, or
+# PIC-SURE's decoded labels? (the cleaning rules assume raw codes)
+print(picsure_value_report(merged_df), right = FALSE)

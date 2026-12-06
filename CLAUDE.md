@@ -25,6 +25,11 @@ dbGaP phenotype harmonization (TOPMed T2D Working Group). Runs on Terra/AnVIL.
   Regenerate the split files with `data-raw/split_prediabetes_categories.R`.
   Per-category exam-mapping CSVs are named `..._exam<N>_<category>.csv` (D14)
   and compose into one study mapping per exam.
+- PIC-SURE trait source (D16, `docs/MILESTONE_13_PICSURE.md`): the extraction
+  script can pull trait data from the PIC-SURE API (`picsure` R adapter)
+  instead of dbGaP files — `R/picsure_config.R`,
+  `R/generate_extraction_picsure.R`, `inst/templates/picsure_*`. Default
+  output for `dbgap_files` must stay byte-identical.
 - `reference/` — the two legacy Jupyter notebooks (R kernel) this app replaces.
   Read them to understand the extraction and cleaning workflow being generated,
   including embedded-image documentation. Do not reuse their code verbatim; several

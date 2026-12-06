@@ -254,6 +254,14 @@ column only when at least one variable is categorized, keeping the legacy
 - Output bucket paths for `raw_data/` and `transformed_data/`.
 - Analyst initials and date string for file naming.
 - Attendance handling (see Decision D1).
+- **Trait data source (D16):** `trait_source.method` is `dbgap_files` (default; a
+  config with no block means this) or `picsure`. A `picsure:` block holds the
+  PIC-SURE settings (section 4.4): `platform`, `token_env` (the *name* of the
+  environment variable carrying the personal access token - the token itself is
+  never stored in a config, a script parameter, or a generated file),
+  optional `token_file`, `concept_path_template`, and the optional
+  `subject_id_concept` / `dbgap_subject_id_concept`. The block is validated only
+  when PIC-SURE is the method in force.
 
 ---
 
@@ -366,7 +374,10 @@ Tabs/workflow:
    `.Rmd`, plus one shared `functions.R`. Download as zip and/or write directly to a
    chosen directory; also emit a `README.md` describing the run order. Generation
    consumes the composed per-exam mapping and requires a study-level definition
-   (D11).
+   (D11). A **Trait data source** radio (default: the project config's method,
+   D16) chooses how the extraction script gets the trait data - dbGaP files or
+   the PIC-SURE API (section 4.4) - for that run; choosing PIC-SURE without
+   valid settings disables generation and lists what is missing.
 9. **Coverage report** — matrix of target variables (from the active definition) x
    exams with status (mapped / derived / constant / not available), exportable,
    with category as a grouping/filter dimension (core-category variables never
@@ -439,6 +450,60 @@ Naming rule: avoid syntactically invalid R names — the old pipeline's `2hrG_E4
   CHEM2/pht012503 visit-assignment question).
 
 ---
+
+### 4.4 PIC-SURE extraction variant (D16)
+
+A second way to obtain the same raw dataframe: instead of copying dbGaP
+consent-group files, the extraction script queries the **PIC-SURE API** through
+the `picsure` R adapter (<https://github.com/hms-dbmi/pic-sure-r-adapter-hpds>,
+a `reticulate` wrapper over the Python adapter). Selected by
+`trait_source.method: picsure` or `generate_scripts(trait_source = "picsure")`;
+the generator writes `{COHORT}_Exam{X}_extraction_picsure.Rmd` and a shared
+`picsure_functions.R` (helpers, unit-tested like `functions.R`) in place of the
+dbGaP-file extraction Rmd. **Everything downstream is common**: both variants
+write the same `{COHORT}_Exam{X}_raw_dataframe_{ANALYST}_{DATE}.csv` schema
+(IDs first, then final names, helper columns as `VARNAME_derive_<target>`), so
+one cleaning script, output data dictionary, and README serve both. The app
+stays metadata-only and gains no runtime dependency; only the *generated*
+script needs the `picsure` package (installed on Terra with
+`remotes::install_github("hms-dbmi/pic-sure-r-adapter-hpds@v2.0.0")`).
+
+- **Addressing.** PIC-SURE identifies a variable by a concept path. The path is
+  built per mapping row from the project's `concept_path_template` (default
+  `\{phs}\{pht_base}\{phv_base}\{VARNAME}\`, placeholders `{phs}`,
+  `{pht_base}`, `{phv_base}`, `{VARNAME}`, `{DATASET}`) and the row's
+  `variable_accession` / `dataset_accession`; a row without an accession is an
+  error finding. The raw data dictionary gains a trailing `CONCEPT_PATH` column.
+- **Query shape.** One participant-level, include-only query per dataset
+  (`buildQuery(includeConcepts = ...)`, `runQuery(type = "participant")`),
+  full-joined on PIC-SURE's participant id, mirroring the per-dataset blocks of
+  the file-based script. `SUBJECT_ID` merge-key rows are not requested.
+  `drop_all_missing` (default `TRUE`) drops participants with no value for any
+  extracted variable so the frame holds the same participants a dbGaP file
+  extraction would.
+- **Identifiers.** PIC-SURE's participant id is *not* the dbGaP `SUBJECT_ID`.
+  `subject_id_concept` / `dbgap_subject_id_concept` name concepts whose values
+  populate `Subject_ID` / `dbGaP_Subject_ID`. Without the first, `Subject_ID`
+  falls back to the PIC-SURE id with a generation finding and a runtime
+  warning; without the second there is no `dbGaP_Subject_ID` column (the dbGaP
+  linkage file is not read in this mode) and a generation warning says the
+  cleaning script's expected-column check will fail. Participants lacking the
+  identifier concept raise a runtime warning.
+- **Fail-loud checks.** Every requested concept path must come back as a column;
+  otherwise the script stops listing the missing paths with
+  `searchDictionary()` suggestions. The QC section prints the distinct values of
+  every non-numeric column so a codes-vs-labels mismatch is visible before
+  cleaning.
+- **Authentication.** The token comes from the environment variable named by
+  `picsure_token_env` (then `picsure_token_file`), is passed straight to
+  `picsure::connect()`, and is never a `params` entry, so `str(params)` and the
+  knitted HTML cannot leak it. Authenticated platforms without a token fail
+  with a message naming the variable.
+
+Known unknowns to verify on the first real run (they depend on the live
+platform, not on this app): the exact concept-path shape and identifier concepts
+of the target PIC-SURE deployment, and whether categorical dbGaP variables are
+served as raw codes or decoded labels (the cleaning rules assume raw codes).
 
 ## 5. Generated artifact 2: cleaning R Markdown (per exam)
 
@@ -584,6 +649,14 @@ harmonization-script-generator/
     dictionary carries the core variables (`Cohort`, `dbGaP_Subject_ID`,
     `Subject_ID`, …).
 
+11. **PIC-SURE trait source (D16):** with `trait_source = "picsure"` the generator
+    writes `..._extraction_picsure.Rmd` + `picsure_functions.R`; run against a
+    mock `picsure` namespace the script produces a raw dataframe with the same
+    schema as the dbGaP-file extraction, the shared cleaning script consumes it
+    unchanged, a missing concept path stops the script with suggestions, and the
+    token appears in no generated file. The default (`dbgap_files`) output is
+    byte-identical to what it was before D16.
+
 ---
 
 ## 8. Known decisions & flags (surface these in the app UI, do not bury)
@@ -638,6 +711,15 @@ harmonization-script-generator/
   `merge_key`/`constant`); coverage treats it as satisfied; user-supplied CSVs
   claiming it are rejected; the category file itself stays editable in the
   library.
+
+- **D16 Trait-data source (decided 2026-12-06):** trait data can be obtained from
+  dbGaP consent-group files (default) or the PIC-SURE API via the `picsure` R
+  adapter; the choice is a project-config field (`trait_source.method`)
+  overridable per generation run. Only the extraction script differs - the raw
+  dataframe schema, cleaning script, and data dictionaries are shared.
+  Per-participant identity in PIC-SURE needs explicit identifier concepts
+  (never silently equated to the dbGaP `SUBJECT_ID`), and the access token is
+  read from the environment at run time and never persisted.
 
 ---
 

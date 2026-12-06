@@ -1,0 +1,15 @@
+library(dplyr)
+library(purrr)
+library(readr)
+
+source(params$functions_path)
+source(params$picsure_functions_path)
+
+# effective parameters for this run (the PIC-SURE token is read from the
+# environment variable named by params$picsure_token_env and is not printed)
+str(params)
+
+# open the PIC-SURE session
+picsure_session <- picsure_connect(
+  params$picsure_platform, params$picsure_token_env, params$picsure_token_file
+)

@@ -1,0 +1,10 @@
+# identifier concepts: participant-level values that supply the output ID columns
+id_concepts <- c(
+{{{id_concept_lines}}}
+)
+ids_df <- picsure_select_rename(
+  picsure_pull(picsure_session, unname(id_concepts), dataset = "participant identifiers"),
+  id_concepts
+)
+dim(ids_df)
+head(ids_df)

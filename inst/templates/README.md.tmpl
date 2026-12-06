@@ -10,13 +10,33 @@ Per exam `X`:
 
 | file | role |
 |---|---|
+{{#dbgap_files}}
 | `{{{cohort}}}_ExamX_extraction.Rmd` | pulls the mapped dbGaP variables, merges on `Subject_ID`, attaches the dbGaP Subject-ID linkage, QC, writes the raw dataframe to `raw_data/` |
+{{/dbgap_files}}
+{{#picsure}}
+| `{{{cohort}}}_ExamX_extraction_picsure.Rmd` | pulls the mapped variables from the **PIC-SURE API** (platform `{{{picsure_platform}}}`) by concept path, merges them, QC, writes the raw dataframe to `raw_data/` |
+{{/picsure}}
 | `{{{cohort}}}_ExamX_cleaning.Rmd` | cleans each target variable in definition order, applies blanking rules, writes the cleaned per-exam file to `transformed_data/` |
 | `{{{cohort}}}_ExamX_raw_datadictionary_{{{analyst}}}_{{{date_string}}}.csv` | data dictionary of the raw dataframe (generated; delivered by the extraction script) |
 | `{{{cohort}}}_ExamX_output_datadictionary_{{{analyst}}}_{{{date_string}}}.csv` | data dictionary of the cleaned file (generated; delivered by the cleaning script) |
 
 Shared: `functions.R` (helpers sourced by every script - keep it next to the
 Rmds).
+{{#picsure}}
+
+PIC-SURE extraction also needs `picsure_functions.R` (session, query and
+column-check helpers, sourced by the extraction script - keep it next to the
+Rmds) and the `picsure` R package:
+
+```r
+remotes::install_github("hms-dbmi/pic-sure-r-adapter-hpds@v2.0.0")
+```
+
+Set your personal access token (PIC-SURE web UI, *User Profile* tab) in the
+environment variable `{{{picsure_token_env}}}` before knitting, e.g.
+`Sys.setenv({{{picsure_token_env}}} = "<token>")`. The token is never a
+parameter, so it cannot appear in knitted output.
+{{/picsure}}
 
 ## Run order
 
@@ -31,12 +51,24 @@ Every script is re-runnable through its `params:` block (Knit with
 Parameters, or `rmarkdown::render(..., params = list(...))`). The important
 ones:
 
+{{#dbgap_files}}
 - `data_mode`: `"gsutil"` (default; Terra, `gsutil` authenticated) copies
   inputs from and delivers outputs to Google Cloud Storage buckets.
   `"local"` reads/writes the same **relative paths** under local
   directories - used for testing against synthetic fixtures.
 - `dbgap_root` (extraction): bucket prefix or local directory holding the
   dbGaP consent-group files.
+{{/dbgap_files}}
+{{#picsure}}
+- `data_mode`: governs where outputs go (and where the cleaning script reads
+  the raw dataframe from): `"gsutil"` (default; Terra) or `"local"`. The
+  PIC-SURE extraction reads no dbGaP files, so it has no `dbgap_root`.
+- `picsure_platform`, `picsure_token_env`, `picsure_token_file` (extraction):
+  which PIC-SURE deployment to query and where to find the token at run time.
+  `drop_all_missing` (default `TRUE`) drops participants PIC-SURE returns with
+  no value for any extracted variable, so the frame matches a dbGaP-file
+  extraction's participants.
+{{/picsure}}
 - `output_root`: bucket prefix or local directory receiving `raw_data/` and
   `transformed_data/`.
 - `exam`, `cohort`, `analyst`, `date_string`: file-naming values.
@@ -53,5 +85,13 @@ ones:
   `attendance_mode`.
 - **D2 insulin conversion**: the rule file uses the citable factor 6.945
   (PMC6501531 / NIDDK), not the legacy notebook's rounded 6.
+{{#picsure}}
+- **D16 trait-data source**: this extraction uses PIC-SURE. Verify on the
+  first run that (a) the concept paths exist (the script stops with
+  dictionary suggestions otherwise), (b) categorical values arrive as the raw
+  dbGaP codes the cleaning rules expect rather than decoded labels (the QC
+  section prints each column's distinct values), and (c) `Subject_ID` /
+  `dbGaP_Subject_ID` are the identifiers you expect.
+{{/picsure}}
 - Every script sources `functions.R`, asserts expected VARNAMEs/columns
   inline, and ends with `sessionInfo()`.

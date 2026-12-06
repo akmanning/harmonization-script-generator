@@ -60,6 +60,33 @@ mod_project_ui <- function(id) {
           )
         ),
         bslib::card(
+          bslib::card_header("Trait data source (decision D16)"),
+          radioButtons(ns("trait_method"), "How the extraction script obtains the trait data",
+                       choices = c("dbGaP phenotype files (consent-group files; settings at left)" = "dbgap_files",
+                                   "PIC-SURE API (picsure R adapter)" = "picsure"),
+                       selected = "dbgap_files"),
+          conditionalPanel(
+            sprintf("input['%s'] == 'picsure'", ns("trait_method")),
+            selectizeInput(ns("picsure_platform"), "PIC-SURE platform (member name, or a full https:// URL)",
+                           choices = PICSURE_KNOWN_PLATFORMS, selected = "BDC_AUTHORIZED",
+                           options = list(create = TRUE)),
+            fluidRow(
+              column(6, textInput(ns("picsure_token_env"), "Token environment variable",
+                                  value = DEFAULT_PICSURE_TOKEN_ENV)),
+              column(6, textInput(ns("picsure_token_file"), "Token file (optional fallback)"))
+            ),
+            helpText("The token itself is never stored: the generated script reads it from this ",
+                     "environment variable (or the first line of the file) at run time."),
+            textInput(ns("picsure_concept_path_template"), "Concept-path template",
+                      value = DEFAULT_PICSURE_CONCEPT_TEMPLATE, width = "100%"),
+            helpText("Placeholders: {phs} {pht_base} {phv_base} {VARNAME} {DATASET}."),
+            textInput(ns("picsure_subject_id_concept"), "Subject_ID concept path (optional)", width = "100%"),
+            textInput(ns("picsure_dbgap_subject_id_concept"), "dbGaP_Subject_ID concept path (optional)", width = "100%"),
+            helpText("Without a Subject_ID concept, Subject_ID is PIC-SURE's own participant id, ",
+                     "not the dbGaP SUBJECT_ID. The dbGaP linkage file is not read in PIC-SURE mode.")
+          )
+        ),
+        bslib::card(
           bslib::card_header("Save / load configuration"),
           fileInput(ns("config_file"), "Load config YAML", accept = c(".yaml", ".yml")),
           downloadButton(ns("config_download"), "Download config YAML", class = "btn-sm")
@@ -119,7 +146,16 @@ mod_project_server <- function(id, state) {
             dbgap_file_template = input$dbgap_file_template
           ),
           linkage = linkage,
-          attendance = list(mode = input$attendance_mode, variable = input$attendance_variable)
+          attendance = list(mode = input$attendance_mode, variable = input$attendance_variable),
+          trait_source = list(method = input$trait_method %||% "dbgap_files"),
+          picsure = list(
+            platform = input$picsure_platform,
+            token_env = input$picsure_token_env,
+            token_file = input$picsure_token_file,
+            concept_path_template = input$picsure_concept_path_template,
+            subject_id_concept = input$picsure_subject_id_concept,
+            dbgap_subject_id_concept = input$picsure_dbgap_subject_id_concept
+          )
         )
       }, error = function(e) e)
       if (inherits(result, "error")) {
@@ -171,6 +207,18 @@ mod_project_server <- function(id, state) {
       updateRadioButtons(session, "attendance_mode", selected = config$attendance$mode %||% "keep_all")
       updateTextInput(session, "attendance_variable",
                       value = config$attendance$variable %||% "Attended_exam_EX")
+      ps <- config$picsure
+      updateRadioButtons(session, "trait_method", selected = trait_source_method(config))
+      updateSelectizeInput(session, "picsure_platform",
+                           choices = union(PICSURE_KNOWN_PLATFORMS, ps$platform),
+                           selected = ps$platform %||% "BDC_AUTHORIZED")
+      updateTextInput(session, "picsure_token_env", value = ps$token_env %||% DEFAULT_PICSURE_TOKEN_ENV)
+      updateTextInput(session, "picsure_token_file", value = ps$token_file %||% "")
+      updateTextInput(session, "picsure_concept_path_template",
+                      value = ps$concept_path_template %||% DEFAULT_PICSURE_CONCEPT_TEMPLATE)
+      updateTextInput(session, "picsure_subject_id_concept", value = ps$subject_id_concept %||% "")
+      updateTextInput(session, "picsure_dbgap_subject_id_concept",
+                      value = ps$dbgap_subject_id_concept %||% "")
     }
 
     observeEvent(input$config_file, {

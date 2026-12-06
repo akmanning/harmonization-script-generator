@@ -1,0 +1,10 @@
+# {{{dataset_label}}}: pulled from PIC-SURE by concept path
+{{{object}}}_concepts <- c(
+{{{concept_lines}}}
+)
+{{{object}}} <- picsure_select_rename(
+  picsure_pull(picsure_session, unname({{{object}}}_concepts), dataset = "{{{dataset_label}}}"),
+  {{{object}}}_concepts
+)
+dim({{{object}}})
+head({{{object}}})

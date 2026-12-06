@@ -10,6 +10,14 @@ specification (inputs, app tabs, generated artifacts, rule library,
 acceptance criteria). [`CLAUDE.md`](CLAUDE.md) has the repository map and
 build-order summary.
 
+The generated extraction script can obtain the trait data two ways (set
+`trait_source.method` in the project config, or pick it per run on the Generate
+tab): from **dbGaP consent-group files** (default) or from the **PIC-SURE API**
+via the [`picsure` R adapter](https://github.com/hms-dbmi/pic-sure-r-adapter-hpds).
+Only extraction differs; the cleaning script is shared. The app itself does not
+need `picsure` — only the generated PIC-SURE scripts do. See SPEC section 4.4
+and [`docs/MILESTONE_13_PICSURE.md`](docs/MILESTONE_13_PICSURE.md).
+
 ## Setup
 
 Requires R >= 4.1. `hsgen` is not on CRAN, so **its dependencies must be

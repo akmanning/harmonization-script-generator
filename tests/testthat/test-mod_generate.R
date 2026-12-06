@@ -76,3 +76,53 @@ test_that("generation writes both Rmds, dictionaries, functions.R, and README", 
     })
   })
 })
+
+# ---- trait data source (decision D16) ----------------------------------------
+
+test_that("choosing PIC-SURE without usable settings blocks generation with the reasons", {
+  with_temp_catalog({
+    state <- app_state()
+    config <- aric_config()
+    config$picsure <- NULL # a config with no PIC-SURE block
+    state$config(config)
+    state$definition(v17_definition())
+    state$mappings(list("4" = mapping_state_entry(validate = FALSE)))
+    testServer(mod_generate_server, args = list(state = state), {
+      session$setInputs(trait_source = "dbgap_files")
+      expect_false(any(grepl("PIC-SURE", blockers())))
+
+      session$setInputs(trait_source = "picsure")
+      expect_true(any(grepl("PIC-SURE settings incomplete", blockers())))
+      expect_false(can_generate())
+    })
+  })
+})
+
+test_that("the radio follows the config's method; generating with PIC-SURE writes its extraction script", {
+  with_temp_catalog({
+    ingest_ministudy()
+    state <- app_state()
+    state$config(aric_config())
+    state$definition(v17_definition())
+    state$rules(read_rules(system.file("examples", "ARIC", "rules.yaml", package = "hsgen")))
+    state$mappings(list("4" = mapping_state_entry()))
+    testServer(mod_generate_server, args = list(state = state), {
+      out_dir <- tempfile("gen_picsure_")
+      session$setInputs(exams = "4", out_dir = out_dir, trait_source = "picsure")
+      expect_true(can_generate())
+      session$setInputs(generate = 1)
+
+      files <- basename(last_result()$files)
+      expect_true(all(c("ARIC_Exam4_extraction_picsure.Rmd", "picsure_functions.R",
+                        "ARIC_Exam4_cleaning.Rmd") %in% files))
+      expect_false("ARIC_Exam4_extraction.Rmd" %in% files)
+      expect_false(any(last_result()$findings$severity == "error"))
+
+      # switching back regenerates the dbGaP-file script
+      out2 <- tempfile("gen_dbgap_")
+      session$setInputs(out_dir = out2, trait_source = "dbgap_files")
+      session$setInputs(generate = 2)
+      expect_true("ARIC_Exam4_extraction.Rmd" %in% basename(last_result()$files))
+    })
+  })
+})

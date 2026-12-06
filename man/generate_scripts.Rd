@@ -11,7 +11,8 @@ generate_scripts(
   config,
   out_dir,
   exams = NULL,
-  con = NULL
+  con = NULL,
+  trait_source = NULL
 )
 }
 \arguments{
@@ -30,6 +31,14 @@ exam inferred from each filename as in \code{\link[=parse_mapping_csv]{parse_map
 
 \item{con}{optional open catalog connection, used to enrich the raw data
 dictionary with catalog types/units; \code{NULL} skips the enrichment}
+
+\item{trait_source}{how the extraction script obtains the trait data
+(decision D16): \code{"dbgap_files"} (consent-group phenotype files; writes
+\verb{\{COHORT\}_Exam\{X\}_extraction.Rmd}) or \code{"picsure"} (the PIC-SURE API via
+the \code{picsure} R adapter; writes \verb{\{COHORT\}_Exam\{X\}_extraction_picsure.Rmd}
+and a shared \code{picsure_functions.R}). \code{NULL} (default) uses the project
+configuration's \code{trait_source.method}. The cleaning script, data
+dictionaries and README are common to both.}
 }
 \value{
 invisibly, a list: \code{files} (character vector of everything

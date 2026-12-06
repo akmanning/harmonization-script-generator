@@ -9,7 +9,9 @@ assemble_project_config(
   consent_groups,
   paths,
   linkage = NULL,
-  attendance = list(mode = "keep_all")
+  attendance = list(mode = "keep_all"),
+  trait_source = NULL,
+  picsure = NULL
 )
 }
 \arguments{
@@ -27,6 +29,14 @@ assemble_project_config(
 
 \item{attendance}{named list: \code{mode} (\code{"keep_all"}/\code{"filter"}) and
 optional \code{variable}}
+
+\item{trait_source}{optional named list with \code{method}
+(\code{"dbgap_files"}/\code{"picsure"}, decision D16); \code{NULL} omits the block
+(equivalent to \code{"dbgap_files"})}
+
+\item{picsure}{optional PIC-SURE settings list (see
+\code{\link[=validate_picsure_config]{validate_picsure_config()}}); blank values are dropped, and the whole
+block is omitted when \code{NULL}}
 }
 \value{
 a validated project configuration list

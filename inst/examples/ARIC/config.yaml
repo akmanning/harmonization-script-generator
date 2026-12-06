@@ -45,3 +45,27 @@ linkage:
 attendance:
   mode: keep_all
   variable: Attended_exam_EX
+
+# Decision D16: how the extraction script obtains the trait data.
+#   dbgap_files - consent-group phenotype files (paths + linkage blocks above)
+#   picsure     - the PIC-SURE API through the `picsure` R adapter (block below)
+# The Generate tab / generate_scripts(trait_source = ) can override this per run.
+trait_source:
+  method: dbgap_files
+
+# PIC-SURE settings (used when the method is picsure). The access token is
+# NEVER stored here: the generated script reads it from the environment
+# variable named by token_env (or, failing that, the first line of token_file).
+picsure:
+  platform: BDC_AUTHORIZED          # a picsure::Platform member name, or a full https:// URL
+  token_env: PICSURE_TOKEN
+  # token_file: token.txt           # optional fallback read at run time
+  # Concept-path shape for dbGaP studies on BioData Catalyst; placeholders are
+  # {phs} {pht_base} {phv_base} {VARNAME} {DATASET}. Verify against
+  # picsure::searchDictionary() for your platform.
+  concept_path_template: "\\{phs}\\{pht_base}\\{phv_base}\\{VARNAME}\\"
+  # Optional: concepts whose participant-level values give the output ID
+  # columns (PIC-SURE's own participant id is not the dbGaP SUBJECT_ID).
+  # Without subject_id_concept, Subject_ID is the PIC-SURE participant id.
+  # subject_id_concept: "\\_Parent Study Accession with Subject ID\\"
+  # dbgap_subject_id_concept: "\\_Topmed Study Accession with Subject ID\\"

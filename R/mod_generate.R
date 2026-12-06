@@ -17,6 +17,10 @@ mod_generate_ui <- function(id) {
         bslib::card(
           bslib::card_header("Generate scripts"),
           uiOutput(ns("gate")),
+          radioButtons(ns("trait_source"), "Trait data source (decision D16)",
+                       choices = c("dbGaP phenotype files" = "dbgap_files",
+                                   "PIC-SURE API (picsure R adapter)" = "picsure"),
+                       selected = "dbgap_files"),
           checkboxGroupInput(ns("exams"), "Exams to generate", choices = character(0)),
           textInput(ns("out_dir"), "Write to directory", width = "100%",
                     placeholder = "e.g. ~/harmonization_scripts/ARIC"),
@@ -46,9 +50,24 @@ mod_generate_server <- function(id, state) {
     has_errors <- state_has_validation_errors(state)
     last_result <- reactiveVal(NULL)
 
+    # the radio defaults to (and follows) the configuration's own method; the
+    # user can override it per generation run
+    trait_source <- reactive({
+      input$trait_source %||% (if (!is.null(state$config())) trait_source_method(state$config()) else "dbgap_files")
+    })
+    observeEvent(state$config(), {
+      updateRadioButtons(session, "trait_source", selected = trait_source_method(state$config()))
+    })
+
     blockers <- reactive({
       reasons <- character(0)
       if (is.null(state$config())) reasons <- c(reasons, "no project configuration applied (Project setup)")
+      if (!is.null(state$config()) && identical(trait_source(), "picsure")) {
+        ps_errors <- validate_picsure_config(state$config())$errors
+        if (length(ps_errors) > 0) {
+          reasons <- c(reasons, paste("PIC-SURE settings incomplete (Project setup):", ps_errors))
+        }
+      }
       if (is.null(state$definition())) reasons <- c(reasons, "no harmonization definition loaded")
       if (length(state$mappings()) == 0) reasons <- c(reasons, "no mapping CSVs uploaded")
       if (has_errors()) reasons <- c(reasons, "validation errors exist - fix the mappings (Mapping upload tab)")
@@ -92,7 +111,8 @@ mod_generate_server <- function(id, state) {
         config = state$config(),
         out_dir = out_dir,
         exams = selected,
-        con = con
+        con = con,
+        trait_source = trait_source()
       )
     }
 
