@@ -119,7 +119,7 @@ DEFINITION_VARIABLE_TYPES
 Three fields turn a description into something the generator can act on.
 
 A **derivation** names one of the rule types in the cleaning rule library
-(Vignette 7) and gives its parameters. This one keeps fasting glucose only when the
+(Vignette 5) and gives its parameters. This one keeps fasting glucose only when the
 participant fasted:
 
 ```{r derivation}

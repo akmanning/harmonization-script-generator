@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="varreports_v3.xsl"?>
+<data_table name="DERIVE37" dataset_id="pht004064.v4" study_name="Atherosclerosis Risk in Communities (ARIC) Cohort" study_id="phs000280.v9" participant_set="3" date_created="2025/09/22">
+  <description/>
+  <variable id="phv00204919.v4.p3" var_name="SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>De-identified ARIC subject ID [Cohort Visit Derived Variables. Visit 3]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5670</male>
+          <female>7079</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="12749" nulls="0"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00204919.v4.p3.c1" var_name="SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>De-identified ARIC subject ID [Cohort Visit Derived Variables. Visit 3]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5527</male>
+          <female>6759</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="12286" nulls="0"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00204919.v4.p3.c2" var_name="SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>De-identified ARIC subject ID [Cohort Visit Derived Variables. Visit 3]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>143</male>
+          <female>320</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="463" nulls="0"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00549757.v1.p3" var_name="VISIT" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Visit [Cohort Visit Derived Variables. Visit 3]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5670</male>
+          <female>7079</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="12749" nulls="0" mean_count="12749" median_count="12749" min_count="12749" max_count="12749"/>
+        <enum code="V3" count="12749">Visit 3</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00549757.v1.p3.c1" var_name="VISIT" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Visit [Cohort Visit Derived Variables. Visit 3]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5527</male>
+          <female>6759</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="12286" nulls="0" mean_count="12286" median_count="12286" min_count="12286" max_count="12286"/>
+        <enum code="V3" count="12286">Visit 3</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00549757.v1.p3.c2" var_name="VISIT" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Visit [Cohort Visit Derived Variables. Visit 3]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>143</male>
+          <female>320</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="463" nulls="0" mean_count="463" median_count="463" min_count="463" max_count="463"/>
+        <enum code="V3" count="463">Visit 3</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00204815.v3.p3" var_name="AVN_EYE_31" calculated_type="enum_integer" reported_type="encoded value">
+    <description>A/V nicking In quadrants indicator [Cohort Visit Derived Variables. Visit 3]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5140</male>
+          <female>6418</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11558" nulls="1191" mean_count="5779" sd="5846" median_count="5779" min_count="1645" max_count="9913"/>
+        <enum code="0" count="9913">No</enum>
+        <enum code="1" count="1645">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00204815.v3.p3.c1" var_name="AVN_EYE_31" calculated_type="enum_integer" reported_type="encoded value">
+    <description>A/V nicking In quadrants indicator [Cohort Visit Derived Variables. Visit 3]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5004</male>
+          <female>6131</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11135" nulls="1151" mean_count="5568" sd="5622" median_count="5568" min_count="1592" max_count="9543"/>
+        <enum code="0" count="9543">No</enum>
+        <enum code="1" count="1592">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00204815.v3.p3.c2" var_name="AVN_EYE_31" calculated_type="enum_integer" reported_type="encoded value">
+    <description>A/V nicking In quadrants indicator [Cohort Visit Derived Variables. Visit 3]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>136</male>
+          <female>287</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="423" nulls="40" mean_count="211.5" sd="224.2" median_count="211.5" min_count="53" max_count="370"/>
+        <enum code="0" count="370">No</enum>
+        <enum code="1" count="53">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00204816.v3.p3" var_name="FOC_EYE_31" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Focal narrowing in quadrants indicator [Cohort Visit Derived Variables. Visit 3]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5042</male>
+          <female>6303</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11345" nulls="1404" mean_count="5673" sd="5622" median_count="5673" min_count="1697" max_count="9648"/>
+        <enum code="0" count="9648">No</enum>
+        <enum code="1" count="1697">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00204816.v3.p3.c1" var_name="FOC_EYE_31" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Focal narrowing in quadrants indicator [Cohort Visit Derived Variables. Visit 3]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4908</male>
+          <female>6026</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="10934" nulls="1352" mean_count="5467" sd="5407" median_count="5467" min_count="1644" max_count="9290"/>
+        <enum code="0" count="9290">No</enum>
+        <enum code="1" count="1644">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00204816.v3.p3.c2" var_name="FOC_EYE_31" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Focal narrowing in quadrants indicator [Cohort Visit Derived Variables. Visit 3]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>134</male>
+          <female>277</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="411" nulls="52" mean_count="205.5" sd="215.7" median_count="205.5" min_count="53" max_count="358"/>
+        <enum code="0" count="358">No</enum>
+        <enum code="1" count="53">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00204899.v3.p3" var_name="DIABTS34" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Diabetes using lower cut point 126 [mg/dL] [Cohort Visit Derived Variables. Visit 3]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5661</male>
+          <female>7049</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="12710" nulls="39" mean_count="4237" sd="5677" median_count="1974" min_count="40" max_count="10696"/>
+        <enum code="0" count="10696">No</enum>
+        <enum code="1" count="1974">Yes</enum>
+        <enum code="T" count="40">Missing</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00204899.v3.p3.c1" var_name="DIABTS34" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Diabetes using lower cut point 126 [mg/dL] [Cohort Visit Derived Variables. Visit 3]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5519</male>
+          <female>6730</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="12249" nulls="37" mean_count="4083" sd="5460" median_count="1918" min_count="38" max_count="10293"/>
+        <enum code="0" count="10293">No</enum>
+        <enum code="1" count="1918">Yes</enum>
+        <enum code="T" count="38">Missing</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00204899.v3.p3.c2" var_name="DIABTS34" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Diabetes using lower cut point 126 [mg/dL] [Cohort Visit Derived Variables. Visit 3]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>142</male>
+          <female>319</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="461" nulls="2" mean_count="153.7" sd="217.6" median_count="56" min_count="2" max_count="403"/>
+        <enum code="0" count="403">No</enum>
+        <enum code="1" count="56">Yes</enum>
+        <enum code="T" count="2">Missing</enum>
+      </stats>
+    </total>
+  </variable>
+</data_table>

@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="./datadict_v2.xsl"?>
+<data_table id="pht012813.v2" study_id="phs000280.v9" participant_set="3" date_created="Mon Sep 22 18:26:38 2025">
+  <description/>
+  <variable id="phv00511942.v2">
+    <name>SUBJECT_ID</name>
+    <description>ARIC Participant ID [Derived Variable Dataset. Visit 4]</description>
+    <type>string</type>
+  </variable>
+  <variable id="phv00549759.v1">
+    <name>VISIT</name>
+    <description>Visit [Derived Variable Dataset. Visit 4]</description>
+    <type>encoded value</type>
+    <value code="V4">Visit 4</value>
+  </variable>
+  <variable id="phv00511943.v2">
+    <name>GRADE41</name>
+    <description>Photo Gradable: 1=yes, 0=no [Derived Variable Dataset. Visit 4]</description>
+    <type>encoded value</type>
+    <value code="1">Yes</value>
+    <value code=".">Missing</value>
+  </variable>
+  <variable id="phv00511944.v2">
+    <name>GRADE42</name>
+    <description>Gradeability Of Photo, Definition #2 [Derived Variable Dataset. Visit 4]</description>
+    <type>encoded value</type>
+    <value code="0">No</value>
+    <value code="1">Yes</value>
+    <value code=".">Missing</value>
+  </variable>
+  <variable id="phv00511974.v2">
+    <name>WSTHPR41</name>
+    <description>Waist-To-Hip Ratio [Derived Variable Dataset. Visit 4]</description>
+    <type>string</type>
+  </variable>
+  <variable id="phv00511976.v2">
+    <name>FAST0841</name>
+    <description>Fasting Time Of 8 Hours Or More [Derived Variable Dataset. Visit 4]</description>
+    <type>encoded value</type>
+    <value code="0">No</value>
+    <value code="1">Yes</value>
+    <value code="T">Missing</value>
+  </variable>
+  <variable id="phv00511984.v2">
+    <name>GENDER</name>
+    <description>Sex (From FTRA22) [Derived Variable Dataset. Visit 4]</description>
+    <type>encoded value</type>
+    <value code="F">Female</value>
+    <value code="M">Male</value>
+  </variable>
+  <variable id="phv00511985.v2">
+    <name>COMPLET4</name>
+    <description>Indicator For Visit 4 Participation [Derived Variable Dataset. Visit 4]</description>
+    <type>encoded value</type>
+    <value code="1">Yes</value>
+  </variable>
+  <variable id="phv00511987.v2">
+    <name>HDLSIU41</name>
+    <description>Re-Calibrated HDL Cholesterol In mmol/L [Derived Variable Dataset. Visit 4]</description>
+    <type>string</type>
+    <unit>mmol/L</unit>
+  </variable>
+  <variable id="phv00511988.v2">
+    <name>LDLSIU41</name>
+    <description>Re-Calibrated LDL Cholesterol In mmol/L [Derived Variable Dataset. Visit 4]</description>
+    <type>string</type>
+    <unit>mmol/L</unit>
+  </variable>
+  <variable id="phv00511989.v2">
+    <name>TRGSIU41</name>
+    <description>V4 Triglycerides In SI Units [Derived Variable Dataset. Visit 4]</description>
+    <type>string</type>
+  </variable>
+  <variable id="phv00511996.v2">
+    <name>V4AGE41</name>
+    <description>Age At Visit 4 [Derived Variable Dataset. Visit 4]</description>
+    <type>string</type>
+  </variable>
+  <variable id="phv00511998.v2">
+    <name>V4CENTER</name>
+    <description>Center For Visit 4 Exam [Derived Variable Dataset. Visit 4]</description>
+    <type>encoded value</type>
+    <value code="F">Forsyth County, NC</value>
+    <value code="J">Jackson City, MS</value>
+    <value code="M">Minneapolis Townships, MN</value>
+    <value code="W">Washington County, MD</value>
+  </variable>
+  <variable id="phv00512028.v2">
+    <name>PRVCHD43</name>
+    <description>Prevalent Coronary Heart Disease At V4, Definition 3 [Derived Variable Dataset. Visit 4]</description>
+    <type>encoded value</type>
+    <value code="0">No</value>
+    <value code="1">Yes</value>
+    <value code=".">Missing</value>
+  </variable>
+  <variable id="phv00512029.v2">
+    <name>PRVSTR41</name>
+    <description>Prevalent Stroke At V4 [Derived Variable Dataset. Visit 4]</description>
+    <type>encoded value</type>
+    <value code="0">No</value>
+    <value code="1">Yes</value>
+    <value code=".">Missing</value>
+  </variable>
+  <variable id="phv00512030.v2">
+    <name>HYPTMDCODE41</name>
+    <description>Hypertension Lowering Medication Within Past 2 Weeks (V4) [Derived Variable Dataset. Visit 4]</description>
+    <type>encoded value</type>
+    <value code="0">No</value>
+    <value code="1">Yes</value>
+  </variable>
+  <variable id="phv00512034.v2">
+    <name>CHOLMDCODE41</name>
+    <description>Cholesterol Lowering Medication Within 2wks: Using 2004 Med Code -V3 [Derived Variable Dataset. Visit 4]</description>
+    <type>encoded value</type>
+    <value code="0">No</value>
+    <value code="1">Yes</value>
+    <value code="T">Missing</value>
+  </variable>
+  <variable id="phv00512036.v2">
+    <name>BMI41</name>
+    <description>Body Mass Index In Kg/M**2 [Derived Variable Dataset. Visit 4]</description>
+    <type>string</type>
+    <unit>Kg/M2</unit>
+  </variable>
+</data_table>

@@ -358,8 +358,8 @@ In the app, the Target editor does the same: you tick the categories you want, t
 core category is always on, and saving a single loaded category writes a category
 file while saving several writes a study file with its `sources`.
 
-The next vignette, *Mapping CSVs*, connects a study definition to the variables in
-your cohort's data.
+The next vignette, *Mapping, gap filling and cleaning rules*, connects a study
+definition to the variables in your cohort's data.
 
 # Session information
 

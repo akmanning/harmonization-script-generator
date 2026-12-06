@@ -1,0 +1,773 @@
+---
+title: "6. Generating the Rmd scripts"
+subtitle: "From a mapping, a definition, rules and a configuration to extraction and cleaning scripts"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{6. Generating the Rmd scripts}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+
+# Use the installed package if there is one; otherwise load the source
+# checkout (this vignette lives in <repo>/vignettes/).
+if (file.exists("../DESCRIPTION") && requireNamespace("pkgload", quietly = TRUE)) {
+  pkgload::load_all("..", quiet = TRUE)
+} else {
+  library(hsgen)
+}
+
+# Keep this vignette's catalog out of your real one (see Vignette 1).
+Sys.setenv(HSGEN_APP_DATA = file.path(tempdir(), "hsgen_app_data"))
+```
+
+Everything so far has produced *inputs*: a catalog (Vignettes 1 and 2), a
+harmonization definition (3 and 4), mapping files and cleaning rules (5), and a project
+configuration (0). This vignette is about the product: the two R Markdown scripts per
+exam that do the actual work on the phenotype data.
+
+Vignette 0 ran `generate_scripts()` once, as a quick start. Here we open it up. You
+will see how the call is built from smaller functions, what is in a generated script
+and why, how the scripts report problems, and how to run them on synthetic data
+without leaving your laptop. The last section covers the alternative source of trait
+data, PIC-SURE.
+
+Nothing here reads subject-level phenotype data. `hsgen` only *writes* the scripts.
+The scripts are what read the data, and they run on Terra.
+
+# What is generated
+
+For each exam, `generate_scripts()` writes four files, plus two that are shared:
+
+| File | Made by | What it does |
+|---|---|---|
+| `{COHORT}_Exam{X}_extraction.Rmd` | `build_extraction_script_model()` | reads the dbGaP files, selects and renames the mapped columns, merges them and writes the *raw dataframe* |
+| `{COHORT}_Exam{X}_cleaning.Rmd` | `build_cleaning_script_model()` | reads the raw dataframe, applies a rule or derivation to each target variable and writes the *cleaned file* |
+| `{COHORT}_Exam{X}_raw_datadictionary_{ANALYST}_{DATE}.csv` | `build_raw_data_dictionary()` | one row per extracted column |
+| `{COHORT}_Exam{X}_output_datadictionary_{ANALYST}_{DATE}.csv` | `build_output_data_dictionary()` | one row per output column |
+| `functions.R` | copied as is | helpers the scripts share |
+| `README.md` | a template | the run order and the parameters |
+
+Every script is built in two steps. A *builder* turns the inputs into a **script
+model**, an ordinary list of chunks that you can inspect. A *renderer* turns the model
+into R Markdown text. Keeping the model separate is what makes the later sections
+possible: it can be tested, previewed chunk by chunk, and reported on.
+
+# Setup
+
+The examples use two projects, both from the bundled ARIC reference data.
+
+* A **small project** that can run from start to finish on synthetic data: the core
+  identifier variables, the lipid variables and the blood pressure variables, mapped
+  for exam 4. It is built from category slices exactly as in Vignette 5.
+* The **full ARIC exam 4 project**, with the 41-variable TOPMed Prediabetes definition.
+  We only generate from it and read what it produces. It has a few documented gaps that
+  make it stop when run, which is what makes it useful for showing the findings.
+
+```{r paths}
+hsgen_file <- function(...) {
+  p <- system.file(..., package = "hsgen")
+  if (nzchar(p)) p else file.path("../inst", ...)
+}
+
+# the catalog: the 10 datasets the exam 4 mapping uses
+invisible(local_fetch_and_ingest(hsgen_file("extdata", "ministudy"), "phs000280.v9.p3"))
+
+# the project configuration (Vignette 0) with placeholder buckets
+config <- read_project_config(hsgen_file("examples", "ARIC", "config.yaml"))
+config$paths$dbgap_root  <- "gs://my-workspace-bucket/dbgap"
+config$paths$output_root <- "gs://my-workspace-bucket/harmonization/ARIC"
+
+rules <- read_rules(hsgen_file("examples", "ARIC", "rules.yaml"))
+```
+
+The full project:
+
+```{r full-project}
+full_definition <- read_definition(hsgen_file("harmonizations", "topmed_prediabetes_v1.7.yaml"))
+full_mapping_path <- hsgen_file("examples", "ARIC", "ARIC_Exam_4_dbGaP_variables_revised_AUG2026.csv")
+full_mapping <- parse_mapping_csv(full_mapping_path)$data
+```
+
+The small project, built as in Vignette 5. A study definition composed from two
+categories (the core category is added for us), and the mapping for exam 4 composed
+from two slices:
+
+```{r small-project}
+library_dir <- hsgen_file("harmonizations", "categories")
+small_definition <- compose_definitions(
+  list(file.path(library_dir, "variable_category_Lipid_variables.yaml"),
+       file.path(library_dir, "variable_category_Blood_pressure_variables.yaml")),
+  name = "ARIC_Lipids_BP", version = "1"
+)
+vapply(small_definition$variables, `[[`, "", "name")
+```
+
+```{r small-mapping}
+project_dir <- file.path(tempdir(), "small_project")
+dir.create(project_dir, showWarnings = FALSE)
+target <- trimws(full_mapping$final_variable_name)
+
+# one slice file: the rows for some targets, plus the merge keys of their datasets
+write_slice <- function(finals, category) {
+  rows <- full_mapping[target %in% finals, ]
+  keys <- full_mapping[full_mapping$source_type %in% "merge_key" &
+                         full_mapping$dataset_accession %in% rows$dataset_accession, ]
+  path <- file.path(project_dir, sprintf("ARIC_exam4_%s.csv", category))
+  write.csv(rbind(rows, keys), path, row.names = FALSE, na = "")
+  path
+}
+slice_paths <- c(
+  write_slice(c("HDL_E4", "LDL_E4", "TG_E4"), "Lipid_variables"),
+  write_slice(c("SBP_E4", "DBP_E4"), "Blood_pressure_variables")
+)
+
+slices <- lapply(slice_paths, function(p) {
+  parsed <- parse_mapping_csv(p)
+  list(name = basename(p), path = p, parsed = parsed,
+       validation = validate_mapping(parsed, small_definition))
+})
+names(slices) <- vapply(slices, function(s) mapping_slice_key(s$parsed), character(1))
+
+entry <- compose_mapping_entry(slices, small_definition, config, exam = 4, dir = project_dir)
+small_mapping_path <- entry$path
+small_mapping <- entry$parsed$data
+
+summarize_findings(entry$validation$findings)
+basename(small_mapping_path)
+```
+
+# One call: `generate_scripts()`
+
+```{r generate}
+out_dir <- file.path(tempdir(), "small_scripts")
+
+con <- open_catalog_db()
+result <- generate_scripts(
+  mapping_paths = small_mapping_path,
+  definition    = small_definition,
+  rules         = rules,
+  config        = config,
+  out_dir       = out_dir,
+  exams         = 4,
+  con           = con
+)
+DBI::dbDisconnect(con)
+
+basename(result$files)
+```
+
+The call returns the paths it wrote and the *findings* of the whole run. Generation
+never drops a problem silently. A problem it could not resolve is returned, with the
+check that raised it:
+
+```{r generate-findings}
+result$findings[, c("check_id", "severity", "message")]
+```
+
+This warning is expected. The project configuration names `Attended_exam_E4` as the
+attendance variable, and this small definition has no such variable, so the attendance
+step is left out of the cleaning script.
+
+A few things to know about the arguments:
+
+* `mapping_paths` takes one file per exam, and the exam is read from each file name
+  (Vignette 5). A file with no exam number is skipped and reported (see "Findings").
+  `exams` restricts the run to some of them.
+* `definition` must be a **study** definition. A single category is refused with a
+  message that says to compose it first.
+* `rules` may be `NULL`. Then only definition derivations, `not_available` fill and
+  direct copies are available, so a variable that needs a rule, such as a constant, is
+  reported as `cleaning_rule_missing`.
+* `con` is optional. With an open catalog connection the raw data dictionary gains each
+  variable's type and units (see "Data dictionaries").
+* The configuration is checked first, and an invalid one stops generation.
+
+The rest of this vignette is the inside of this call.
+
+# The extraction script
+
+## Planning: which columns come from which files
+
+`extraction_plan()` does the thinking for the extraction script. It groups the
+mapping rows that read data (`dbgap_variable`, `helper` and `merge_key`) by dataset,
+and works out, for each dataset, the files, the variables to select and the new names.
+This is the plan for the full exam 4 mapping:
+
+```{r plan}
+plan <- extraction_plan(full_mapping, config, exam = 4, rules = rules)
+
+names(plan)
+data.frame(
+  dataset   = vapply(plan$datasets, `[[`, "", "name"),
+  accession = names(plan$datasets),
+  variables = vapply(plan$datasets, function(d) length(d$varnames), 1L),
+  row.names = NULL
+)
+```
+
+Each dataset has one file per consent group, from the configuration's file template:
+
+```{r plan-files}
+phxb <- plan$datasets[["pht004146.v4.p3"]]
+phxb$relpaths
+```
+
+and a rename map from the dbGaP variable name to the output name:
+
+```{r plan-renames}
+phxb$renames
+```
+
+The `dbgap_variable` row `PHXB6C` takes its final name, and the merge key becomes
+`Subject_ID`. The two `PHXB6F` and `PHXB6G` rows are `helper` rows, inputs to a derived
+variable. They are extracted under a `<VARNAME>_derive_<target>` name, which the rules
+can then refer to. The name comes from the row's note if it has one, else from a
+column that the exam's rules use, and `rules` is an argument for that reason.
+
+When neither source gives a name, the helper keeps its dbGaP name and the plan reports
+it:
+
+```{r plan-findings}
+plan$findings[, c("check_id", "message")]
+```
+
+The subject-ID linkage file is planned separately from the datasets, because its
+dbGaP ID column has no variable accession:
+
+```{r plan-linkage}
+plan$linkage[c("relpath", "subject_id_column", "dbgap_id_column")]
+head(plan$output_columns, 8)
+```
+
+`output_columns` is every column the extraction produces. The cleaning builder uses it
+to know what its rules may refer to.
+
+## Building the extraction script model
+
+`build_extraction_script_model()` plans, then assembles the model:
+
+```{r extraction-model}
+extraction <- build_extraction_script_model(full_mapping, config, exam = 4, rules = rules)
+
+names(extraction)
+class(extraction$model)
+extraction$model$kind
+```
+
+A model has a title, the `params` that become the Rmd's YAML header, and the chunks.
+The parameters are filled in from the configuration:
+
+```{r extraction-params}
+str(extraction$model$params)
+```
+
+The chunks, in order, are a mix of Markdown (`md`) and R chunks with a label:
+
+```{r extraction-chunks}
+vapply(extraction$model$chunks,
+       function(ch) if (ch$type == "r") ch$label else "(markdown)", character(1))
+```
+
+There is one R chunk per dataset, then a merge of all of them, the linkage merge, a
+QC chunk and the outputs. This is the chunk that reads one dataset:
+
+```{r extraction-chunk}
+chunks <- extraction$model$chunks
+labels <- vapply(chunks, function(ch) if (ch$type == "r") ch$label else NA_character_, "")
+cat(chunks[[which(labels == "extract-pht004146.v4.p3")]]$code)
+```
+
+Notice what the chunk does *not* do. It does not know where a file is. It asks
+`acquire_file()` for it, and `params$data_mode` decides whether that is a `gsutil cp`
+or a local path ("Parameters and `data_mode`"). It reads each consent group's file,
+binds them with `bind_rows_with_coercion()` (which copes with a column that is numeric
+in one group and has a code like `T` in another), checks that every expected variable
+is present, and only then selects and renames.
+
+## Script models and rendering
+
+You do not need a builder to make a model. `script_model()`, `chunk_md()` and
+`chunk_r()` are exported, and `render_script_model()` turns a model into Rmd text.
+A small one:
+
+```{r tiny-model}
+tiny <- script_model(
+  kind = "demo", title = "A tiny script", params = list(exam = "4", cohort = "ARIC"),
+  chunks = list(
+    chunk_md("# Hello\n\nA note."),
+    chunk_r("load data", "x <- 1:3\nsum(x)", options = "echo=TRUE"),
+    chunk_r("load data", "mean(x)")
+  )
+)
+
+cat(render_script_model(tiny))
+```
+
+The renderer cleans up the labels (a space becomes a hyphen) and makes duplicate labels
+unique (`load-data-1`), because a repeated label stops knitr. The code of the chunks
+is not changed.
+
+The chunk text itself comes from templates in the package's `inst/templates/` folder,
+filled in with `render_template()`. The templates use triple braces so that the
+generated R code is not HTML-escaped:
+
+```{r template}
+cat(render_template("blanking_rule.R.tmpl", list(
+  when_expr = "Fast_E4 != 1", when_label = "Fast_E4 != 1",
+  targets_label = "FG_E4", target_vector = '"FG_E4"'
+)))
+```
+
+# The cleaning script
+
+`build_cleaning_script_model()` returns the same kind of result. Its model has one
+block per variable of the definition, *in the definition's order*, then the blanking
+rules and the final checks. For the full project:
+
+```{r cleaning-model}
+cleaning <- build_cleaning_script_model(full_mapping, full_definition, rules, config, exam = 4)
+
+length(cleaning$model$chunks)
+cleaning$findings[, c("check_id", "severity", "column")]
+```
+
+## What happens to each variable
+
+For each variable the builder chooses *one* way to produce the column, in this order:
+
+| Order | Source | When |
+|---|---|---|
+| 1 | the exam's entry in `rules.yaml` | the rules file has an entry for the variable |
+| 2 | the definition's `derivation` | the variable declares one (Vignette 3), expanded for the exam |
+| 3 | `not_available_fill` | the mapping row's `source_type` is `not_available` |
+| 4 | direct copy | extraction produces the column and nothing transforms it |
+| 5 | nothing | a `cleaning_rule_missing` warning, and a comment in the script |
+
+Each block prints a table *before* the change, applies the rule, prints a table
+*after*, and then asserts that the values are within the definition's coding. A recode
+(here the rule from Vignette 5):
+
+```{r cleaning-sex}
+cchunks <- cleaning$model$chunks
+clabels <- vapply(cchunks, function(ch) if (ch$type == "r") ch$label else NA_character_, "")
+
+cat(cchunks[[which(clabels == "var-Sex")]]$code)
+```
+
+A rule with several inputs. Fasting glucose is the glucose value, but blank unless the
+participant fasted and has no diabetes indicator. The block's "before" tables cover each
+input the rule uses:
+
+```{r cleaning-fg}
+cat(cchunks[[which(clabels == "var-FG_E4")]]$code)
+```
+
+Finally the blanking rules of the definition, which run *after* every block so that
+every derivation uses unblanked inputs: "derive first, blank last".
+
+```{r cleaning-blanking}
+cat(cchunks[[which(clabels == "blanking-1")]]$code)
+```
+
+The cleaning script ends with a check that every column of the definition is present, a
+`select()` that puts the columns in the definition's order, and the output file. The
+file is named from the definition's `output_file_pattern`.
+
+## When a rule cannot be used
+
+A rule that fails to compile does not make the whole generation stop, and it does not
+vanish. It becomes an **error finding** and a `stop()` in the generated block, so that
+the script fails loudly where the variable is, instead of leaving a column out. Here a
+copy of the rules has lost the mapping of the `Sex` rule:
+
+```{r rule-error}
+broken_rules <- rules
+broken_rules$exams[["4"]]$Sex$mapping <- NULL
+
+broken <- build_cleaning_script_model(full_mapping, full_definition, broken_rules, config, exam = 4)
+
+broken$findings[broken$findings$severity == "error", c("check_id", "column", "message")]
+
+bchunks <- broken$model$chunks
+blabels <- vapply(bchunks, function(ch) if (ch$type == "r") ch$label else NA_character_, "")
+cat(bchunks[[which(blabels == "var-Sex")]]$code)
+```
+
+A rule whose input is a column that extraction does not produce is a warning
+(`rule_input_unknown`), and the block gets a `# WARNING` comment. The full project
+shows one of these in the findings above: the inputs of
+`Prior_exam_diabetes_diagnosis_gly` are not in the mapping yet, which
+`docs/MILESTONE_5_GENERATION.md` lists as a known gap.
+
+# Data dictionaries
+
+Two data dictionaries are written at generation time. The scripts only check that
+they are there and deliver them next to the data, so a generated script never needs
+the dbGaP metadata files.
+
+## The raw data dictionary
+
+`build_raw_data_dictionary()` has one row per extracted column. It needs the plan of the
+same mapping and exam. Without a catalog connection the type and units are blank:
+
+```{r raw-dd}
+plan_small <- extraction_plan(small_mapping, config, exam = 4, rules = rules)
+raw_dd <- build_raw_data_dictionary(small_mapping, plan_small)
+
+head(raw_dd[, c("dataset_name", "VARNAME", "TYPE", "UNITS", "VARNAMEFINAL")], 4)
+```
+
+With the connection they are looked up in the catalog by base accession:
+
+```{r raw-dd-con}
+con <- open_catalog_db()
+raw_dd <- build_raw_data_dictionary(small_mapping, plan_small, con = con)
+DBI::dbDisconnect(con)
+
+raw_dd[, c("VARNAME", "TYPE", "UNITS", "VARNAMEFINAL")]
+```
+
+## The output data dictionary
+
+`build_output_data_dictionary()` has one row per variable of the definition, with
+its type, units, coding, missing convention, source variable and a one-line summary of
+the transformation. It replaces a table that used to be written by hand:
+
+```{r output-dd}
+output_dd <- build_output_data_dictionary(full_definition, full_mapping, rules, exam = 4)
+
+names(output_dd)
+output_dd[output_dd$variable %in% c("Sex", "BMI_E4"),
+          c("variable", "source_variable", "transformation")]
+```
+
+A variable with a chain of rules (Vignette 5) gets one line that names every step, with
+the citation that the rule carries:
+
+```{r output-dd-chain}
+strwrap(output_dd$transformation[output_dd$variable == "INS_E4"], width = 80)
+```
+
+# Parameters and `data_mode`
+
+Every setting that might differ between runs is a **parameter** in the Rmd's YAML
+header, with the project's value as its default. Knit the script with different
+parameters (in R Markdown, `rmarkdown::render(..., params = list(...))`, or the
+"Knit with parameters" option in RStudio) and nothing needs regenerating.
+
+| Parameter | In | Meaning |
+|---|---|---|
+| `exam`, `cohort`, `analyst`, `date_string` | both | the labels that build the file names |
+| `phase` | cleaning | the phase label for the output file name |
+| `data_mode` | both | `gsutil` (default) or `local`, explained below |
+| `dbgap_root` | extraction | where the dbGaP files are |
+| `output_root` | both | where the raw and cleaned files are delivered |
+| `workdir` | both | a scratch folder for downloaded and written files |
+| `functions_path` | both | the path of `functions.R` |
+| `raw_dd_file`, `output_dd_file` | extraction, cleaning | the data dictionary CSVs to deliver |
+| `attendance_mode` | cleaning | `keep_all` or `filter` |
+
+`data_mode` is the one switch that matters most:
+
+* **`gsutil`** (the default) is for Terra. Inputs are copied down with `gsutil cp`
+  from `dbgap_root`, and outputs are copied up to `output_root`. The roots are
+  strings such as `gs://my-workspace-bucket/dbgap`.
+* **`local`** uses *the same relative paths*, under local folders. Nothing needs
+  `gsutil`. That is what lets the scripts run on your own machine, or in a test,
+  against synthetic files, as in the next section.
+
+Because every chunk goes through the same two helpers, `acquire_file()` and
+`deliver_output()`, a script has no other idea of where it is running.
+
+# Running the scripts on synthetic data
+
+`generate_synthetic_fixtures()` writes a stand-in for the dbGaP download, so that a
+generated script can be run end to end with `data_mode = "local"`. For every dataset the
+mapping extracts from, it writes one gzipped file per consent group, at the exact
+relative path that the configuration's file template gives.
+
+```{r fixtures}
+fixture_dir <- file.path(tempdir(), "dbgap_fixtures")
+
+con <- open_catalog_db()
+manifest <- generate_synthetic_fixtures(small_mapping, config, fixture_dir,
+                                        exam = 4, n = 60, con = con)
+DBI::dbDisconnect(con)
+
+manifest$path <- sub(paste0(fixture_dir, "/"), "", manifest$path, fixed = TRUE)
+manifest
+```
+
+The values are invented, but shaped by the catalog (`hsgen` is metadata-only, so this
+is all it has): coded variables are sampled from their observed codes with their
+observed frequencies, continuous ones from their mean and standard deviation within
+their observed range, and a missing fraction like the real one. The subjects overlap
+partly between datasets, as they do in the study. The first consent group is given only
+numeric codes and the later ones always include a non-numeric code, which exercises
+the type clash that `bind_rows_with_coercion()` exists for. The result is reproducible
+(`seed`).
+
+A file has dbGaP's `#` header lines, then a tab-separated table:
+
+```{r fixture-head}
+f <- file.path(fixture_dir, manifest$path[1])
+cat(readLines(gzfile(f), n = 8), sep = "\n")
+```
+
+Now run the generated scripts. The parameters are the ones from the table above, with
+`data_mode = "local"` and the folders from this session. The extraction runs first.
+
+```{r run-setup}
+run_dir   <- file.path(tempdir(), "run")
+work_dir  <- file.path(run_dir, "work")
+output_root <- file.path(run_dir, "output")
+dir.create(work_dir, recursive = TRUE, showWarnings = FALSE)
+dir.create(output_root, showWarnings = FALSE)
+
+base_params <- list(
+  exam = "4", cohort = "ARIC", analyst = "AMB", date_string = "AUG2026",
+  data_mode = "local", workdir = work_dir,
+  functions_path = file.path(out_dir, "functions.R"),
+  raw_dd_file = file.path(out_dir, "ARIC_Exam4_raw_datadictionary_AMB_AUG2026.csv")
+)
+
+# Knitting a script from inside another knit would clash over chunk labels, so
+# each script is rendered in a fresh R process. In your own session you can call
+# rmarkdown::render(rmd, params = ...) directly.
+render_script <- function(rmd, params) {
+  args <- list(
+    input = file.path(out_dir, rmd), params = c(base_params, params),
+    output_format = "md_document", output_dir = file.path(run_dir, "reports"),
+    intermediates_dir = file.path(run_dir, "intermediates"), quiet = TRUE
+  )
+  args_file <- tempfile(fileext = ".rds")
+  saveRDS(args, args_file)
+  code <- sprintf('do.call(rmarkdown::render, readRDS("%s"))', args_file)
+  log <- system2(file.path(R.home("bin"), "Rscript"), c("-e", shQuote(code)),
+                 stdout = TRUE, stderr = TRUE)
+  if (!is.null(attr(log, "status"))) stop(paste(tail(log, 20), collapse = "\n"), call. = FALSE)
+  invisible(rmd)
+}
+```
+
+```{r run-extraction}
+render_script("ARIC_Exam4_extraction.Rmd",
+              list(dbgap_root = fixture_dir, output_root = output_root))
+
+list.files(output_root, recursive = TRUE)
+```
+
+The extraction delivered the raw dataframe and the raw data dictionary into
+`raw_data/`. The raw dataframe has the identifiers and the renamed variables, one row
+per participant of either consent group:
+
+```{r run-raw}
+raw <- read.csv(file.path(output_root, "raw_data", "ARIC_Exam4_raw_dataframe_AMB_AUG2026.csv"))
+dim(raw)
+names(raw)
+```
+
+Then the cleaning script, which reads the raw dataframe back from `output_root`:
+
+```{r run-cleaning}
+render_script("ARIC_Exam4_cleaning.Rmd", list(
+  phase = "N/A", output_root = output_root, attendance_mode = "keep_all",
+  output_dd_file = file.path(out_dir, "ARIC_Exam4_output_datadictionary_AMB_AUG2026.csv")
+))
+
+list.files(file.path(output_root, "transformed_data"))
+```
+
+The cleaned file has exactly the definition's columns, in the definition's order, and
+its name comes from the definition's pattern. The constants and the identifiers
+are filled in, and the measured variables are copied through:
+
+```{r run-clean-read}
+cleaned_file <- list.files(file.path(output_root, "transformed_data"),
+                           pattern = "^ARIC_N", full.names = TRUE)
+cleaned <- read.csv(cleaned_file, check.names = FALSE)
+
+identical(names(cleaned), definition_names_for_exam(small_definition, 4))
+head(cleaned, 3)
+```
+
+This is how you check a *change*: edit a rule, regenerate, run both scripts on the same
+fixtures, and compare the cleaned file. It is also how `hsgen` tests its own generated
+code. It tests a script's logic, not your real data. Codes or distributions that only
+the real data has will not appear in synthetic files.
+
+# Findings
+
+Everything that goes wrong *before* a script runs is reported as a finding, a data frame
+like the ones from validation (Vignette 5). These are the checks of generation:
+
+| `check_id` | Severity | Meaning |
+|---|---|---|
+| `generation_exam_unknown` | error | no exam number in the mapping file name; the file is skipped |
+| `dataset_name_missing` | error | a dataset has no `dataset_name`, so its file path cannot be built |
+| `rename_conflict` | error | one dbGaP variable is mapped to two output names |
+| `linkage_unconfigured` | warning | the mapping expects a dbGaP ID but the configuration has no `linkage` block |
+| `helper_name_unresolved` | warning | a helper's `_derive_` name could not be found, so it keeps its dbGaP name |
+| `attendance_variable_unknown` | warning | the configured attendance variable is not produced, so the attendance step is skipped |
+| `cleaning_rule_missing` | warning | a variable has no rule, no derivation and no source |
+| `rule_input_unknown` | warning | a rule uses a column that extraction does not produce |
+| `rule_compile_error` | error | a rule cannot be compiled; the block is a `stop()` |
+| `blanking_rule_invalid`, `blanking_rule_no_targets` | error, warning | a definition's blanking rule has a bad condition, or no columns |
+
+The findings of the mapping (Vignette 5) are part of the result too, since generation
+parses the mapping itself. Two ways generation can refuse to make a script:
+
+```{r errors}
+# a mapping file whose name has no exam number
+no_exam <- file.path(tempdir(), "mapping_without_exam.csv")
+write.csv(full_mapping, no_exam, row.names = FALSE, na = "")
+
+skipped <- generate_scripts(no_exam, full_definition, rules, config, file.path(tempdir(), "skipped"))
+skipped$findings[, c("check_id", "severity", "message")]
+```
+
+```{r error-category, error = TRUE}
+# a category definition is not a study
+lipids <- read_definition(file.path(library_dir, "variable_category_Lipid_variables.yaml"))
+generate_scripts(full_mapping_path, lipids, rules, config, file.path(tempdir(), "refused"))
+```
+
+The habit to form: generate, read the findings, fix the mapping or the rules, and generate
+again. The generated scripts are disposable. The inputs are what you keep.
+
+# PIC-SURE as the source of the data
+
+The extraction script above reads dbGaP's consent-group files. As an alternative, it can
+pull the same variables from the PIC-SURE API with the
+[`picsure` R adapter](https://github.com/hms-dbmi/pic-sure-r-adapter-hpds). Only the
+extraction changes. The raw dataframe has the same columns, so the cleaning script, the
+data dictionaries and everything above are shared.
+
+A project chooses the source with `trait_source.method` in its configuration
+(`dbgap_files`, the default, or `picsure`), and `generate_scripts()` accepts a
+`trait_source` argument that overrides it for one call:
+
+```{r ps-methods}
+TRAIT_SOURCE_METHODS
+trait_source_method(config)         # this configuration has no trait_source block
+```
+
+## The PIC-SURE configuration
+
+PIC-SURE settings live in a `picsure` block of the configuration:
+
+| Field | Meaning |
+|---|---|
+| `platform` | the adapter's platform, such as `BDC_AUTHORIZED`, or a full `https://` URL |
+| `token_env` | the *name* of the environment variable that holds your token (default `PICSURE_TOKEN`) |
+| `token_file` | optionally, a file to read the token from when the variable is not set |
+| `concept_path_template` | how a variable's PIC-SURE path is built from its accessions |
+| `subject_id_concept`, `dbgap_subject_id_concept` | optional concepts that supply the two participant IDs |
+
+**The token itself is never stored**, in the configuration or in the generated script.
+Only the name of the environment variable is. `validate_picsure_config()` checks the
+block:
+
+```{r ps-config}
+ps_config <- config
+ps_config$picsure <- list(platform = "BDC_AUTHORIZED", token_env = "PICSURE_TOKEN")
+validate_picsure_config(ps_config)$valid
+
+# two common mistakes
+wrong <- config
+wrong$picsure <- list(platform = "BDC Authorized", token_env = "my token value")
+validate_picsure_config(wrong)$errors
+```
+
+PIC-SURE finds a variable by a *concept path*, which for dbGaP studies is built from the
+unversioned accessions and the variable name. The template is editable because platforms
+differ, and `picsure_concept_path()` expands it for one variable:
+
+```{r ps-path}
+DEFAULT_PICSURE_CONCEPT_TEMPLATE
+picsure_concept_path(ps_config, "phv00511987.v2.p3", "pht012813.v2.p3", "HDLSIU41")
+```
+
+## Generating the PIC-SURE script
+
+```{r ps-generate}
+ps_dir <- file.path(tempdir(), "small_scripts_picsure")
+ps_result <- generate_scripts(
+  small_mapping_path, small_definition, rules, ps_config, ps_dir,
+  exams = 4, trait_source = "picsure"
+)
+
+basename(ps_result$files)
+```
+
+Compared with the dbGaP version there is a `picsure_functions.R` (the runtime helpers for
+the adapter) and the extraction script has a `_picsure` suffix. The generated project
+README also gains the PIC-SURE setup steps. The planner is the same as before, with a
+concept path for every variable:
+
+```{r ps-plan}
+ps_plan <- picsure_extraction_plan(small_mapping, ps_config, exam = 4, rules = rules)
+
+ps_plan$datasets[[1]]$concepts
+```
+
+Datasets that were in the plan only for their merge key are dropped, because PIC-SURE
+has no equivalent of the dbGaP `SUBJECT_ID` key. That makes the **identifiers** the thing
+to check, and the generation says so:
+
+```{r ps-findings}
+ps_result$findings[grepl("^picsure", ps_result$findings$check_id), c("check_id", "message")]
+```
+
+Without a `subject_id_concept`, `Subject_ID` is PIC-SURE's participant ID rather than the
+dbGaP `SUBJECT_ID`, so the output will not join to one made from the dbGaP files. Without
+a `dbgap_subject_id_concept` the raw dataframe has no dbGaP ID column, and the cleaning
+script's final column check will fail, loudly. Give the concept paths that hold the two
+IDs for your study if you need either.
+
+The raw data dictionary of a PIC-SURE plan has an extra `CONCEPT_PATH` column, which
+records what was requested for each column.
+
+The generated PIC-SURE script is not run in this vignette, because it needs a token, a
+network connection and the `picsure` package. It was built from the adapter's source and
+documentation and tested against a mock of the adapter, not against a live server.
+`docs/MILESTONE_13_PICSURE.md` lists what to check on a first real run: the concept-path
+template for your platform, which concepts carry the participant IDs, the name of the
+participant-ID column in the results, and whether categorical values arrive as codes or
+as labels. The script's QC section prints the last of these.
+
+# Running on Terra
+
+On Terra you do not run any of this code. You copy the folder that `generate_scripts()`
+made into the workspace, with `functions.R` (and `picsure_functions.R`, if you used it)
+next to the Rmds, and knit the scripts of each exam in order, extraction first. The
+defaults of `data_mode = "gsutil"`, `dbgap_root` and `output_root` are what the project's
+configuration said, so a run is just *knit*. The generated `README.md` lists the order and
+the parameters for the project.
+
+# Summary
+
+| Task | Function |
+|---|---|
+| Generate all the files for some exams | `generate_scripts()` |
+| Plan an exam's extraction | `extraction_plan()`, `picsure_extraction_plan()` |
+| Build the script models | `build_extraction_script_model()`, `build_picsure_extraction_script_model()`, `build_cleaning_script_model()` |
+| Build or render a model yourself | `script_model()`, `chunk_md()`, `chunk_r()`, `render_script_model()`, `render_template()` |
+| Make the data dictionaries | `build_raw_data_dictionary()`, `build_output_data_dictionary()` |
+| Run the scripts without real data | `generate_synthetic_fixtures()` |
+| Choose and check the trait source | `trait_source_method()`, `validate_picsure_config()`, `picsure_concept_path()` |
+
+In the app this is the **Generate** tab, which writes the same files into a folder you
+choose and shows the findings. The trait source is a radio button there, and the PIC-SURE
+settings are in the Project tab.
+
+# Session information
+
+```{r session-info}
+sessionInfo()
+```

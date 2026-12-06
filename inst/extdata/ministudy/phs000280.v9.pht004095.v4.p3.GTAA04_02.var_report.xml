@@ -1,0 +1,337 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="varreports_v3.xsl"?>
+<data_table name="GTAA04_02" dataset_id="pht004095.v4" study_name="Atherosclerosis Risk in Communities (ARIC) Cohort" study_id="phs000280.v9" participant_set="3" date_created="2025/09/22">
+  <description/>
+  <variable id="phv00206626.v4.p3" var_name="SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>De-identified ARIC participant ID [Oral Glucose Tolerance Administration Form, GTAA04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>3966</male>
+          <female>5071</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="9037" nulls="0"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00206626.v4.p3.c1" var_name="SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>De-identified ARIC participant ID [Oral Glucose Tolerance Administration Form, GTAA04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>3865</male>
+          <female>4834</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="8699" nulls="0"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00206626.v4.p3.c2" var_name="SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>De-identified ARIC participant ID [Oral Glucose Tolerance Administration Form, GTAA04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>101</male>
+          <female>237</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="338" nulls="0"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00549893.v1.p3" var_name="VISIT" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Visit [Oral Glucose Tolerance Administration Form, GTAA04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>3966</male>
+          <female>5071</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="9037" nulls="0" mean_count="9037" median_count="9037" min_count="9037" max_count="9037"/>
+        <enum code="V4" count="9037">Visit 4</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00549893.v1.p3.c1" var_name="VISIT" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Visit [Oral Glucose Tolerance Administration Form, GTAA04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>3865</male>
+          <female>4834</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="8699" nulls="0" mean_count="8699" median_count="8699" min_count="8699" max_count="8699"/>
+        <enum code="V4" count="8699">Visit 4</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00549893.v1.p3.c2" var_name="VISIT" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Visit [Oral Glucose Tolerance Administration Form, GTAA04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>101</male>
+          <female>237</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="338" nulls="0" mean_count="338" median_count="338" min_count="338" max_count="338"/>
+        <enum code="V4" count="338">Visit 4</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00206620.v3.p3" var_name="GTAA4" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Reason for non-collection of 2 hour blood sample? Q4 [Oral Glucose Tolerance Administration Form, GTAA04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>17</male>
+          <female>29</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="46" nulls="8991" mean_count="11.5" sd="12.04" median_count="9" min_count="1" max_count="27"/>
+        <enum code="D" count="27">Other</enum>
+        <enum code="B" count="15">Venipuncture failure</enum>
+        <enum code="A" count="3">50% or less of glucola consumed</enum>
+        <enum code="C" count="1">Refusal</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00206620.v3.p3.c1" var_name="GTAA4" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Reason for non-collection of 2 hour blood sample? Q4 [Oral Glucose Tolerance Administration Form, GTAA04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>16</male>
+          <female>25</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="41" nulls="8658" mean_count="10.25" sd="11.62" median_count="7" min_count="1" max_count="26"/>
+        <enum code="D" count="26">Other</enum>
+        <enum code="B" count="12">Venipuncture failure</enum>
+        <enum code="A" count="2">50% or less of glucola consumed</enum>
+        <enum code="C" count="1">Refusal</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00206620.v3.p3.c2" var_name="GTAA4" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Reason for non-collection of 2 hour blood sample? Q4 [Oral Glucose Tolerance Administration Form, GTAA04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>1</male>
+          <female>4</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="5" nulls="333" mean_count="1.667" sd="1.155" median_count="1" min_count="1" max_count="3"/>
+        <enum code="B" count="3">Venipuncture failure</enum>
+        <enum code="D" count="1">Other</enum>
+        <enum code="A" count="1">50% or less of glucola consumed</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00510747.v2.p3" var_name="GTAA6" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Method Of Data Collection [Oral Glucose Tolerance Administration Form, GTAA04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>3952</male>
+          <female>5042</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="8994" nulls="43" mean_count="4497" sd="6333" median_count="4497" min_count="19" max_count="8975"/>
+        <enum code="P" count="8975">Paper form</enum>
+        <enum code="C" count="19">Computer</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00510747.v2.p3.c1" var_name="GTAA6" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Method Of Data Collection [Oral Glucose Tolerance Administration Form, GTAA04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>3851</male>
+          <female>4809</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="8660" nulls="39" mean_count="4330" sd="6098" median_count="4330" min_count="18" max_count="8642"/>
+        <enum code="P" count="8642">Paper form</enum>
+        <enum code="C" count="18">Computer</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00510747.v2.p3.c2" var_name="GTAA6" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Method Of Data Collection [Oral Glucose Tolerance Administration Form, GTAA04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>101</male>
+          <female>233</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="334" nulls="4" mean_count="167" sd="234.8" median_count="167" min_count="1" max_count="333"/>
+        <enum code="P" count="333">Paper form</enum>
+        <enum code="C" count="1">Computer</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00206624.v3.p3" var_name="GTAA1AHM" calculated_type="string" reported_type="string">
+    <description>Time participant began drinking glucola. Q1a [Oral Glucose Tolerance Administration Form, GTAA04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>3952</male>
+          <female>5043</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="8995" nulls="42" mean_count="32.36" sd="26.09" median_count="30" min_count="1" max_count="115" distinct_vals="278"/>
+        <example count="115">8:25</example>
+        <example count="111">9:55</example>
+        <example count="105">8:30</example>
+        <example count="102">8:26</example>
+        <example count="101">9:50</example>
+        <example count="99">8:27</example>
+        <example count="97">8:40</example>
+        <example count="93">8:28</example>
+        <example count="90">8:35</example>
+        <example count="89">8:20</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00206624.v3.p3.c1" var_name="GTAA1AHM" calculated_type="string" reported_type="string">
+    <description>Time participant began drinking glucola. Q1a [Oral Glucose Tolerance Administration Form, GTAA04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>3851</male>
+          <female>4809</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="8660" nulls="39" mean_count="31.38" sd="25.19" median_count="28" min_count="1" max_count="114" distinct_vals="276"/>
+        <example count="114">8:25</example>
+        <example count="107">9:55</example>
+        <example count="101">8:30</example>
+        <example count="100">8:26</example>
+        <example count="98">8:27</example>
+        <example count="96">9:50</example>
+        <example count="91">8:40</example>
+        <example count="89">8:20</example>
+        <example count="89">8:28</example>
+        <example count="88">8:35</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00206624.v3.p3.c2" var_name="GTAA1AHM" calculated_type="string" reported_type="string">
+    <description>Time participant began drinking glucola. Q1a [Oral Glucose Tolerance Administration Form, GTAA04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>101</male>
+          <female>234</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="335" nulls="3" mean_count="2.19" sd="1.521" median_count="2" min_count="1" max_count="9" distinct_vals="153"/>
+        <example count="9">9:00</example>
+        <example count="8">9:30</example>
+        <example count="7">8:48</example>
+        <example count="6">8:55</example>
+        <example count="6">8:45</example>
+        <example count="6">8:50</example>
+        <example count="6">8:40</example>
+        <example count="5">10:05</example>
+        <example count="5">10:10</example>
+        <example count="5">9:50</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00206625.v3.p3" var_name="GTAA3AHM" calculated_type="string" reported_type="string">
+    <description>Time of 2 hour blood sample. Q3a [Oral Glucose Tolerance Administration Form, GTAA04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>3935</male>
+          <female>5014</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="8949" nulls="88" mean_count="30.44" sd="26.01" median_count="28.5" min_count="1" max_count="109" distinct_vals="294"/>
+        <example count="109">10:25</example>
+        <example count="107">10:30</example>
+        <example count="107">10:28</example>
+        <example count="96">10:26</example>
+        <example count="93">12:00</example>
+        <example count="92">10:23</example>
+        <example count="92">11:55</example>
+        <example count="86">11:45</example>
+        <example count="86">10:27</example>
+        <example count="85">12:02</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00206625.v3.p3.c1" var_name="GTAA3AHM" calculated_type="string" reported_type="string">
+    <description>Time of 2 hour blood sample. Q3a [Oral Glucose Tolerance Administration Form, GTAA04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>3835</male>
+          <female>4784</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="8619" nulls="80" mean_count="29.52" sd="25.15" median_count="28" min_count="1" max_count="107" distinct_vals="292"/>
+        <example count="107">10:25</example>
+        <example count="106">10:30</example>
+        <example count="104">10:28</example>
+        <example count="94">10:26</example>
+        <example count="92">12:00</example>
+        <example count="89">10:23</example>
+        <example count="88">11:55</example>
+        <example count="85">10:27</example>
+        <example count="84">12:02</example>
+        <example count="83">11:45</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00206625.v3.p3.c2" var_name="GTAA3AHM" calculated_type="string" reported_type="string">
+    <description>Time of 2 hour blood sample. Q3a [Oral Glucose Tolerance Administration Form, GTAA04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>100</male>
+          <female>230</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="330" nulls="8" mean_count="2.012" sd="1.357" median_count="2" min_count="1" max_count="7" distinct_vals="164"/>
+        <example count="7">10:50</example>
+        <example count="7">10:55</example>
+        <example count="7">11:30</example>
+        <example count="7">11:00</example>
+        <example count="6">11:48</example>
+        <example count="6">11:33</example>
+        <example count="5">12:20</example>
+        <example count="5">10:46</example>
+        <example count="5">11:56</example>
+        <example count="4">10:35</example>
+      </stats>
+    </total>
+  </variable>
+</data_table>

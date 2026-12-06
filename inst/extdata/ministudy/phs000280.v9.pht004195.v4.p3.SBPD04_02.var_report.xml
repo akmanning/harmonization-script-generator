@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="varreports_v3.xsl"?>
+<data_table name="SBPD04_02" dataset_id="pht004195.v4" study_name="Atherosclerosis Risk in Communities (ARIC) Cohort" study_id="phs000280.v9" participant_set="3" date_created="2025/09/22">
+  <description/>
+  <variable id="phv00210370.v4.p3" var_name="SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>De-identified ARIC participant ID [Sitting Blood Pressure, SBPD04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5103</male>
+          <female>6422</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11525" nulls="0"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00210370.v4.p3.c1" var_name="SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>De-identified ARIC participant ID [Sitting Blood Pressure, SBPD04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4964</male>
+          <female>6109</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11073" nulls="0"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00210370.v4.p3.c2" var_name="SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>De-identified ARIC participant ID [Sitting Blood Pressure, SBPD04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>139</male>
+          <female>313</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="452" nulls="0"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00550148.v1.p3" var_name="VISIT" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Visit [Sitting Blood Pressure, SBPD04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5103</male>
+          <female>6422</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11525" nulls="0" mean_count="11525" median_count="11525" min_count="11525" max_count="11525"/>
+        <enum code="V4" count="11525">Visit 4</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00550148.v1.p3.c1" var_name="VISIT" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Visit [Sitting Blood Pressure, SBPD04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4964</male>
+          <female>6109</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11073" nulls="0" mean_count="11073" median_count="11073" min_count="11073" max_count="11073"/>
+        <enum code="V4" count="11073">Visit 4</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00550148.v1.p3.c2" var_name="VISIT" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Visit [Sitting Blood Pressure, SBPD04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>139</male>
+          <female>313</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="452" nulls="0" mean_count="452" median_count="452" min_count="452" max_count="452"/>
+        <enum code="V4" count="452">Visit 4</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00210348.v3.p3" var_name="SBPD2" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Tobacco and caffeine use]. Any tobacco today? Q2 [Sitting Blood Pressure, SBPD04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5096</male>
+          <female>6413</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11509" nulls="16" mean_count="5755" sd="6458" median_count="5755" min_count="1188" max_count="10321"/>
+        <enum code="N" count="10321">No</enum>
+        <enum code="Y" count="1188">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00210348.v3.p3.c1" var_name="SBPD2" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Tobacco and caffeine use]. Any tobacco today? Q2 [Sitting Blood Pressure, SBPD04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4958</male>
+          <female>6100</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11058" nulls="15" mean_count="5529" sd="6194" median_count="5529" min_count="1149" max_count="9909"/>
+        <enum code="N" count="9909">No</enum>
+        <enum code="Y" count="1149">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00210348.v3.p3.c2" var_name="SBPD2" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Tobacco and caffeine use]. Any tobacco today? Q2 [Sitting Blood Pressure, SBPD04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>138</male>
+          <female>313</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="451" nulls="1" mean_count="225.5" sd="263.8" median_count="225.5" min_count="39" max_count="412"/>
+        <enum code="N" count="412">No</enum>
+        <enum code="Y" count="39">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00210349.v3.p3" var_name="SBPD4" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Tobacco and caffeine use]. Any caffeine today? Q4 [Sitting Blood Pressure, SBPD04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5096</male>
+          <female>6412</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11508" nulls="17" mean_count="5754" sd="7644" median_count="5754" min_count="349" max_count="11159"/>
+        <enum code="N" count="11159">No</enum>
+        <enum code="Y" count="349">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00210349.v3.p3.c1" var_name="SBPD4" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Tobacco and caffeine use]. Any caffeine today? Q4 [Sitting Blood Pressure, SBPD04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4958</male>
+          <female>6099</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11057" nulls="16" mean_count="5529" sd="7349" median_count="5529" min_count="332" max_count="10725"/>
+        <enum code="N" count="10725">No</enum>
+        <enum code="Y" count="332">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00210349.v3.p3.c2" var_name="SBPD4" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Tobacco and caffeine use]. Any caffeine today? Q4 [Sitting Blood Pressure, SBPD04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>138</male>
+          <female>313</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="451" nulls="1" mean_count="225.5" sd="294.9" median_count="225.5" min_count="17" max_count="434"/>
+        <enum code="N" count="434">No</enum>
+        <enum code="Y" count="17">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00210363.v3.p3" var_name="SBPD19" calculated_type="integer" reported_type="string">
+    <description>1st and 2nd systolic blood pressure average. Q19 [Sitting Blood Pressure, SBPD04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5096</male>
+          <female>6415</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11511" nulls="14" mean="127.7" sd="19.19" median="125" min="73" max="251"/>
+        <example count="284">121</example>
+        <example count="283">122</example>
+        <example count="283">125</example>
+        <example count="264">123</example>
+        <example count="263">127</example>
+        <example count="258">119</example>
+        <example count="255">124</example>
+        <example count="250">128</example>
+        <example count="249">115</example>
+        <example count="246">130</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00210363.v3.p3.c1" var_name="SBPD19" calculated_type="integer" reported_type="string">
+    <description>1st and 2nd systolic blood pressure average. Q19 [Sitting Blood Pressure, SBPD04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4958</male>
+          <female>6102</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11060" nulls="13" mean="127.7" sd="19.21" median="125" min="73" max="251"/>
+        <example count="277">121</example>
+        <example count="276">122</example>
+        <example count="275">125</example>
+        <example count="255">127</example>
+        <example count="253">123</example>
+        <example count="247">124</example>
+        <example count="240">115</example>
+        <example count="239">119</example>
+        <example count="235">128</example>
+        <example count="234">130</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00210363.v3.p3.c2" var_name="SBPD19" calculated_type="integer" reported_type="string">
+    <description>1st and 2nd systolic blood pressure average. Q19 [Sitting Blood Pressure, SBPD04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>138</male>
+          <female>313</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="451" nulls="1" mean="129.2" sd="18.59" median="128" min="82" max="199"/>
+        <example count="19">119</example>
+        <example count="17">129</example>
+        <example count="15">128</example>
+        <example count="15">110</example>
+        <example count="14">120</example>
+        <example count="13">131</example>
+        <example count="12">130</example>
+        <example count="12">140</example>
+        <example count="11">123</example>
+        <example count="10">117</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00210364.v3.p3" var_name="SBPD20" calculated_type="integer" reported_type="string">
+    <description>1st and 2nd diastolic blood pressure average. Q20 [Sitting Blood Pressure, SBPD04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5096</male>
+          <female>6415</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11511" nulls="14" mean="71.06" sd="10.43" median="71" min="18" max="136"/>
+        <example count="501">72</example>
+        <example count="460">68</example>
+        <example count="457">74</example>
+        <example count="457">70</example>
+        <example count="455">73</example>
+        <example count="451">71</example>
+        <example count="443">66</example>
+        <example count="436">69</example>
+        <example count="411">75</example>
+        <example count="403">67</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00210364.v3.p3.c1" var_name="SBPD20" calculated_type="integer" reported_type="string">
+    <description>1st and 2nd diastolic blood pressure average. Q20 [Sitting Blood Pressure, SBPD04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4958</male>
+          <female>6102</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11060" nulls="13" mean="70.99" sd="10.44" median="71" min="18" max="136"/>
+        <example count="489">72</example>
+        <example count="448">70</example>
+        <example count="443">68</example>
+        <example count="438">74</example>
+        <example count="437">71</example>
+        <example count="434">66</example>
+        <example count="433">73</example>
+        <example count="421">69</example>
+        <example count="389">75</example>
+        <example count="388">67</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00210364.v3.p3.c2" var_name="SBPD20" calculated_type="integer" reported_type="string">
+    <description>1st and 2nd diastolic blood pressure average. Q20 [Sitting Blood Pressure, SBPD04_02. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>138</male>
+          <female>313</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="451" nulls="1" mean="72.76" sd="10.13" median="73" min="38" max="110"/>
+        <example count="23">76</example>
+        <example count="22">75</example>
+        <example count="22">73</example>
+        <example count="21">63</example>
+        <example count="19">74</example>
+        <example count="18">78</example>
+        <example count="17">68</example>
+        <example count="16">79</example>
+        <example count="16">84</example>
+        <example count="15">67</example>
+      </stats>
+    </total>
+  </variable>
+</data_table>

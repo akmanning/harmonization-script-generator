@@ -1,0 +1,805 @@
+---
+title: "5. Mapping, gap filling and cleaning rules"
+subtitle: "Connecting a definition to your cohort's variables, finding what is missing, and cleaning the values"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{5. Mapping, gap filling and cleaning rules}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+
+# Use the installed package if there is one; otherwise load the source
+# checkout (this vignette lives in <repo>/vignettes/).
+if (file.exists("../DESCRIPTION") && requireNamespace("pkgload", quietly = TRUE)) {
+  pkgload::load_all("..", quiet = TRUE)
+} else {
+  library(hsgen)
+}
+
+# Keep this vignette's catalog out of your real one (see Vignette 1).
+Sys.setenv(HSGEN_APP_DATA = file.path(tempdir(), "hsgen_app_data"))
+```
+
+Vignette 3 described the *target* of a harmonization, and Vignettes 1 and 2 the
+variables your study *has*. This vignette joins the two, in three parts that follow
+the order of the work:
+
+* **Part A, mapping files.** A mapping file says, for each target variable, where its
+  values come from. You will read one, validate it, and start a new one from a template.
+* **Part B, coverage and gap filling.** Which target variables still have no source,
+  and how to fill them from the catalog.
+* **Part C, cleaning rules.** A mapping says *where* a value comes from. A rule says
+  how the raw values are turned into the harmonized ones.
+
+None of this reads any phenotype data. Mapping files, coverage and rules are all
+metadata, and rules are turned into *text* (R code) that only runs later, in the
+generated scripts.
+
+# Setup
+
+The examples use the ARIC reference project that ships with the package, for exam 4:
+its mapping file, its rules, its project configuration and the TOPMed Prediabetes
+definition. To validate the mapping against real variable accessions the vignette
+also needs a catalog, and the package includes a small real one, `ministudy`: the
+dbGaP metadata for just the 10 datasets that the exam 4 mapping uses.
+
+```{r setup-data}
+hsgen_file <- function(...) {
+  p <- system.file(..., package = "hsgen")
+  if (nzchar(p)) p else file.path("../inst", ...)
+}
+
+# the catalog the mapping is checked against (Vignette 1)
+invisible(local_fetch_and_ingest(hsgen_file("extdata", "ministudy"), "phs000280.v9.p3"))
+
+# the project's configuration, definition and mapping
+config     <- read_project_config(hsgen_file("examples", "ARIC", "config.yaml"))
+definition <- read_definition(hsgen_file("harmonizations", "topmed_prediabetes_v1.7.yaml"))
+mapping_file <- hsgen_file("examples", "ARIC", "ARIC_Exam_4_dbGaP_variables_revised_AUG2026.csv")
+
+# the same definition built from the category library (Vignette 4), which
+# Parts B and C use because it knows each variable's category
+library_dir <- hsgen_file("harmonizations", "categories")
+category_files <- list.files(library_dir, pattern = "\\.yaml$", full.names = TRUE)
+category_files <- category_files[!grepl("_v2", category_files)]
+study_def <- compose_definitions(as.list(category_files), name = "ARIC_Study", version = "1")
+```
+
+# Part A. Mapping files
+
+## What a mapping row says
+
+A mapping file is a CSV with one row per source variable, or per target variable that
+has no source. Each exam has its own file. Every file has the same 15 columns:
+
+| Column | Meaning |
+|---|---|
+| `accession`, `cohort_label` | the study and cohort |
+| `dataset_accession`, `dataset_name`, `dataset_description` | the dbGaP dataset the variable lives in |
+| `variable_accession`, `variable_name`, `variable_description` | the dbGaP variable |
+| `useTF` | whether the row is used. `FALSE` marks a candidate that was considered and rejected |
+| `needs_derived` | a flag the generator reads together with `source_type` |
+| `final_variable_name`, `final_data_type` | the target variable this feeds, and its type |
+| `source_type` | what kind of row this is (see below) |
+| `note` | free text for the analyst |
+| `category` | the category of the target variable (optional, see Part B) |
+
+The `source_type` says how the row is used, and has a fixed vocabulary:
+
+```{r source-types}
+SOURCE_TYPE_VALUES
+```
+
+| `source_type` | Meaning |
+|---|---|
+| `dbgap_variable` | taken straight from a dbGaP variable and renamed to the final name |
+| `derived` | computed from other variables. This row carries the final name and type |
+| `helper` | an input to a derived variable, extracted under a `<VARNAME>_derive_<target>` name |
+| `constant` | the same value for everyone, for example the cohort label |
+| `not_available` | the study has no equivalent. The column is filled with the missing code |
+| `merge_key` | the key (the subject ID) that joins a dataset to the others |
+
+## Reading a mapping file
+
+`parse_mapping_csv()` reads a file and returns the data with some metadata. It does
+not stop on a badly formed file. Problems come back as *findings* so that even a
+legacy file can be read far enough to be checked and reported on.
+
+```{r parse}
+parsed <- parse_mapping_csv(mapping_file)
+
+names(parsed)
+parsed$exam
+parsed$encoding
+dim(parsed$data)
+```
+
+The exam number was read from the file name. The one finding is only informational:
+this file has no `category` column and its name does not follow the category naming
+convention (Part B), so it is treated as one uncategorized file:
+
+```{r parse-findings}
+parsed$findings[, c("check_id", "severity", "message")]
+```
+
+The data is a data frame of exactly the 15 columns. The first rows show the kinds of
+row that make up a mapping:
+
+```{r parse-data}
+mapping <- parsed$data
+mapping[1:8, c("dataset_name", "variable_name", "final_variable_name", "source_type", "useTF")]
+```
+
+The `needs_derived` flag goes with the source type:
+
+```{r parse-types}
+table(needs_derived = mapping$needs_derived, source_type = mapping$source_type, useNA = "ifany")
+```
+
+Parse-level problems are reported as findings. Here is what happens to a file with an
+invalid `source_type`:
+
+```{r parse-bad}
+typo <- mapping
+typo$source_type[3] <- "dbgap_variabel"
+typo_path <- file.path(tempdir(), "ARIC_Exam_4_typo.csv")
+write.csv(typo, typo_path, row.names = FALSE, na = "")
+
+parse_mapping_csv(typo_path)$findings[, c("check_id", "severity", "row", "message")]
+```
+
+A file that is not UTF-8 (for example one saved from a spreadsheet with Windows
+encoding) is detected and re-read with its own encoding, with a warning asking you
+to re-save it as UTF-8. A missing required column is an error finding.
+
+## Starting a new mapping from a template
+
+For a new cohort or exam you do not start from an empty file.
+`generate_blank_mapping_template()` writes one row per variable of the definition,
+with the target name (expanded for the exam) and type filled in, and a `derived`
+source type pre-set for the variables whose definition declares a derivation:
+
+```{r template}
+template <- generate_blank_mapping_template(
+  definition, exam = 4, accession = "phs000280.v9.p3", cohort_label = "ARIC"
+)
+
+dim(template)
+head(template[, c("final_variable_name", "final_data_type", "source_type")], 8)
+template$final_variable_name[template$source_type %in% "derived"]
+```
+
+Everything about the *source* (the dataset and variable) is blank, for you to fill
+in, perhaps with the help of the catalog search from Vignette 2. With a definition
+composed from categories you can restrict the template to one category, which pre-fills
+the `category` column:
+
+```{r template-category}
+lipid_template <- generate_blank_mapping_template(study_def, exam = 4, category = "Lipid_variables")
+lipid_template[, c("final_variable_name", "final_data_type", "category")]
+```
+
+`write_blank_mapping_template()` saves a template as a CSV, ready to edit:
+
+```{r template-write}
+path <- file.path(tempdir(), "ARIC_exam4_Lipid_variables.csv")
+write_blank_mapping_template(study_def, exam = 4, path = path, category = "Lipid_variables")
+readLines(path, n = 2)
+```
+
+## Validating a mapping
+
+`validate_mapping()` checks a parsed mapping against the catalog and the definition,
+and returns every problem it finds. `valid` is `TRUE` when there are no
+`error`-level findings, and warnings do not make a mapping invalid.
+
+```{r validate}
+result <- validate_mapping(parsed, definition)
+
+result$valid
+summarize_findings(result$findings)
+```
+
+The shipped ARIC exam 4 mapping is clean: the only finding is the informational one
+from parsing. To see the checks at work, here is a copy with several deliberate
+mistakes: a wrong variable name, an accession that is not in the catalog, two rows
+for the same target, a target name that is not valid in R, a name that is not in the
+definition, and a flagged note.
+
+```{r validate-bad}
+broken <- parsed
+broken$data$variable_name[3]        <- "WRONG"                     # does not match its accession
+broken$data$variable_accession[8]   <- "phv99999999.v1.p3"        # not in the catalog
+broken$data$final_variable_name[12] <- broken$data$final_variable_name[7]   # duplicate target
+broken$data$final_variable_name[13] <- "bad name"                  # not a valid R name
+broken$data$note[14]                <- "CAUTION verify this"       # flagged for attention
+broken$data$final_variable_name[15] <- "Not_In_Definition"         # not a definition variable
+
+bad <- validate_mapping(broken, definition)
+
+bad$valid
+summarize_findings(bad$findings)
+bad$findings[, c("severity", "check_id", "row", "column")]
+```
+
+Each finding names the check that raised it, the row of the file and the column, with
+a message that says what to fix. The full list of checks:
+
+| `check_id` | Severity | What it catches |
+|---|---|---|
+| `catalog_variable_missing` | error | the `variable_accession` is not in the catalog |
+| `catalog_varname_mismatch` | error | the `variable_name` is not the name of that accession |
+| `catalog_dataset_mismatch` | error | the `dataset_accession` is not the dataset of that variable |
+| `catalog_stale_version` | warning | the accession is an older version than the catalog's |
+| `row_missing_final_fields` | error | a `dbgap_variable` row has no final name or type |
+| `dataset_missing_merge_key` | error | a dataset is used but has no `merge_key` row |
+| `row_unmapped_variable` | warning | a row has no `source_type` |
+| `definition_orphan_variable` | error | the final name is not a variable of the definition |
+| `definition_uncovered_variable` | warning | a definition variable has no row at all |
+| `category_uncovered` | warning | a whole category has no mapped variable (categorized mappings) |
+| `category_unknown`, `category_core_user_supplied` | error | a row names an unknown category, or claims the core one |
+| `row_duplicate_final_name` | error | two rows give the same final name |
+| `row_invalid_r_name` | error | the final name cannot be an R column name |
+| `row_note_flagged` | warning | the note contains a flag word (listed below) |
+
+The flag words that raise `row_note_flagged` are:
+
+```{r flag-words}
+NOTE_FLAG_KEYWORDS
+```
+
+The parse checks add `parse_non_utf8_encoding`, `parse_missing_columns`,
+`parse_invalid_source_type` and `parse_no_category`.
+
+Two details are worth knowing. The check for a stale version is a warning, not an
+error, because dbGaP versions move on while a mapping file does not. And the lookup
+uses the version-independent base accession, so an old mapping still finds its
+variable. By default the catalog search covers every ingested study. Pass
+`study_accession =` to restrict it to one, and `con =` to reuse an open connection.
+
+# Part B. Coverage and gap filling
+
+## How well does a mapping cover the definition?
+
+For each variable of a definition, a mapping either covers it or does not.
+`coverage_status_for_exam()` gives each variable one of these statuses:
+
+```{r statuses}
+COVERAGE_STATUSES
+```
+
+```{r coverage-one}
+status <- coverage_status_for_exam(mapping, definition, exam = 4)
+
+head(status)
+table(status$status)
+```
+
+A `dbgap_variable` row with `useTF = FALSE` (a candidate that was considered and not
+used) does not count as coverage. `not_available`, `constant` and `derived` rows count
+whatever their `useTF` is, because they document the variable's status rather than pull
+data (the shipped files mark their `not_available` rows `FALSE`). `helper` and
+`merge_key` rows never produce a final column, so coverage ignores them.
+
+`coverage_matrix()` does this for several exams at once: one row per definition
+variable and one column per exam. This is the "what do we have" view of the whole
+harmonization. Here it is for all seven ARIC exams:
+
+```{r coverage-matrix}
+exam_files <- vapply(1:7, function(i) {
+  hsgen_file("examples", "ARIC", sprintf("ARIC_Exam_%d_dbGaP_variables_revised_AUG2026.csv", i))
+}, character(1))
+all_mappings <- setNames(lapply(exam_files, function(p) parse_mapping_csv(p)$data), 1:7)
+
+cov <- coverage_matrix(all_mappings, definition)
+cov[cov$variable %in% c("INS_EX", "HbA1c_EX", "HDL_EX"), ]
+```
+
+```{r coverage-counts}
+# how many variables have each status, per exam
+sapply(cov[paste0("exam_", 1:7)], function(x) table(factor(x, levels = COVERAGE_STATUSES)))
+```
+
+With a definition that carries categories (Vignette 4), the matrix has a `category`
+column too, so gaps can be read by topic.
+
+## Finding a gap
+
+A new project starts with gaps. To make one, remove the three lipid rows from the exam
+4 mapping. Coverage now reports them as `missing`, with their category:
+
+```{r gap}
+gap_mapping <- mapping[!(trimws(mapping$final_variable_name) %in% c("HDL_E4", "LDL_E4", "TG_E4")), ]
+
+gaps <- coverage_status_for_exam(gap_mapping, study_def, exam = 4)
+gaps[gaps$status == "missing", ]
+```
+
+The core category, whose variables are the identifiers, never shows as a gap. Its
+rows are built for you from the project configuration (see "Category slices" below).
+
+## Filling a gap from the catalog
+
+Fill a gap by finding a source variable in the catalog and turning it into a mapping
+row. Search for it (Vignette 2):
+
+```{r gap-search}
+hits <- search_variables("HDL")
+hits[, c("phv_id", "var_name", "dataset_name", "description")]
+```
+
+`mapping_row_from_detail()` takes the detail of the variable you chose and builds a
+full mapping row, with the accessions and descriptions filled in from the catalog and
+aimed at the target variable you name:
+
+```{r gap-row}
+detail <- get_variable_detail(hits$phv_id[hits$var_name == "HDLSIU41"])
+
+row <- mapping_row_from_detail(
+  detail, final_variable_name = "HDL_E4", final_data_type = "continuous",
+  cohort_label = "ARIC", category = "Lipid_variables"
+)
+row[, c("dataset_name", "variable_accession", "variable_name",
+        "final_variable_name", "final_data_type", "source_type")]
+```
+
+Do the same for the other two and add the rows to the mapping, and the gaps close:
+
+```{r gap-fill}
+row_for <- function(search, varname, final_name) {
+  h <- search_variables(search)
+  d <- get_variable_detail(h$phv_id[h$var_name == varname])
+  mapping_row_from_detail(d, final_name, "continuous", cohort_label = "ARIC",
+                          category = "Lipid_variables")
+}
+
+filled <- rbind(
+  gap_mapping,
+  row,
+  row_for("LDL",     "LDLSIU41", "LDL_E4"),
+  row_for("triglyc", "TRGSIU41", "TG_E4")
+)
+
+after <- coverage_status_for_exam(filled, study_def, exam = 4)
+table(after$status)
+after[after$category == "Lipid_variables", c("expanded_name", "status")]
+```
+
+## Derived variables
+
+When a target is computed from several source variables, it needs several rows:
+one `derived` row carrying the final name and type, and one `helper` row for each
+input. `derived_mapping_rows()` builds all of them from the details of the sources:
+
+```{r derived}
+d_hdl <- get_variable_detail(hits$phv_id[hits$var_name == "HDLSIU41"])
+d_ldl <- get_variable_detail(search_variables("LDL")$phv_id[1])
+
+derived <- derived_mapping_rows(
+  list(d_hdl, d_ldl),
+  final_variable_name = "Lipid_ratio_E4", final_data_type = "continuous",
+  cohort_label = "ARIC"
+)
+
+derived[, c("source_type", "variable_name", "final_variable_name", "final_data_type")]
+derived$note
+```
+
+Each helper's note names the column it is extracted as. That name is how a cleaning
+rule refers to it (Part C).
+
+## Category slices
+
+Real mappings are often built a category at a time, by different people. The file
+name carries the category, in the form `<study>_exam<N>_<category>.csv`, and
+`parse_mapping_csv()` reads it from there (an explicit `category` column in the file
+wins over the name):
+
+```{r slice-name}
+infer_category_from_filename("ARIC_exam4_Lipid_variables.csv")
+infer_category_from_filename("ARIC_Exam_4_dbGaP_variables_revised_AUG2026.csv")   # legacy: no category
+```
+
+To see this at work, split two categories out of the exam 4 mapping into their own
+files. Each slice also needs a `merge_key` row for every dataset it uses, so that
+the datasets can be joined:
+
+```{r slice-write}
+slice_dir <- file.path(tempdir(), "slices")
+dir.create(slice_dir, showWarnings = FALSE)
+target <- trimws(mapping$final_variable_name)
+
+write_slice <- function(finals, category) {
+  rows <- mapping[target %in% finals, ]
+  keys <- mapping[mapping$source_type %in% "merge_key" &
+                    mapping$dataset_accession %in% rows$dataset_accession, ]
+  path <- file.path(slice_dir, sprintf("ARIC_exam4_%s.csv", category))
+  write.csv(rbind(rows, keys), path, row.names = FALSE, na = "")
+  path
+}
+
+slice_paths <- c(
+  write_slice(c("HDL_E4", "LDL_E4", "TG_E4"), "Lipid_variables"),
+  write_slice(c("SBP_E4", "DBP_E4"), "Blood_pressure_variables")
+)
+basename(slice_paths)
+```
+
+Each file parses as its own slice, with the category taken from the file name:
+
+```{r slice-parse}
+slices <- lapply(slice_paths, function(p) {
+  parsed <- parse_mapping_csv(p)
+  list(name = basename(p), path = p, parsed = parsed,
+       validation = validate_mapping(parsed, study_def))
+})
+names(slices) <- vapply(slices, function(s) mapping_slice_key(s$parsed), character(1))
+
+names(slices)
+vapply(slices, function(s) s$parsed$category, character(1))
+```
+
+A study's identifier variables (the core category) are not mapped by hand.
+`core_mapping_rows()` builds their rows from the project configuration: constants for
+the cohort, phase and ID, and the subject-ID linkage dataset for the participant IDs.
+
+```{r core-rows}
+core_mapping_rows(config, exam = 4)[, c("final_variable_name", "source_type", "dataset_name")]
+```
+
+`compose_mapping_entry()` puts the slices of an exam together, adds the core rows and
+validates the result. This is what the app does when you upload several files for one
+exam:
+
+```{r slice-compose}
+entry <- compose_mapping_entry(slices, study_def, config, exam = 4, dir = slice_dir)
+
+entry$name
+dim(entry$parsed$data)
+summarize_findings(entry$validation$findings)
+table(entry$validation$findings$check_id)
+```
+
+The composed mapping has no errors. The seven warnings are `category_uncovered`: the
+categories that nothing has been mapped for yet. They are the to-do list.
+
+```{r slice-todo}
+todo <- entry$validation$findings[entry$validation$findings$check_id == "category_uncovered", ]
+sub("^category ", "", todo$message)[1:3]
+```
+
+New rows are added to an exam's entry with `mapping_entry_insert_row()`. The row goes
+into an uncategorized slice, the entry is rewritten and it is validated again:
+
+```{r slice-insert}
+entry2 <- mapping_entry_insert_row(entry, row_for("HDL", "HDLSIU41", "HDL_E4"), study_def, config)
+
+names(entry2$slices)
+dim(entry2$parsed$data)
+```
+
+In the app, the **Gap filler** tab is these steps with a table: pick a category and
+an exam, see the gaps, search the catalog into a basket, assign the basket to a gap, and
+save the file under the `..._exam<N>_<category>.csv` name.
+
+# Part C. Cleaning rules
+
+## What a rule is
+
+A mapping row gets a raw column into the data. A **rule** says how its values become
+the harmonized ones: recoding `Y` and `N` to `1` and `0`, converting units, setting a
+flag when a value crosses a threshold. Rules live in a YAML file, `rules.yaml`, which
+holds a rule for each target variable, for each exam:
+
+```yaml
+exams:
+  "4":
+    Fast_E4:
+      rule: map_values
+      input: Fast_E4
+      mapping: {T: "-9"}
+      na_to: "-9"
+```
+
+A rule is **data, not code**. The generator compiles each one to a short piece of R
+code, so the logic can be read, checked and tested before it ever touches a data file.
+There is one rule type for each kind of transformation:
+
+| `rule` | What it does | Main settings |
+|---|---|---|
+| `map_values` | recode named codes to named values (others pass through) | `input`, `mapping`, `na_to` |
+| `recode_sex` | the same as `map_values`, named for clarity | `input`, `mapping` |
+| `unit_convert` | multiply or divide by a factor, or apply an expression | `input`, `factor`, `operation` (or `expression`), `citation` |
+| `any_of` | true if any input equals a value, with its own missing handling | `inputs`, `equals`, `output_true`, `output_false` |
+| `case_when_generic` | the first of several conditions that holds gives the value | `cases` (`when`, `value`), `else` |
+| `flag_with_exclusion_list` | a yes/no and a free-text qualifier, with some qualifiers excluded | `yes_no_input`, `qualifier_input`, `exclusion_list` |
+| `conditional_value` | keep a value only when conditions hold | `value_from`, `conditions`, `exclude_if` |
+| `threshold_flag` | a flag set when an input crosses a threshold | `input`, `operator`, `threshold`, `na_value` |
+| `prior_exam_composite` | a flag combined from earlier exams' statuses | `inputs`, `positive_value`, `t_value` |
+| `constant` | the same value for everyone | `value` |
+| `not_available_fill` | the missing-value code for a variable the study lacks | `type` |
+
+## Compiling one rule
+
+`compile_rule()` turns a rule into R code. The result is just a string, and nothing is
+run. The code works on a data frame called `df`, and starts with a comment saying what
+the rule does:
+
+```{r compile}
+rule <- list(rule = "map_values", input = "Fast_E4", mapping = list(T = "-9"), na_to = "-9")
+
+code <- compile_rule(rule, output = "Fast_E4")
+cat(code)
+```
+
+Because it is only text, you can test a rule on made-up values. This helper runs
+generated code on a small data frame. (The generated scripts do the same on the real
+data, on Terra.)
+
+```{r run-helper}
+run_on <- function(code, df) {
+  env <- new.env(parent = asNamespace("dplyr"))   # the code uses dplyr and the pipe
+  env$df <- df
+  eval(parse(text = code), envir = env)
+  env$df
+}
+
+# the codes seen for this variable ("T" is the unknown code), plus a real NA
+run_on(code, data.frame(Fast_E4 = c("0", "1", "T", NA)))
+```
+
+The codes `0` and `1` pass through unchanged, `T` is recoded through the mapping and a
+real `NA` becomes the missing code. Those are two different things on purpose:
+`mapping` handles codes that were *seen*, and `na_to` handles cells that are *empty*.
+
+Here are a few other rule types in the same way. A threshold flag:
+
+```{r compile-threshold}
+rule <- list(rule = "threshold_flag", input = "Age_E4", operator = "<", threshold = 25,
+             true_value = "1", false_value = "0")
+code <- compile_rule(rule, output = "AGE_lt_25_E4")
+cat(code)
+run_on(code, data.frame(Age_E4 = c(23, 50, NA)))
+```
+
+Look at the third row. Without further settings, a missing age gets the *false*
+value, because a missing value is not less than 25. Add `na_value` to the rule when a
+missing input should be given a value of its own, such as the missing code:
+
+```{r compile-threshold-na}
+rule$na_value <- "-9"
+run_on(compile_rule(rule, output = "AGE_lt_25_E4"), data.frame(Age_E4 = c(23, 50, NA)))
+```
+
+A set of cases, the first that holds being used:
+
+```{r compile-cases}
+rule <- list(rule = "case_when_generic",
+             cases = list(list(when = "Age_E4 >= 65", value = "2"),
+                          list(when = "Age_E4 >= 40", value = "1")),
+             `else` = "0")
+code <- compile_rule(rule, output = "Age_group")
+run_on(code, data.frame(Age_E4 = c(30, 50, 70)))
+```
+
+A unit conversion, and the two that fill in a whole column:
+
+```{r compile-others}
+cat(compile_rule(list(rule = "unit_convert", input = "GLU_E4", factor = 0.0555), output = "GLU_mmol"))
+cat(compile_rule(list(rule = "constant", value = "ARIC"), output = "Cohort"))
+cat(compile_rule(list(rule = "not_available_fill", type = "continuous"), output = "PBF_E4"))
+```
+
+## Rules in sequence
+
+One variable sometimes needs more than one step. The value in a rules file can then be
+a *list* of rules, applied in order. `compile_rule_entry()` compiles a whole entry,
+single or chained. In the ARIC rules, insulin is converted to the standard unit and
+then kept only for fasting participants who have no diabetes indicator:
+
+```{r chain}
+rules <- read_rules(hsgen_file("examples", "ARIC", "rules.yaml"))
+
+ins <- rules$exams[["4"]][["INS_E4"]]
+vapply(ins, `[[`, character(1), "rule")
+
+cat(compile_rule_entry(ins, output = "INS_E4"))
+```
+
+Each step reads the column the previous step left. No new rule type is needed for a
+multi-step variable, which keeps the library small.
+
+## Reading, checking and editing a rules file
+
+`read_rules()` reads and checks a rules file. `validate_rules()` returns the findings
+as `validate_mapping()` does, and does it by actually compiling every entry, so a rule
+that would fail at generation time is caught now.
+
+```{r rules-valid}
+names(rules$exams)                 # a rules file is keyed by exam
+length(rules$exams[["4"]])         # one entry per target variable
+
+validate_rules(rules)$valid
+```
+
+`compile_rules_for_exam()` compiles every entry for an exam at once:
+
+```{r rules-all}
+compiled <- compile_rules_for_exam(rules, exam = 4)
+length(compiled)
+names(compiled)[1:6]
+```
+
+One mistake that no check can catch is worth knowing before you write a rules file by
+hand. YAML reads an unquoted `N`, `Y`, `yes`, `no`, `on` or `off` as a *boolean*, so a
+mapping from the codes `N` and `Y` silently becomes a mapping from `FALSE` and `TRUE`:
+
+```{r yaml-trap}
+str(yaml::yaml.load('mapping: {N: "0", Y: "1", U: "-9"}')$mapping)      # N and Y became booleans
+str(yaml::yaml.load('mapping: {"N": "0", "Y": "1", U: "-9"}')$mapping)  # quoted: correct
+```
+
+The first version compiles without complaint, because `FALSE` and `TRUE` are
+perfectly good codes, and then never matches the data. Quote any code that is a
+YAML boolean, as the shipped ARIC rules do. Rules that are saved by `write_rules()`
+are quoted for you. The risk is in YAML that you type.
+
+Here is a copy with three mistakes: a missing mapping, an operator that does not exist
+and a condition that calls a function it is not allowed to:
+
+```{r rules-bad}
+bad_rules <- rules
+bad_rules$exams[["4"]]$Fast_E4$mapping <- NULL
+bad_rules$exams[["4"]]$AGE_lt_25_E4$operator <- "~"
+bad_rules$exams[["4"]]$FG_E4$conditions <- list('system("ls") == 1')
+
+check <- validate_rules(bad_rules)
+check$valid
+check$findings[, c("check_id", "column", "message")]
+```
+
+```{r rules-assert, error = TRUE}
+assert_valid_rules(bad_rules)
+```
+
+To change a rules file in R, `rules_get_entry()`, `rules_set_entry()` and
+`rules_remove_entry()` look up, add or replace, and delete one entry. An invalid rule
+cannot be stored:
+
+```{r rules-edit}
+mine <- rules_set_entry(NULL, exam = 4, name = "Sex",
+                        entry = list(rule = "recode_sex", input = "Sex",
+                                     mapping = list(M = "1", F = "2")))
+names(mine$exams[["4"]])
+rules_get_entry(mine, 4, "Sex")$mapping
+```
+
+```{r rules-edit-bad, error = TRUE}
+rules_set_entry(mine, 4, "Age_E4", list(rule = "no_such_rule"))
+```
+
+`write_rules()` saves the file, validating first. `preview_rule_entry_yaml()` takes the
+YAML text of a rule and gives back the code, or the error, and never stops with one.
+It is what the Rule editor tab uses for its live preview:
+
+```{r rules-preview}
+preview <- preview_rule_entry_yaml('rule: map_values
+input: Fast_E4
+mapping: {T: "-9"}
+na_to: "-9"', output = "Fast_E4")
+
+names(preview)
+cat(preview$code)
+```
+
+```{r rules-preview-bad}
+preview_rule_entry_yaml("rule: map_values\ninput: Fast_E4", output = "Fast_E4")$error
+```
+
+## Getting a first rule from the catalog
+
+For a coded variable you do not have to write the recoding from scratch.
+`propose_rule()` compares the codes *observed* in the data (from the catalog) with the
+codes the *target* variable allows, and proposes a `map_values` rule for the
+difference. `enum_codes_for_base()` supplies the observed codes (Vignette 2).
+
+```{r propose}
+propose_for <- function(final_name) {
+  row <- mapping[trimws(mapping$final_variable_name) == final_name, ][1, ]
+  observed <- enum_codes_for_base(row$variable_accession)
+  list(source = row$variable_name, observed = observed,
+       proposal = propose_rule(row, exam = 4, observed_codes = observed, definition = definition))
+}
+
+self_report <- propose_for("T2D_self_report_E4")
+self_report$observed
+str(self_report$proposal)
+```
+
+The source uses `N`, `Y` and `U`, and the target is coded `0` and `1`, so the engine
+proposes `N` to `0`, `Y` to `1` and everything else to the missing code. This is the
+common yes/no convention in dbGaP, and the proposal agrees with the hand-written
+rule in the shipped `rules.yaml`. It does the same for the treatment variable, where
+`Y` goes to the code meaning "medication, type not specified", and for the fasting
+variable, where only the odd code `T` needs a mapping.
+
+The engine only knows about yes/no conventions. For anything else it falls back to the
+missing code, which is rarely right. Here is a variable with codes `F` and `M`:
+
+```{r propose-bad}
+sex <- propose_for("Sex")
+sex$observed
+unlist(sex$proposal$mapping)
+```
+
+Both codes are sent to the missing code, which is not what you want for a sex
+variable. The shipped rule maps `M` to `1` and `F` to `2`. Treat a proposal as a
+**starting point to review**, never as a finished rule.
+
+One more thing to check. A proposal's `input` is the *source* variable name
+(`r self_report$proposal$input` above). In the shipped rules, the `input` is the
+*final* variable name, because a `dbgap_variable` column is renamed to its final name
+when it is extracted. Edit the `input` if your rule should read the renamed column.
+
+Proposals exist only for categorical targets that have a coding. A continuous target
+returns `NULL`, and so does a categorical one whose observed codes already match:
+
+```{r propose-null}
+row <- mapping[trimws(mapping$final_variable_name) == "HDL_E4", ][1, ]
+propose_rule(row, 4, enum_codes_for_base(row$variable_accession), definition)
+```
+
+## Why a rule can't run something dangerous
+
+Rules can contain conditions written as R expressions (`conditions`, `exclude_if`,
+`when`). Those are spliced into generated code, so they are checked first with
+`validate_expression()`. It is an **allow-list**: an expression may use only
+comparisons, `&`, `|`, `!`, arithmetic, `is.na()`, `c()`, `%in%` and parentheses, and
+only the column names you allow. Anything else is refused, without needing a list of
+everything dangerous:
+
+```{r expr}
+validate_expression("Fast_E4 == 1 & T2D_E4 %in% c(1, 2)",
+                    allowed_columns = c("Fast_E4", "T2D_E4"))$valid
+
+validate_expression('system("rm -rf /")')$error
+validate_expression("Fast_E4 == 1 & Unknown == 2", allowed_columns = "Fast_E4")$error
+```
+
+Fields that are names rather than expressions (`input`, `output`, `inputs`) are checked
+to be valid R names. Because of these checks, a rules file can be validated and its
+code read before anything runs: an expression that is not on the allow-list is rejected
+at validation instead of being written into a script.
+
+# Summary
+
+| Task | Function |
+|---|---|
+| Read a mapping file | `parse_mapping_csv()`, `infer_category_from_filename()` |
+| Start a mapping | `generate_blank_mapping_template()`, `write_blank_mapping_template()` |
+| Check a mapping | `validate_mapping()`, `summarize_findings()` |
+| See what is covered | `coverage_status_for_exam()`, `coverage_matrix()` |
+| Draft rows from the catalog | `mapping_row_from_detail()`, `derived_mapping_rows()` |
+| Work with category slices | `mapping_slice_key()`, `core_mapping_rows()`, `compose_mapping_entry()`, `mapping_entry_insert_row()` |
+| Compile rules | `compile_rule()`, `compile_rule_entry()`, `compile_rules_for_exam()` |
+| Read, check, edit rules | `read_rules()`, `validate_rules()`, `write_rules()`, `rules_get_entry()`, `rules_set_entry()`, `rules_remove_entry()`, `preview_rule_entry_yaml()` |
+| Propose a recoding | `propose_rule()`, `propose_map_values_rule()`, `enum_codes_for_base()` |
+| Check an expression | `validate_expression()` |
+
+In the app these are the **Mapping upload**, **Gap filler**, **Mapping review**,
+**Rule editor** and **Coverage report** tabs.
+
+The next vignette, *Generating the Rmd scripts*, takes the project configuration, the
+definition, the mappings and the rules built up here and turns them into the
+extraction and cleaning scripts.
+
+# Session information
+
+```{r session-info}
+sessionInfo()
+```

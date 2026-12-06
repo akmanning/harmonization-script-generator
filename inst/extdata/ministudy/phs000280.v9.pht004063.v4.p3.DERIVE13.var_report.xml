@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="varreports_v3.xsl"?>
+<data_table name="DERIVE13" dataset_id="pht004063.v4" study_name="Atherosclerosis Risk in Communities (ARIC) Cohort" study_id="phs000280.v9" participant_set="3" date_created="2025/09/22">
+  <description/>
+  <variable id="phv00204812.v4.p3" var_name="SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>De-identified ARIC subject ID [Cohort Visit Derived Variables. Visit 1]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>7030</male>
+          <female>8606</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="15636" nulls="0"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00204812.v4.p3.c1" var_name="SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>De-identified ARIC subject ID [Cohort Visit Derived Variables. Visit 1]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>6877</male>
+          <female>8252</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="15129" nulls="0"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00204812.v4.p3.c2" var_name="SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>De-identified ARIC subject ID [Cohort Visit Derived Variables. Visit 1]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>153</male>
+          <female>354</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="507" nulls="0"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00549754.v1.p3" var_name="VISIT" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Visit [Cohort Visit Derived Variables. Visit 1]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>7030</male>
+          <female>8606</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="15636" nulls="0" mean_count="15636" median_count="15636" min_count="15636" max_count="15636"/>
+        <enum code="V1" count="15636">Visit 1</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00549754.v1.p3.c1" var_name="VISIT" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Visit [Cohort Visit Derived Variables. Visit 1]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>6877</male>
+          <female>8252</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="15129" nulls="0" mean_count="15129" median_count="15129" min_count="15129" max_count="15129"/>
+        <enum code="V1" count="15129">Visit 1</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00549754.v1.p3.c2" var_name="VISIT" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Visit [Cohort Visit Derived Variables. Visit 1]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>153</male>
+          <female>354</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="507" nulls="0" mean_count="507" median_count="507" min_count="507" max_count="507"/>
+        <enum code="V1" count="507">Visit 1</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00204694.v3.p3" var_name="ASPIRINCODE01" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Used aspirin-containing analgesics (at visit 1) in last 2 weeks (0=no, 1=yes), based on 2004 Med code [Cohort Visit Derived Variables. Visit 1]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>6960</male>
+          <female>8542</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="15502" nulls="134" mean_count="7751" sd="769.3" median_count="7751" min_count="7207" max_count="8295"/>
+        <enum code="0" count="8295">No</enum>
+        <enum code="1" count="7207">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00204694.v3.p3.c1" var_name="ASPIRINCODE01" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Used aspirin-containing analgesics (at visit 1) in last 2 weeks (0=no, 1=yes), based on 2004 Med code [Cohort Visit Derived Variables. Visit 1]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>6809</male>
+          <female>8191</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="15000" nulls="129" mean_count="7500" sd="695.8" median_count="7500" min_count="7008" max_count="7992"/>
+        <enum code="0" count="7992">No</enum>
+        <enum code="1" count="7008">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00204694.v3.p3.c2" var_name="ASPIRINCODE01" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Used aspirin-containing analgesics (at visit 1) in last 2 weeks (0=no, 1=yes), based on 2004 Med code [Cohort Visit Derived Variables. Visit 1]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>151</male>
+          <female>351</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="502" nulls="5" mean_count="251" sd="73.54" median_count="251" min_count="199" max_count="303"/>
+        <enum code="0" count="303">No</enum>
+        <enum code="1" count="199">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00204695.v3.p3" var_name="STATINCODE01" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Statin use in the past 2 weeks based on 2004 medication codes [Cohort Visit Derived Variables. Visit 1]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>6965</male>
+          <female>8552</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="15517" nulls="119" mean_count="7759" sd="10849" median_count="7759" min_count="87" max_count="15430"/>
+        <enum code="0" count="15430">No statin medication found</enum>
+        <enum code="1" count="87">Statin medication found</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00204695.v3.p3.c1" var_name="STATINCODE01" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Statin use in the past 2 weeks based on 2004 medication codes [Cohort Visit Derived Variables. Visit 1]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>6814</male>
+          <female>8201</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="15015" nulls="114" mean_count="7508" sd="10497" median_count="7508" min_count="85" max_count="14930"/>
+        <enum code="0" count="14930">No statin medication found</enum>
+        <enum code="1" count="85">Statin medication found</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00204695.v3.p3.c2" var_name="STATINCODE01" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Statin use in the past 2 weeks based on 2004 medication codes [Cohort Visit Derived Variables. Visit 1]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>151</male>
+          <female>351</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="502" nulls="5" mean_count="251" sd="352.1" median_count="251" min_count="2" max_count="500"/>
+        <enum code="0" count="500">No statin medication found</enum>
+        <enum code="1" count="2">Statin medication found</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00204753.v3.p3" var_name="DIABTS03" calculated_type="enum_integer" units="mg/dL" reported_type="encoded value">
+    <description>Diabetes - lower cut point 126 [mg/dL] [Cohort Visit Derived Variables. Visit 1]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>6993</male>
+          <female>8529</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="15522" nulls="114" mean_count="5174" sd="7381" median_count="1859" min_count="32" max_count="13631"/>
+        <enum code="0" count="13631">Diabetes=No</enum>
+        <enum code="1" count="1859">Diabetes=Yes</enum>
+        <enum code="T" count="32">Diabetes=Missing</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00204753.v3.p3.c1" var_name="DIABTS03" calculated_type="enum_integer" units="mg/dL" reported_type="encoded value">
+    <description>Diabetes - lower cut point 126 [mg/dL] [Cohort Visit Derived Variables. Visit 1]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>6842</male>
+          <female>8184</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="15026" nulls="103" mean_count="5009" sd="7129" median_count="1819" min_count="31" max_count="13176"/>
+        <enum code="0" count="13176">Diabetes=No</enum>
+        <enum code="1" count="1819">Diabetes=Yes</enum>
+        <enum code="T" count="31">Diabetes=Missing</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00204753.v3.p3.c2" var_name="DIABTS03" calculated_type="enum_integer" units="mg/dL" reported_type="encoded value">
+    <description>Diabetes - lower cut point 126 [mg/dL] [Cohort Visit Derived Variables. Visit 1]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>151</male>
+          <female>345</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="496" nulls="11" mean_count="165.3" sd="251.6" median_count="40" min_count="1" max_count="455"/>
+        <enum code="0" count="455">Diabetes=No</enum>
+        <enum code="1" count="40">Diabetes=Yes</enum>
+        <enum code="T" count="1">Diabetes=Missing</enum>
+      </stats>
+    </total>
+  </variable>
+</data_table>

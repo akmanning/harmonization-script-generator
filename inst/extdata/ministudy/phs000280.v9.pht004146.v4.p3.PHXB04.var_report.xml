@@ -1,0 +1,362 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="varreports_v3.xsl"?>
+<data_table name="PHXB04" dataset_id="pht004146.v4" study_name="Atherosclerosis Risk in Communities (ARIC) Cohort" study_id="phs000280.v9" participant_set="3" date_created="2025/09/22">
+  <description/>
+  <variable id="phv00209097.v4.p3" var_name="SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>De-identified ARIC participant ID [Personal History Form, PHXB04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5103</male>
+          <female>6422</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11525" nulls="0"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00209097.v4.p3.c1" var_name="SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>De-identified ARIC participant ID [Personal History Form, PHXB04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4964</male>
+          <female>6109</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11073" nulls="0"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00209097.v4.p3.c2" var_name="SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>De-identified ARIC participant ID [Personal History Form, PHXB04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>139</male>
+          <female>313</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="452" nulls="0"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00550023.v1.p3" var_name="VISIT" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Visit [Personal History Form, PHXB04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5103</male>
+          <female>6422</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11525" nulls="0" mean_count="11525" median_count="11525" min_count="11525" max_count="11525"/>
+        <enum code="V4" count="11525">Visit 4</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00550023.v1.p3.c1" var_name="VISIT" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Visit [Personal History Form, PHXB04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4964</male>
+          <female>6109</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11073" nulls="0" mean_count="11073" median_count="11073" min_count="11073" max_count="11073"/>
+        <enum code="V4" count="11073">Visit 4</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00550023.v1.p3.c2" var_name="VISIT" calculated_type="enum_integer" reported_type="encoded value">
+    <description>Visit [Personal History Form, PHXB04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>139</male>
+          <female>313</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="452" nulls="0" mean_count="452" median_count="452" min_count="452" max_count="452"/>
+        <enum code="V4" count="452">Visit 4</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00209050.v3.p3" var_name="PHXB1A" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Medical care]. Please tell me if you usually go to one or more of the following sources of medical care when you want help with a health problem. By a 'health problem' I mean an illness, a medical question or concern, or a need for a test or treatment. Private physician. Q1a [Personal History Form, PHXB04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5053</male>
+          <female>6365</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11418" nulls="107" mean_count="5709" sd="5448" median_count="5709" min_count="1857" max_count="9561"/>
+        <enum code="Y" count="9561">Yes</enum>
+        <enum code="N" count="1857">No</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00209050.v3.p3.c1" var_name="PHXB1A" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Medical care]. Please tell me if you usually go to one or more of the following sources of medical care when you want help with a health problem. By a 'health problem' I mean an illness, a medical question or concern, or a need for a test or treatment. Private physician. Q1a [Personal History Form, PHXB04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4916</male>
+          <female>6057</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="10973" nulls="100" mean_count="5487" sd="5247" median_count="5487" min_count="1776" max_count="9197"/>
+        <enum code="Y" count="9197">Yes</enum>
+        <enum code="N" count="1776">No</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00209050.v3.p3.c2" var_name="PHXB1A" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Medical care]. Please tell me if you usually go to one or more of the following sources of medical care when you want help with a health problem. By a 'health problem' I mean an illness, a medical question or concern, or a need for a test or treatment. Private physician. Q1a [Personal History Form, PHXB04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>137</male>
+          <female>308</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="445" nulls="7" mean_count="222.5" sd="200.1" median_count="222.5" min_count="81" max_count="364"/>
+        <enum code="Y" count="364">Yes</enum>
+        <enum code="N" count="81">No</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00209051.v3.p3" var_name="PHXB1B" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Medical care]. Please tell me if you usually go to one or more of the following sources of medical care when you want help with a health problem. By a 'health problem' I mean an illness, a medical question or concern, or a need for a test or treatment. HMO. Q1b [Personal History Form, PHXB04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5051</male>
+          <female>6362</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11413" nulls="112" mean_count="5707" sd="4464" median_count="5707" min_count="2550" max_count="8863"/>
+        <enum code="N" count="8863">No</enum>
+        <enum code="Y" count="2550">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00209051.v3.p3.c1" var_name="PHXB1B" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Medical care]. Please tell me if you usually go to one or more of the following sources of medical care when you want help with a health problem. By a 'health problem' I mean an illness, a medical question or concern, or a need for a test or treatment. HMO. Q1b [Personal History Form, PHXB04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4914</male>
+          <female>6054</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="10968" nulls="105" mean_count="5484" sd="4253" median_count="5484" min_count="2477" max_count="8491"/>
+        <enum code="N" count="8491">No</enum>
+        <enum code="Y" count="2477">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00209051.v3.p3.c2" var_name="PHXB1B" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Medical care]. Please tell me if you usually go to one or more of the following sources of medical care when you want help with a health problem. By a 'health problem' I mean an illness, a medical question or concern, or a need for a test or treatment. HMO. Q1b [Personal History Form, PHXB04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>137</male>
+          <female>308</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="445" nulls="7" mean_count="222.5" sd="211.4" median_count="222.5" min_count="73" max_count="372"/>
+        <enum code="N" count="372">No</enum>
+        <enum code="Y" count="73">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00209065.v3.p3" var_name="PHXB6C" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Medical care]. Has a doctor ever said you had any of the following? Diabetes (sugar in the blood). Q6c [Personal History Form, PHXB04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5054</male>
+          <female>6365</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11419" nulls="106" mean_count="3806" sd="5487" median_count="1313" min_count="9" max_count="10097"/>
+        <enum code="N" count="10097">No</enum>
+        <enum code="Y" count="1313">Yes</enum>
+        <enum code="U" count="9">Unknown</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00209065.v3.p3.c1" var_name="PHXB6C" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Medical care]. Has a doctor ever said you had any of the following? Diabetes (sugar in the blood). Q6c [Personal History Form, PHXB04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4917</male>
+          <female>6057</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="10974" nulls="99" mean_count="3658" sd="5264" median_count="1274" min_count="8" max_count="9692"/>
+        <enum code="N" count="9692">No</enum>
+        <enum code="Y" count="1274">Yes</enum>
+        <enum code="U" count="8">Unknown</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00209065.v3.p3.c2" var_name="PHXB6C" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Medical care]. Has a doctor ever said you had any of the following? Diabetes (sugar in the blood). Q6c [Personal History Form, PHXB04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>137</male>
+          <female>308</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="445" nulls="7" mean_count="148.3" sd="223.1" median_count="39" min_count="1" max_count="405"/>
+        <enum code="N" count="405">No</enum>
+        <enum code="Y" count="39">Yes</enum>
+        <enum code="U" count="1">Unknown</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00209068.v3.p3" var_name="PHXB6F" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Medical care]. Has a doctor ever said you had any of the following? Cancer. Q6f [Personal History Form, PHXB04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5054</male>
+          <female>6364</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11418" nulls="107" mean_count="3806" sd="5557" median_count="1227" min_count="7" max_count="10184"/>
+        <enum code="N" count="10184">No</enum>
+        <enum code="Y" count="1227">Yes</enum>
+        <enum code="U" count="7">Unknown</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00209068.v3.p3.c1" var_name="PHXB6F" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Medical care]. Has a doctor ever said you had any of the following? Cancer. Q6f [Personal History Form, PHXB04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4917</male>
+          <female>6056</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="10973" nulls="100" mean_count="3658" sd="5329" median_count="1196" min_count="5" max_count="9772"/>
+        <enum code="N" count="9772">No</enum>
+        <enum code="Y" count="1196">Yes</enum>
+        <enum code="U" count="5">Unknown</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00209068.v3.p3.c2" var_name="PHXB6F" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Medical care]. Has a doctor ever said you had any of the following? Cancer. Q6f [Personal History Form, PHXB04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>137</male>
+          <female>308</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="445" nulls="7" mean_count="148.3" sd="228.8" median_count="31" min_count="2" max_count="412"/>
+        <enum code="N" count="412">No</enum>
+        <enum code="Y" count="31">Yes</enum>
+        <enum code="U" count="2">Unknown</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00209069.v3.p3" var_name="PHXB6G" calculated_type="string" reported_type="string">
+    <description>[Medical care]. Can you tell me in what part of the body the cancer was located? Q6g [Personal History Form, PHXB04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>548</male>
+          <female>679</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="1227" nulls="10298" mean_count="3.764" sd="13.53" median_count="1" min_count="1" max_count="144" distinct_vals="326"/>
+        <example count="144">PROSTATE</example>
+        <example count="137">BREAST</example>
+        <example count="82">COLON</example>
+        <example count="79">SKIN</example>
+        <example count="63">UTERUS</example>
+        <example count="42">LEFT BREAST</example>
+        <example count="41">BLADDER</example>
+        <example count="36">RIGHT BREAST</example>
+        <example count="26">CERVIX</example>
+        <example count="14">LUNG</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00209069.v3.p3.c1" var_name="PHXB6G" calculated_type="string" reported_type="string">
+    <description>[Medical care]. Can you tell me in what part of the body the cancer was located? Q6g [Personal History Form, PHXB04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>535</male>
+          <female>661</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="1196" nulls="9877" mean_count="3.749" sd="13.34" median_count="1" min_count="1" max_count="138" distinct_vals="319"/>
+        <example count="138">PROSTATE</example>
+        <example count="136">BREAST</example>
+        <example count="79">COLON</example>
+        <example count="78">SKIN</example>
+        <example count="63">UTERUS</example>
+        <example count="40">BLADDER</example>
+        <example count="40">LEFT BREAST</example>
+        <example count="35">RIGHT BREAST</example>
+        <example count="26">CERVIX</example>
+        <example count="14">LUNG</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00209069.v3.p3.c2" var_name="PHXB6G" calculated_type="string" reported_type="string">
+    <description>[Medical care]. Can you tell me in what part of the body the cancer was located? Q6g [Personal History Form, PHXB04. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>13</male>
+          <female>18</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="31" nulls="421"/>
+        <example count="6">PROSTATE</example>
+        <example count="3">COLON</example>
+        <example count="2">LEFT BREAST</example>
+        <example count="1">STOMACH</example>
+        <example count="1">BLADDER</example>
+        <example count="1">UTERINE/BREAST</example>
+        <example count="1">LFT BREAST/LYMP</example>
+        <example count="1">BREAST - LEFT</example>
+        <example count="1">RIGHT BREAST</example>
+        <example count="1">UTERUS,RT OVARY</example>
+      </stats>
+    </total>
+  </variable>
+</data_table>

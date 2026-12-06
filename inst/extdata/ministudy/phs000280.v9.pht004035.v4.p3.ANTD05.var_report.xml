@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="varreports_v3.xsl"?>
+<data_table name="ANTD05" dataset_id="pht004035.v4" study_name="Atherosclerosis Risk in Communities (ARIC) Cohort" study_id="phs000280.v9" participant_set="3" date_created="2025/09/22">
+  <description/>
+  <variable id="phv00203194.v4.p3" var_name="SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>De-identified ARIC participant ID [Anthropometry Form, ANTD. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5103</male>
+          <female>6422</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11525" nulls="0"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00203194.v4.p3.c1" var_name="SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>De-identified ARIC participant ID [Anthropometry Form, ANTD. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4964</male>
+          <female>6109</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11073" nulls="0"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00203194.v4.p3.c2" var_name="SUBJECT_ID" calculated_type="string" reported_type="string">
+    <description>De-identified ARIC participant ID [Anthropometry Form, ANTD. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>139</male>
+          <female>313</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="452" nulls="0"/>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00549679.v1.p3" var_name="VISIT" calculated_type="string" reported_type="">
+    <description>Visit [V4] [Anthropometry Form, ANTD. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5103</male>
+          <female>6422</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11525" nulls="0"/>
+        <enum count="11525">V4</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00549679.v1.p3.c1" var_name="VISIT" calculated_type="string" reported_type="">
+    <description>Visit [V4] [Anthropometry Form, ANTD. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4964</male>
+          <female>6109</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11073" nulls="0"/>
+        <enum count="11073">V4</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00549679.v1.p3.c2" var_name="VISIT" calculated_type="string" reported_type="">
+    <description>Visit [V4] [Anthropometry Form, ANTD. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>139</male>
+          <female>313</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="452" nulls="0"/>
+        <enum count="452">V4</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00510488.v2.p3" var_name="ANTD4" calculated_type="string" reported_type="encoded value">
+    <description>Gender of participant [Anthropometry Form, ANTD. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5089</male>
+          <female>6408</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11497" nulls="28"/>
+        <enum code="F" count="6408">Female</enum>
+        <enum code="M" count="5088">Male</enum>
+        <enum count="1">3</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00510488.v2.p3.c1" var_name="ANTD4" calculated_type="string" reported_type="encoded value">
+    <description>Gender of participant [Anthropometry Form, ANTD. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4951</male>
+          <female>6095</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11046" nulls="27"/>
+        <enum code="F" count="6095">Female</enum>
+        <enum code="M" count="4950">Male</enum>
+        <enum count="1">3</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00510488.v2.p3.c2" var_name="ANTD4" calculated_type="string" reported_type="encoded value">
+    <description>Gender of participant [Anthropometry Form, ANTD. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>138</male>
+          <female>313</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="451" nulls="1" mean_count="225.5" sd="123.7" median_count="225.5" min_count="138" max_count="313"/>
+        <enum code="F" count="313">Female</enum>
+        <enum code="M" count="138">Male</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00203182.v3.p3" var_name="ANTD5A" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Technician assessment of hair loss]. Participant agrees to participate? Q5a [Anthropometry Form, ANTD. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5090</male>
+          <female>1</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="5091" nulls="6434" mean_count="2546" sd="3589" median_count="2546" min_count="8" max_count="5083"/>
+        <enum code="Y" count="5083">Yes</enum>
+        <enum code="N" count="8">No</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00203182.v3.p3.c1" var_name="ANTD5A" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Technician assessment of hair loss]. Participant agrees to participate? Q5a [Anthropometry Form, ANTD. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4952</male>
+          <female>1</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="4953" nulls="6120" mean_count="2477" sd="3491" median_count="2477" min_count="8" max_count="4945"/>
+        <enum code="Y" count="4945">Yes</enum>
+        <enum code="N" count="8">No</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00203182.v3.p3.c2" var_name="ANTD5A" calculated_type="enum_integer" reported_type="encoded value">
+    <description>[Technician assessment of hair loss]. Participant agrees to participate? Q5a [Anthropometry Form, ANTD. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>138</male>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="138" nulls="314"/>
+        <enum code="Y" count="138">Yes</enum>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00203188.v3.p3" var_name="ANTD3A" calculated_type="integer" units="cm" reported_type="string">
+    <description>[Body size]. Waist girth (to the nearest cm, rounding down). Q3a [Anthropometry Form, ANTD. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5085</male>
+          <female>6408</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11493" nulls="32" mean="102" sd="14.5" median="101" min="51" max="169"/>
+        <example count="382">103</example>
+        <example count="358">94</example>
+        <example count="355">99</example>
+        <example count="355">101</example>
+        <example count="354">98</example>
+        <example count="349">97</example>
+        <example count="336">104</example>
+        <example count="334">96</example>
+        <example count="328">95</example>
+        <example count="326">100</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00203188.v3.p3.c1" var_name="ANTD3A" calculated_type="integer" units="cm" reported_type="string">
+    <description>[Body size]. Waist girth (to the nearest cm, rounding down). Q3a [Anthropometry Form, ANTD. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4947</male>
+          <female>6095</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11042" nulls="31" mean="102" sd="14.5" median="101" min="51" max="169"/>
+        <example count="369">103</example>
+        <example count="346">94</example>
+        <example count="345">99</example>
+        <example count="343">101</example>
+        <example count="334">98</example>
+        <example count="333">97</example>
+        <example count="325">104</example>
+        <example count="320">95</example>
+        <example count="318">100</example>
+        <example count="317">96</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00203188.v3.p3.c2" var_name="ANTD3A" calculated_type="integer" units="cm" reported_type="string">
+    <description>[Body size]. Waist girth (to the nearest cm, rounding down). Q3a [Anthropometry Form, ANTD. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>138</male>
+          <female>313</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="451" nulls="1" mean="101.6" sd="14.49" median="101" min="61" max="152"/>
+        <example count="20">98</example>
+        <example count="20">105</example>
+        <example count="17">107</example>
+        <example count="17">96</example>
+        <example count="16">97</example>
+        <example count="15">108</example>
+        <example count="13">92</example>
+        <example count="13">103</example>
+        <example count="13">110</example>
+        <example count="12">91</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00203189.v3.p3" var_name="ANTD3B" calculated_type="integer" units="cm" reported_type="string">
+    <description>[Height and weight].  Hip girth (to the nearest cm, rounding down). Q3b [Anthropometry Form, ANTD. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>5086</male>
+          <female>6408</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11494" nulls="31" mean="107.4" sd="11.69" median="105" min="51" max="252"/>
+        <example count="538">102</example>
+        <example count="534">104</example>
+        <example count="514">103</example>
+        <example count="513">101</example>
+        <example count="491">105</example>
+        <example count="478">100</example>
+        <example count="473">107</example>
+        <example count="467">106</example>
+        <example count="451">99</example>
+        <example count="438">98</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00203189.v3.p3.c1" var_name="ANTD3B" calculated_type="integer" units="cm" reported_type="string">
+    <description>[Height and weight].  Hip girth (to the nearest cm, rounding down). Q3b [Anthropometry Form, ANTD. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>4948</male>
+          <female>6095</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="11043" nulls="30" mean="107.3" sd="11.68" median="105" min="51" max="252"/>
+        <example count="518">102</example>
+        <example count="514">104</example>
+        <example count="501">101</example>
+        <example count="494">103</example>
+        <example count="471">105</example>
+        <example count="455">107</example>
+        <example count="450">100</example>
+        <example count="447">106</example>
+        <example count="437">99</example>
+        <example count="419">98</example>
+      </stats>
+    </total>
+  </variable>
+  <variable id="phv00203189.v3.p3.c2" var_name="ANTD3B" calculated_type="integer" units="cm" reported_type="string">
+    <description>[Height and weight].  Hip girth (to the nearest cm, rounding down). Q3b [Anthropometry Form, ANTD. Visit 4]</description>
+    <total>
+      <subject_profile>
+        <sex>
+          <male>138</male>
+          <female>313</female>
+        </sex>
+      </subject_profile>
+      <stats>
+        <stat n="451" nulls="1" mean="108.1" sd="11.97" median="106" min="53" max="152"/>
+        <example count="28">100</example>
+        <example count="20">103</example>
+        <example count="20">104</example>
+        <example count="20">102</example>
+        <example count="20">105</example>
+        <example count="20">106</example>
+        <example count="19">98</example>
+        <example count="18">107</example>
+        <example count="16">112</example>
+        <example count="15">108</example>
+      </stats>
+    </total>
+  </variable>
+</data_table>

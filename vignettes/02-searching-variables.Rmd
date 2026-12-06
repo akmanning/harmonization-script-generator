@@ -233,7 +233,7 @@ The observed counts show how common each code is. In this case code `T` marks
 participants whose fasting status could not be determined, and a harmonization
 target often wants such codes recoded to missing. Seeing how many participants
 carry each code helps you judge that, when you write a recoding rule
-(Vignette 7).
+(Vignette 5).
 
 ## A dictionary-only variable
 
@@ -322,7 +322,7 @@ pick <- bmi[1, ]
 pick[, c("dataset_accession", "dataset_name", "phv_id", "var_name", "description")]
 ```
 
-The Gap Filler (Vignette 6) turns a selection like this into a draft mapping row
+The Gap Filler (also Vignette 5) turns a selection like this into a draft mapping row
 for you.
 
 # Summary

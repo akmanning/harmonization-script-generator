@@ -88,10 +88,10 @@ an R function and as a tab of the Shiny app, so you can work in either one
 | 2 | Search the catalog for variables | (used in tabs 3 to 5) | `search_variables()`, `get_variable_detail()` | 2 |
 | 3 | Describe the project | 2. Project setup | `read_project_config()`, `assemble_project_config()` | **0** (below) |
 | 4 | Choose or edit the harmonization target | 3. Target editor | `read_definition()`, `compose_definitions()` | 3, 4 |
-| 5 | Map source variables to target variables, fill gaps, validate | 4. Mapping upload, 5. Gap filler, 6. Mapping review | `parse_mapping_csv()`, `validate_mapping()` | 5, 6 |
-| 6 | Define the cleaning rules | 7. Rule editor | `read_rules()`, `compile_rule()` | 7 |
-| 7 | Generate the scripts | 8. Generate | `generate_scripts()` | **0** (below), 8 |
-| 8 | Check coverage across exams | 9. Coverage report | `coverage_matrix()` | 6 |
+| 5 | Map source variables to target variables, fill gaps, validate | 4. Mapping upload, 5. Gap filler, 6. Mapping review | `parse_mapping_csv()`, `validate_mapping()` | 5 |
+| 6 | Define the cleaning rules | 7. Rule editor | `read_rules()`, `compile_rule()` | 5 |
+| 7 | Generate the scripts | 8. Generate | `generate_scripts()` | **0** (below), 6 |
+| 8 | Check coverage across exams | 9. Coverage report | `coverage_matrix()` | 5 |
 | 9 | Knit the generated scripts on Terra: extraction, then cleaning | (outside the app) | | **0** (below) |
 
 Steps 1 to 8 use metadata only. The data is read in step 9, by scripts that you
@@ -708,15 +708,13 @@ your own files or bucket.
 | **2. Searching variables and inspecting detail** | search the catalog and read a variable's codings and statistics |
 | **3. Harmonization definitions** | read, validate, edit and write definitions, and convert to and from CSV |
 | **4. The category library and study definitions** | compose category definitions into a study definition |
-| **5. Mapping CSVs** | parse, template and validate per-exam mapping files |
-| **6. The Gap Filler and coverage** | find unmapped variables, draft mapping rows and check coverage |
-| **7. The cleaning rule library** | write and compile each rule type, and get rule proposals |
-| **8. Generating the scripts** | build the script models, data dictionaries and fixtures behind `generate_scripts()` |
+| **5. Mapping, gap filling and cleaning rules** | parse, template and validate mapping files, find and fill gaps, check coverage, and write and compile the cleaning rules |
+| **6. Generating the Rmd scripts** | build the extraction and cleaning scripts, data dictionaries and fixtures behind `generate_scripts()` |
 
-Vignettes 1 to 8 are still being written. Until they are, the walkthroughs in the
-repository's `docs/` folder (`MILESTONE_1_INGESTION.md` through
-`MILESTONE_5_GENERATION.md`) cover the same ground in more detail, and
-`docs/SPEC.md` is the authoritative specification.
+Vignette 6 is still being written. The walkthroughs in the repository's `docs/`
+folder (`MILESTONE_1_INGESTION.md` through `MILESTONE_5_GENERATION.md`, and
+`MILESTONE_13_PICSURE.md` for the PIC-SURE source) cover the same ground in more
+detail, and `docs/SPEC.md` is the authoritative specification.
 
 # Session information
 
