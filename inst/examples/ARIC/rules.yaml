@@ -24,7 +24,7 @@ exams:
     T2D_self_report_E4:
       rule: map_values
       input: T2D_self_report_E4
-      mapping: {N: "0", Y: "1", U: "-9"}
+      mapping: {"N": "0", "Y": "1", U: "-9"}
       na_to: "-9"
       note: Source PHXB6C (doctor ever said diabetes); N/Y/U per ARIC PHXB04 convention
 
@@ -37,7 +37,7 @@ exams:
     T2D_treatment_E4:
       rule: map_values
       input: T2D_treatment_E4
-      mapping: {N: "0", Y: "4"}
+      mapping: {"N": "0", "Y": "4"}
       na_to: "-9"
       note: Source MSRD24G; yes -> category 4 (medication, type unspecified)
 
