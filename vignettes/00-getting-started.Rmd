@@ -710,6 +710,7 @@ your own files or bucket.
 | **4. The category library and study definitions** | compose category definitions into a study definition |
 | **5. Mapping, gap filling and cleaning rules** | parse, template and validate mapping files, find and fill gaps, check coverage, and write and compile the cleaning rules |
 | **6. Generating the Rmd scripts** | build the extraction and cleaning scripts, data dictionaries and fixtures behind `generate_scripts()` |
+| **7. Sharing mapping decisions through a git registry** | record mapping decisions once, review them as pull requests, and reuse them across projects with `register_decision()` and `get_decision()` |
 
 Vignette 6 is still being written. The walkthroughs in the repository's `docs/`
 folder (`MILESTONE_1_INGESTION.md` through `MILESTONE_5_GENERATION.md`, and

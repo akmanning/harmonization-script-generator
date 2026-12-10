@@ -1,0 +1,511 @@
+---
+title: "7. Sharing mapping decisions through a git registry"
+subtitle: "Recording which variable feeds which target once, and reusing it across projects, exams and people"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{7. Sharing mapping decisions through a git registry}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+
+# Use the installed package if there is one; otherwise load the source
+# checkout (this vignette lives in <repo>/vignettes/).
+if (file.exists("../DESCRIPTION") && requireNamespace("pkgload", quietly = TRUE)) {
+  pkgload::load_all("..", quiet = TRUE)
+} else {
+  library(hsgen)
+}
+
+# Keep this vignette's catalog and download cache out of your real ones
+# (see Vignette 1).
+Sys.setenv(HSGEN_APP_DATA = file.path(tempdir(), "hsgen_app_data"))
+```
+
+Vignette 5 showed how a mapping file says *where each target variable comes from*.
+Every row in it is a small decision: in dataset X, variable Y is the source of target
+variable Z. Someone had to look at the variable descriptions, compare candidates and
+choose. The next analyst on the same cohort, or the same analyst on the next exam, or a
+colleague harmonizing the same target in a different project, would otherwise make
+the same decision again, and might make it differently.
+
+The **decision registry** is a way to make each decision once and share it. It is a
+git repository of plain CSV files that your team keeps, reviews and versions like code.
+This vignette covers:
+
+* what a registry is and what is in it,
+* how to record decisions, and send them for review,
+* how to look a decision up, from GitHub or from a local copy,
+* how to reuse a decision in a mapping, and
+* how to keep a registry healthy.
+
+Like the rest of the app, a registry is metadata only. It holds accessions, variable
+names and descriptions, and never subject-level data.
+
+# Setup
+
+The examples use the ARIC reference project and the small real catalog (`ministudy`)
+that ship with the package, as in Vignette 5. The registry in this vignette is built in
+a temporary folder, so nothing here touches a real registry.
+
+```{r setup-data}
+hsgen_file <- function(...) {
+  p <- system.file(..., package = "hsgen")
+  if (nzchar(p)) p else file.path("../inst", ...)
+}
+
+# a catalog to check mappings against (Vignette 1)
+invisible(local_fetch_and_ingest(hsgen_file("extdata", "ministudy"), "phs000280.v9.p3"))
+
+config     <- read_project_config(hsgen_file("examples", "ARIC", "config.yaml"))
+mapping_file <- hsgen_file("examples", "ARIC", "ARIC_Exam_4_dbGaP_variables_revised_AUG2026.csv")
+mapping    <- parse_mapping_csv(mapping_file)$data
+
+library_dir <- hsgen_file("harmonizations", "categories")
+category_files <- list.files(library_dir, pattern = "\\.yaml$", full.names = TRUE)
+category_files <- category_files[!grepl("_v2", category_files)]
+study_def <- compose_definitions(as.list(category_files), name = "ARIC_Study", version = "1")
+```
+
+# What a registry is
+
+A registry is an ordinary git repository, usually on GitHub, with one CSV file per
+dbGaP dataset:
+
+```text
+decisions/
+  phs000280/
+    pht004063.csv
+    pht004064.csv
+  phs000007/
+    ...
+```
+
+Three design choices follow from how mapping work actually goes.
+
+**One file per dataset, named by the unversioned ids.** dbGaP re-releases datasets as
+new versions (`pht004063.v4.p3`, then `.v5.p3`), but the variable you chose in an earlier
+release is usually still the right one. The path therefore drops the version suffix, so a
+decision survives a version bump. `decision_registry_path()` builds the path for you:
+
+```{r path}
+decision_registry_path("phs000280.v9.p3", "pht004063.v4.p3")
+decision_registry_path("phs000280", "pht004063")
+```
+
+Datasets are separate files, so two people deciding about different datasets never edit
+the same file and rarely conflict in git.
+
+**A decision is a mapping row.** The columns of a registry file are the 15 columns of a
+mapping file (Vignette 5), plus seven columns of provenance:
+
+```{r columns}
+DECISION_REGISTRY_COLUMNS
+```
+
+Because the mapping columns are unchanged, a decision *is* a mapping row. It can go
+straight into a mapping file, and a mapping row can go straight into the registry.
+
+| Provenance column | Meaning |
+|---|---|
+| `decision_id` | an id made for you: `<phs>:<pht>:<variable>:<final variable>` |
+| `harmonization`, `definition_version` | which target this decision serves, for example `topmed_prediabetes` and `1.7` |
+| `status` | where the decision is in review (see below) |
+| `decided_by`, `decided_on` | who decided it, and when |
+| `rationale` | why: the part that a bare mapping row doesn't keep |
+
+**A decision is keyed by the source variable *and* the final variable.** One target can
+have several source rows (a derived variable and its helpers, for instance), and one
+source variable can feed more than one target. So "dataset X, variable Y" does not name
+one decision by itself. It names *a* decision, and `decision_id` is what tells them apart.
+
+## Status
+
+A decision has one of three statuses:
+
+```{r statuses}
+DECISION_STATUSES
+```
+
+* `proposed`: someone has made the call and put it forward for review.
+* `approved`: it has been reviewed and accepted. This is what other people reuse.
+* `superseded`: it was approved once, and has since been replaced. It is kept so the
+  history is visible instead of the row vanishing.
+
+Lookups return only `approved` decisions unless you ask otherwise, so a proposal that
+nobody has reviewed is never picked up by accident.
+
+# Recording decisions
+
+## Where decisions come from
+
+A decision usually starts as rows you have already mapped. Here are the rows of the
+exam 4 mapping that feed two lipid targets:
+
+```{r pick-rows}
+picked <- mapping[mapping$final_variable_name %in% c("HDL_E4", "LDL_E4") &
+                    mapping$source_type %in% "dbgap_variable", ]
+picked[, c("dataset_name", "variable_name", "final_variable_name", "source_type")]
+```
+
+Choose the rows that are worth sharing. A row has to name a dataset, so a `constant` row
+(the same value for everyone) has nothing to register: it isn't a choice between variables.
+
+## Writing them to a local clone
+
+`register_decision()` appends rows to a *local clone* of the registry repository. Here is a
+new one, standing in for a clone of your team's repository:
+
+```{r clone}
+registry_dir <- file.path(tempdir(), "decision-registry")
+dir.create(registry_dir)
+
+written <- register_decision(
+  picked, registry_dir,
+  harmonization      = "topmed_prediabetes",
+  definition_version = "1.7",
+  status             = "proposed",
+  decided_by         = "A. Analyst",
+  rationale          = "SI-unit lipid value from the exam 4 derived dataset"
+)
+written
+```
+
+It returns the files it wrote, relative to the registry. `register_decision()` only
+*writes files*. It doesn't commit, push or open a pull request, because every decision
+should be reviewed by someone other than its author, and git already does that well. The
+next section does it by hand.
+
+Each registry file has the mapping columns, then the provenance columns. The ids were
+made for you:
+
+```{r read-registered}
+registered <- readr::read_csv(file.path(registry_dir, written[1]),
+                              col_types = readr::cols(.default = "c"))
+as.data.frame(registered[, c("decision_id", "status", "definition_version", "decided_on")])
+```
+
+Registering the same decision twice is an error. A second pass over the same rows would
+otherwise silently pile up duplicates:
+
+```{r register-twice, error = TRUE}
+register_decision(picked, registry_dir,
+                  harmonization = "topmed_prediabetes", definition_version = "1.7")
+```
+
+Pass `replace = TRUE` to overwrite on purpose, for example to improve a rationale. The
+same source and final variable under a *different* harmonization or version is a separate
+decision, and is allowed: the call you made for one target does not bind the next.
+
+## Review is a pull request
+
+From here, a decision is just a changed file. In a terminal, in your clone of the real
+registry repository:
+
+```bash
+git switch -c lipids-exam4
+# ... run register_decision(...) in R, pointing at this folder ...
+git add decisions/
+git commit -m "Propose exam 4 lipid mappings for topmed_prediabetes 1.7"
+git push -u origin lipids-exam4
+gh pr create          # or open the pull request on GitHub
+```
+
+A reviewer opens the pull request, reads the changed rows in the diff and the
+rationale next to each, and either asks for a change or approves. Approving is editing
+the `status` column from `proposed` to `approved`, in the pull request or in a follow-up,
+by whatever rule your team uses (a second reviewer, the harmonization lead, and so on).
+The registry doesn't enforce a workflow. It gives you the history, the diff and the
+blame for free, because that is what git is for.
+
+To retire a decision, change its `status` to `superseded` and register the replacement.
+Never delete the old row: it is the record that a different choice was once made.
+
+# Looking a decision up
+
+`get_decision()` returns a decision as a mapping row. Say where the registry is, and
+which dataset and variable you want.
+
+```{r get-local}
+approve <- function(dir) {   # stand-in for the review step above
+  f <- file.path(dir, "decisions", "phs000280", list.files(file.path(dir, "decisions", "phs000280")))
+  for (p in f) {
+    d <- readr::read_csv(p, col_types = readr::cols(.default = "c"), show_col_types = FALSE)
+    d$status <- "approved"
+    readr::write_csv(d, p, na = "")
+  }
+}
+```
+
+Nothing has been approved yet, so a lookup finds nothing, even though the row is there:
+
+```{r get-proposed, error = TRUE}
+get_decision("phs000280.v9.p3", picked$dataset_accession[1],
+             variable = picked$variable_name[1], registry = registry_dir)
+```
+
+`status = NULL` accepts every status, which is how you would look at proposals:
+
+```{r get-any-status}
+get_decision("phs000280.v9.p3", picked$dataset_accession[1],
+             variable = picked$variable_name[1], registry = registry_dir,
+             status = NULL)$final_variable_name
+```
+
+After the review, the decisions are approved:
+
+```{r get-approved}
+approve(registry_dir)
+
+hit <- get_decision("phs000280.v9.p3", picked$dataset_accession[1],
+                    variable = picked$variable_name[1], registry = registry_dir)
+hit[, c("dataset_name", "variable_name", "final_variable_name", "source_type", "useTF")]
+```
+
+The result has exactly the columns of `MAPPING_CSV_COLUMNS`, in order:
+
+```{r get-columns}
+identical(names(hit), MAPPING_CSV_COLUMNS)
+```
+
+## Ways to name the decision
+
+`variable` accepts the variable name or its accession, with or without a version, and
+`final_variable` accepts the target's name. Versions are ignored when matching, so a
+decision made against `phv00204706.v3.p3` is found with `phv00204706`:
+
+```{r get-by}
+# by the dbGaP variable name, the phv accession, or the target's name
+by_name  <- get_decision("phs000280", picked$dataset_accession[1],
+                         variable = "HDLSIU41", registry = registry_dir)
+by_phv   <- get_decision("phs000280", picked$dataset_accession[1],
+                         variable = sub("\\..*$", "", by_name$variable_accession),
+                         registry = registry_dir)
+by_final <- get_decision("phs000280", picked$dataset_accession[1],
+                         final_variable = "HDL_E4", registry = registry_dir)
+identical(by_name, by_phv) && identical(by_name, by_final)
+```
+
+You can also narrow by `harmonization` and `definition_version`.
+
+## An ambiguous lookup is an error
+
+If more than one decision matches, `get_decision()` stops instead of choosing one. The
+two decisions in this file share a dataset, so asking for the dataset alone is ambiguous,
+and the message lists the candidates:
+
+```{r get-ambiguous, error = TRUE}
+get_decision("phs000280", picked$dataset_accession[1], registry = registry_dir)
+```
+
+Add a `variable` or `final_variable` to narrow it, or pass `all_matches = TRUE` to get
+every match as rows:
+
+```{r get-all}
+nrow(get_decision("phs000280", picked$dataset_accession[1],
+                  registry = registry_dir, all_matches = TRUE))
+```
+
+A dataset the registry knows nothing about says so, so you can tell that apart from a
+variable that has no decision:
+
+```{r get-none, error = TRUE}
+get_decision("phs000280", "pht999999", variable = "X", registry = registry_dir)
+```
+
+# Reading from GitHub
+
+So far, `registry` was a folder. It can be any of three things:
+
+| `registry` | Where it reads from |
+|---|---|
+| a folder | a local clone (or any folder with a `decisions/` directory) |
+| `"owner/repo"` | the repository on GitHub, through `raw.githubusercontent.com` |
+| a URL | any base URL under which `decisions/...` lives; `{ref}` stands for the git ref |
+
+To avoid passing it every time, set it once, for example in your `.Rprofile`, or at the top
+of a project script. The location is never built into the package:
+
+```{r option, eval = FALSE}
+options(hsgen.decision_registry = "your-org/mapping-decisions")
+
+get_decision("phs000280.v9.p3", "pht004063", variable = "PRVCHD05")
+```
+
+## Pin a version for reproducible runs
+
+A bare lookup reads the `main` branch, which moves as people approve new decisions. That
+is right for exploring, but a harmonization you will publish has to be re-runnable. Pass
+`ref` to read a **tag** or a **commit SHA** instead:
+
+```{r pin, eval = FALSE}
+get_decision("phs000280.v9.p3", "pht004063", variable = "PRVCHD05",
+             ref = "v2026.12")
+```
+
+Record the ref with the rest of the project's metadata. The same call a year from now
+then returns the same decision, even if the registry has since changed its mind.
+
+## Caching and offline use
+
+Downloaded files are cached in the app's data folder. The cache is used differently
+depending on the ref:
+
+* A **commit SHA** is immutable, so a cached copy is used without asking the network.
+* A **branch or tag** is fetched on every call, since a branch changes and a tag can be
+  moved. If the fetch fails because you are offline, the cached copy is used and you
+  get a warning saying so.
+* A file that is **absent** from the registry is reported as "no decisions for this
+  dataset". A stale cached copy of a file that has since been removed is not served.
+
+The `file://` form of a URL works the same way, which is also how the package's own
+tests exercise the download path without a network:
+
+```{r file-url}
+url <- paste0("file://", registry_dir)
+get_decision("phs000280", picked$dataset_accession[1], variable = "HDLSIU41",
+             registry = url)$final_variable_name
+```
+
+## A private registry
+
+If the repository is private, set a GitHub token in the `GITHUB_PAT` environment variable
+(for example in `~/.Renviron`). It is sent only over `https://`, read at the time of
+the call, and never stored or printed. A failed download of a private repository suggests
+this variable in its message.
+
+# Reusing a decision in a mapping
+
+The point of fetching a decision is to put it in a mapping. Because it is already a mapping
+row, there is nothing to convert. Here is the exam 4 blood pressure slice from Vignette 5,
+composed into a mapping entry the way the app does when you upload files:
+
+```{r entry}
+slice_dir <- file.path(tempdir(), "slices7")
+dir.create(slice_dir, showWarnings = FALSE)
+target <- trimws(mapping$final_variable_name)
+
+bp_rows <- mapping[target %in% c("SBP_E4", "DBP_E4"), ]
+keys <- mapping[mapping$source_type %in% "merge_key" &
+                  mapping$dataset_accession %in% bp_rows$dataset_accession, ]
+bp_path <- file.path(slice_dir, "ARIC_exam4_Blood_pressure_variables.csv")
+write.csv(rbind(bp_rows, keys), bp_path, row.names = FALSE, na = "")
+
+parsed <- parse_mapping_csv(bp_path)
+slices <- list(list(name = basename(bp_path), path = bp_path, parsed = parsed,
+                    validation = validate_mapping(parsed, study_def)))
+names(slices) <- mapping_slice_key(parsed)
+
+entry <- compose_mapping_entry(slices, study_def, config, exam = 4, dir = slice_dir)
+"HDL_E4" %in% entry$parsed$data$final_variable_name
+```
+
+The mapping has no HDL row. Without the registry, you would search the catalog and
+decide (Vignette 5, "Filling a gap from the catalog"). With it, you ask whether someone
+already has:
+
+```{r reuse}
+decided <- get_decision("phs000280.v9.p3", picked$dataset_accession[1],
+                        final_variable = "HDL_E4", registry = registry_dir)
+
+entry2 <- mapping_entry_insert_row(entry, decided, study_def, config)
+"HDL_E4" %in% entry2$parsed$data$final_variable_name
+```
+
+The row is written into the exam's mapping and validated against the catalog and the
+definition as usual, so a decision that doesn't fit your catalog (a variable that
+doesn't exist in your release, say) is flagged by the same checks as any other row.
+
+A decision doesn't override your judgement. It is a starting point: a row that
+someone you trust chose, with their reasoning attached. Read the `note`, check the
+validation findings, and if it's wrong for your project, change it and register your own
+decision.
+
+# Keeping a registry healthy
+
+The registry's own repository should check every pull request. `validate_decision_registry()`
+reads every `decisions/<phs>/<pht>.csv` and returns a character vector of problems. It is
+empty when the registry is clean:
+
+```{r validate-clean}
+validate_decision_registry(registry_dir)
+```
+
+It reports files that are missing required columns, rows whose accession doesn't match
+the file they are in (a file in the wrong place), an invalid `status`, a `source_type` that
+is not in the mapping vocabulary, and a duplicated `decision_id`. Here is what each
+sounds like, after breaking a copy of the registry on purpose. The misplaced copy of the
+file also repeats its decisions, so it produces the duplicate messages too, and the
+`status` and `source_type` problems appear once per file:
+
+```{r validate-bad}
+broken <- file.path(tempdir(), "broken-registry")
+dir.create(broken)
+file.copy(file.path(registry_dir, "decisions"), broken, recursive = TRUE)
+
+bad_file <- file.path(broken, "decisions", "phs000280", basename(written[1]))
+bad <- readr::read_csv(bad_file, col_types = readr::cols(.default = "c"), show_col_types = FALSE)
+bad$status[1]      <- "maybe"
+bad$source_type[2] <- "bogus"
+readr::write_csv(bad, bad_file, na = "")
+
+# a copy of the file under another dataset's name: its rows disagree with its path
+file.copy(bad_file, file.path(broken, "decisions", "phs000280", "pht000001.csv"))
+
+validate_decision_registry(broken)
+```
+
+To run this in CI on the registry repository, call it from a short script and fail the
+job when it returns anything:
+
+```r
+# check-registry.R, run by CI on every pull request
+problems <- hsgen::validate_decision_registry(".")
+if (length(problems) > 0) {
+  writeLines(problems)
+  quit(status = 1)
+}
+```
+
+# Good habits
+
+* **Write the rationale.** The row says what was chosen. The rationale says why, and is
+  what a reviewer, or you in a year, needs.
+* **Register what you would trust someone else's choice on.** Obvious one-to-one
+  renames are cheap to redo. Judgement calls (which of three similar BMI variables,
+  how a derived variable is built) are what is worth recording.
+* **Keep decisions per harmonization and version.** A choice made for one target
+  definition isn't automatically right for another; the registry keeps them apart.
+* **Pin a ref for anything you publish**, and record it.
+* **Never put subject-level data in the registry.** It is a repository of metadata
+  and is read by many people. The validation checks the shape of the files, not what
+  you paste into a note.
+
+# Summary
+
+| Task | Function |
+|---|---|
+| Find the file a dataset's decisions live in | `decision_registry_path()` |
+| Record decisions in a local clone | `register_decision()` |
+| Look a decision up (GitHub, URL or folder) | `get_decision()` |
+| Check a registry (for CI) | `validate_decision_registry()` |
+| The registry's columns and statuses | `DECISION_REGISTRY_COLUMNS`, `DECISION_STATUSES` |
+| Put a decision into a mapping | `mapping_entry_insert_row()` |
+
+| Option or variable | Purpose |
+|---|---|
+| `options(hsgen.decision_registry = ...)` | the default registry for `get_decision()` |
+| `GITHUB_PAT` | an access token for a private registry repository |
+
+The registry is a feature of the package's functions. It has no tab of its own in the
+app yet.
+
+# Session information
+
+```{r session-info}
+sessionInfo()
+```
