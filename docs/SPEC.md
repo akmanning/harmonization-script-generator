@@ -721,6 +721,23 @@ harmonization-script-generator/
   (never silently equated to the dbGaP `SUBJECT_ID`), and the access token is
   read from the environment at run time and never persisted.
 
+- **D17 Decision registry (decided 2026-12-10):** mapping decisions ("dataset X,
+  variable Y is the source of final variable Z") can be shared through a
+  git-hosted registry of CSV files, one per dataset at
+  `decisions/<phs>/<pht>.csv` (unversioned ids, so decisions survive dbGaP
+  version bumps). Rows are the mapping schema (`MAPPING_CSV_COLUMNS`) plus
+  `decision_id`, `harmonization`, `definition_version`, `status`
+  (`proposed`/`approved`/`superseded`), `decided_by`, `decided_on`,
+  `rationale`. `get_decision()` fetches one row by dataset plus variable
+  name/phv/final name (approved only by default; ambiguity is an error) from a
+  GitHub `owner/repo`, base URL or local clone, at a pinned `ref`;
+  `register_decision()` writes to a local clone (review is a normal git PR) and
+  `validate_decision_registry()` is the registry repo's CI check. The registry
+  location is the `hsgen.decision_registry` option, never hard-coded; a private
+  repo's token is read from `GITHUB_PAT` and never persisted. A final variable
+  can have several source rows, so a decision is keyed by source variable AND
+  final variable.
+
 ---
 
 ## 9. Out of scope (v1)

@@ -30,6 +30,9 @@ dbGaP phenotype harmonization (TOPMed T2D Working Group). Runs on Terra/AnVIL.
   instead of dbGaP files — `R/picsure_config.R`,
   `R/generate_extraction_picsure.R`, `inst/templates/picsure_*`. Default
   output for `dbgap_files` must stay byte-identical.
+- Decision registry (D17): `R/decision_registry.R` — `get_decision()` /
+  `register_decision()` / `validate_decision_registry()` share mapping rows
+  through a git-hosted CSV registry (`docs/SPEC.md` D17).
 - `reference/` — the two legacy Jupyter notebooks (R kernel) this app replaces.
   Read them to understand the extraction and cleaning workflow being generated,
   including embedded-image documentation. Do not reuse their code verbatim; several
