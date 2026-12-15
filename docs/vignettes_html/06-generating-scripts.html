@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>6. Generating the Rmd scripts</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">6. Generating the Rmd scripts</h1>
+<h3 class="subtitle">From a mapping, a definition, rules and a
+configuration to extraction and cleaning scripts</h3>
+
+
+<div id="TOC">
+<ul>
+<li><a href="#what-is-generated" id="toc-what-is-generated">What is
+generated</a></li>
+<li><a href="#setup" id="toc-setup">Setup</a></li>
+<li><a href="#one-call-generate_scripts" id="toc-one-call-generate_scripts">One call:
+<code>generate_scripts()</code></a></li>
+<li><a href="#the-extraction-script" id="toc-the-extraction-script">The
+extraction script</a>
+<ul>
+<li><a href="#planning-which-columns-come-from-which-files" id="toc-planning-which-columns-come-from-which-files">Planning: which
+columns come from which files</a></li>
+<li><a href="#building-the-extraction-script-model" id="toc-building-the-extraction-script-model">Building the extraction
+script model</a></li>
+<li><a href="#script-models-and-rendering" id="toc-script-models-and-rendering">Script models and
+rendering</a></li>
+</ul></li>
+<li><a href="#the-cleaning-script" id="toc-the-cleaning-script">The
+cleaning script</a>
+<ul>
+<li><a href="#what-happens-to-each-variable" id="toc-what-happens-to-each-variable">What happens to each
+variable</a></li>
+<li><a href="#when-a-rule-cannot-be-used" id="toc-when-a-rule-cannot-be-used">When a rule cannot be used</a></li>
+</ul></li>
+<li><a href="#data-dictionaries" id="toc-data-dictionaries">Data
+dictionaries</a>
+<ul>
+<li><a href="#the-raw-data-dictionary" id="toc-the-raw-data-dictionary">The raw data dictionary</a></li>
+<li><a href="#the-output-data-dictionary" id="toc-the-output-data-dictionary">The output data dictionary</a></li>
+</ul></li>
+<li><a href="#parameters-and-data_mode" id="toc-parameters-and-data_mode">Parameters and
+<code>data_mode</code></a></li>
+<li><a href="#running-the-scripts-on-synthetic-data" id="toc-running-the-scripts-on-synthetic-data">Running the scripts on
+synthetic data</a></li>
+<li><a href="#findings" id="toc-findings">Findings</a></li>
+<li><a href="#pic-sure-as-the-source-of-the-data" id="toc-pic-sure-as-the-source-of-the-data">PIC-SURE as the source of
+the data</a>
+<ul>
+<li><a href="#the-pic-sure-configuration" id="toc-the-pic-sure-configuration">The PIC-SURE configuration</a></li>
+<li><a href="#generating-the-pic-sure-script" id="toc-generating-the-pic-sure-script">Generating the PIC-SURE
+script</a></li>
+</ul></li>
+<li><a href="#running-on-terra" id="toc-running-on-terra">Running on
+Terra</a></li>
+<li><a href="#summary" id="toc-summary">Summary</a></li>
+<li><a href="#session-information" id="toc-session-information">Session
+information</a></li>
+</ul>
+</div>
+
+<p>Everything so far has produced <em>inputs</em>: a catalog (Vignettes
+1 and 2), a harmonization definition (3 and 4), mapping files and
+cleaning rules (5), and a project configuration (0). This vignette is
+about the product: the two R Markdown scripts per exam that do the
+actual work on the phenotype data.</p>
+<p>Vignette 0 ran <code>generate_scripts()</code> once, as a quick
+start. Here we open it up. You will see how the call is built from
+smaller functions, what is in a generated script and why, how the
+scripts report problems, and how to run them on synthetic data without
+leaving your laptop. The last section covers the alternative source of
+trait data, PIC-SURE.</p>
+<p>Nothing here reads subject-level phenotype data. <code>hsgen</code>
+only <em>writes</em> the scripts. The scripts are what read the data,
+and they run on Terra.</p>
+<div id="what-is-generated" class="section level1">
+<h1>What is generated</h1>
+<p>For each exam, <code>generate_scripts()</code> writes four files,
+plus two that are shared:</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Made by</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>{COHORT}_Exam{X}_extraction.Rmd</code></td>
+<td><code>build_extraction_script_model()</code></td>
+<td>reads the dbGaP files, selects and renames the mapped columns,
+merges them and writes the <em>raw dataframe</em></td>
+</tr>
+<tr class="even">
+<td><code>{COHORT}_Exam{X}_cleaning.Rmd</code></td>
+<td><code>build_cleaning_script_model()</code></td>
+<td>reads the raw dataframe, applies a rule or derivation to each target
+variable and writes the <em>cleaned file</em></td>
+</tr>
+<tr class="odd">
+<td><code>{COHORT}_Exam{X}_raw_datadictionary_{ANALYST}_{DATE}.csv</code></td>
+<td><code>build_raw_data_dictionary()</code></td>
+<td>one row per extracted column</td>
+</tr>
+<tr class="even">
+<td><code>{COHORT}_Exam{X}_output_datadictionary_{ANALYST}_{DATE}.csv</code></td>
+<td><code>build_output_data_dictionary()</code></td>
+<td>one row per output column</td>
+</tr>
+<tr class="odd">
+<td><code>functions.R</code></td>
+<td>copied as is</td>
+<td>helpers the scripts share</td>
+</tr>
+<tr class="even">
+<td><code>README.md</code></td>
+<td>a template</td>
+<td>the run order and the parameters</td>
+</tr>
+</tbody>
+</table>
+<p>Every script is built in two steps. A <em>builder</em> turns the
+inputs into a <strong>script model</strong>, an ordinary list of chunks
+that you can inspect. A <em>renderer</em> turns the model into R
+Markdown text. Keeping the model separate is what makes the later
+sections possible: it can be tested, previewed chunk by chunk, and
+reported on.</p>
+</div>
+<div id="setup" class="section level1">
+<h1>Setup</h1>
+<p>The examples use two projects, both from the bundled ARIC reference
+data.</p>
+<ul>
+<li>A <strong>small project</strong> that can run from start to finish
+on synthetic data: the core identifier variables, the lipid variables
+and the blood pressure variables, mapped for exam 4. It is built from
+category slices exactly as in Vignette 5.</li>
+<li>The <strong>full ARIC exam 4 project</strong>, with the 41-variable
+TOPMed Prediabetes definition. We only generate from it and read what it
+produces. It has a few documented gaps that make it stop when run, which
+is what makes it useful for showing the findings.</li>
+</ul>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>hsgen_file <span class="ot">&lt;-</span> <span class="cf">function</span>(...) {</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>  p <span class="ot">&lt;-</span> <span class="fu">system.file</span>(..., <span class="at">package =</span> <span class="st">&quot;hsgen&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">nzchar</span>(p)) p <span class="cf">else</span> <span class="fu">file.path</span>(<span class="st">&quot;../inst&quot;</span>, ...)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>}</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="co"># the catalog: the 10 datasets the exam 4 mapping uses</span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="fu">invisible</span>(<span class="fu">local_fetch_and_ingest</span>(<span class="fu">hsgen_file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;ministudy&quot;</span>), <span class="st">&quot;phs000280.v9.p3&quot;</span>))</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co"># the project configuration (Vignette 0) with placeholder buckets</span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>config <span class="ot">&lt;-</span> <span class="fu">read_project_config</span>(<span class="fu">hsgen_file</span>(<span class="st">&quot;examples&quot;</span>, <span class="st">&quot;ARIC&quot;</span>, <span class="st">&quot;config.yaml&quot;</span>))</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>config<span class="sc">$</span>paths<span class="sc">$</span>dbgap_root  <span class="ot">&lt;-</span> <span class="st">&quot;gs://my-workspace-bucket/dbgap&quot;</span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a>config<span class="sc">$</span>paths<span class="sc">$</span>output_root <span class="ot">&lt;-</span> <span class="st">&quot;gs://my-workspace-bucket/harmonization/ARIC&quot;</span></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a>rules <span class="ot">&lt;-</span> <span class="fu">read_rules</span>(<span class="fu">hsgen_file</span>(<span class="st">&quot;examples&quot;</span>, <span class="st">&quot;ARIC&quot;</span>, <span class="st">&quot;rules.yaml&quot;</span>))</span></code></pre></div>
+<p>The full project:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>full_definition <span class="ot">&lt;-</span> <span class="fu">read_definition</span>(<span class="fu">hsgen_file</span>(<span class="st">&quot;harmonizations&quot;</span>, <span class="st">&quot;topmed_prediabetes_v1.7.yaml&quot;</span>))</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>full_mapping_path <span class="ot">&lt;-</span> <span class="fu">hsgen_file</span>(<span class="st">&quot;examples&quot;</span>, <span class="st">&quot;ARIC&quot;</span>, <span class="st">&quot;ARIC_Exam_4_dbGaP_variables_revised_AUG2026.csv&quot;</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>full_mapping <span class="ot">&lt;-</span> <span class="fu">parse_mapping_csv</span>(full_mapping_path)<span class="sc">$</span>data</span></code></pre></div>
+<p>The small project, built as in Vignette 5. A study definition
+composed from two categories (the core category is added for us), and
+the mapping for exam 4 composed from two slices:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>library_dir <span class="ot">&lt;-</span> <span class="fu">hsgen_file</span>(<span class="st">&quot;harmonizations&quot;</span>, <span class="st">&quot;categories&quot;</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>small_definition <span class="ot">&lt;-</span> <span class="fu">compose_definitions</span>(</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  <span class="fu">list</span>(<span class="fu">file.path</span>(library_dir, <span class="st">&quot;variable_category_Lipid_variables.yaml&quot;</span>),</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>       <span class="fu">file.path</span>(library_dir, <span class="st">&quot;variable_category_Blood_pressure_variables.yaml&quot;</span>)),</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>  <span class="at">name =</span> <span class="st">&quot;ARIC_Lipids_BP&quot;</span>, <span class="at">version =</span> <span class="st">&quot;1&quot;</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>)</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="fu">vapply</span>(small_definition<span class="sc">$</span>variables, <span class="st">`</span><span class="at">[[</span><span class="st">`</span>, <span class="st">&quot;&quot;</span>, <span class="st">&quot;name&quot;</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt;  [1] &quot;Cohort&quot;           &quot;Cohort_Phase&quot;     &quot;dbGaP_Subject_ID&quot; &quot;Subject_ID&quot;      </span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt;  [5] &quot;Cohort_ID&quot;        &quot;HDL_EX&quot;           &quot;LDL_EX&quot;           &quot;TG_EX&quot;           </span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt;  [9] &quot;SBP_EX&quot;           &quot;DBP_EX&quot;</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>project_dir <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;small_project&quot;</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">dir.create</span>(project_dir, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>target <span class="ot">&lt;-</span> <span class="fu">trimws</span>(full_mapping<span class="sc">$</span>final_variable_name)</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co"># one slice file: the rows for some targets, plus the merge keys of their datasets</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>write_slice <span class="ot">&lt;-</span> <span class="cf">function</span>(finals, category) {</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>  rows <span class="ot">&lt;-</span> full_mapping[target <span class="sc">%in%</span> finals, ]</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>  keys <span class="ot">&lt;-</span> full_mapping[full_mapping<span class="sc">$</span>source_type <span class="sc">%in%</span> <span class="st">&quot;merge_key&quot;</span> <span class="sc">&amp;</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>                         full_mapping<span class="sc">$</span>dataset_accession <span class="sc">%in%</span> rows<span class="sc">$</span>dataset_accession, ]</span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>  path <span class="ot">&lt;-</span> <span class="fu">file.path</span>(project_dir, <span class="fu">sprintf</span>(<span class="st">&quot;ARIC_exam4_%s.csv&quot;</span>, category))</span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a>  <span class="fu">write.csv</span>(<span class="fu">rbind</span>(rows, keys), path, <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">na =</span> <span class="st">&quot;&quot;</span>)</span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a>  path</span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a>}</span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a>slice_paths <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a>  <span class="fu">write_slice</span>(<span class="fu">c</span>(<span class="st">&quot;HDL_E4&quot;</span>, <span class="st">&quot;LDL_E4&quot;</span>, <span class="st">&quot;TG_E4&quot;</span>), <span class="st">&quot;Lipid_variables&quot;</span>),</span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a>  <span class="fu">write_slice</span>(<span class="fu">c</span>(<span class="st">&quot;SBP_E4&quot;</span>, <span class="st">&quot;DBP_E4&quot;</span>), <span class="st">&quot;Blood_pressure_variables&quot;</span>)</span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a>)</span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a></span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a>slices <span class="ot">&lt;-</span> <span class="fu">lapply</span>(slice_paths, <span class="cf">function</span>(p) {</span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a>  parsed <span class="ot">&lt;-</span> <span class="fu">parse_mapping_csv</span>(p)</span>
+<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">name =</span> <span class="fu">basename</span>(p), <span class="at">path =</span> p, <span class="at">parsed =</span> parsed,</span>
+<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a>       <span class="at">validation =</span> <span class="fu">validate_mapping</span>(parsed, small_definition))</span>
+<span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a>})</span>
+<span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a><span class="fu">names</span>(slices) <span class="ot">&lt;-</span> <span class="fu">vapply</span>(slices, <span class="cf">function</span>(s) <span class="fu">mapping_slice_key</span>(s<span class="sc">$</span>parsed), <span class="fu">character</span>(<span class="dv">1</span>))</span>
+<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a></span>
+<span id="cb4-26"><a href="#cb4-26" tabindex="-1"></a>entry <span class="ot">&lt;-</span> <span class="fu">compose_mapping_entry</span>(slices, small_definition, config, <span class="at">exam =</span> <span class="dv">4</span>, <span class="at">dir =</span> project_dir)</span>
+<span id="cb4-27"><a href="#cb4-27" tabindex="-1"></a>small_mapping_path <span class="ot">&lt;-</span> entry<span class="sc">$</span>path</span>
+<span id="cb4-28"><a href="#cb4-28" tabindex="-1"></a>small_mapping <span class="ot">&lt;-</span> entry<span class="sc">$</span>parsed<span class="sc">$</span>data</span>
+<span id="cb4-29"><a href="#cb4-29" tabindex="-1"></a></span>
+<span id="cb4-30"><a href="#cb4-30" tabindex="-1"></a><span class="fu">summarize_findings</span>(entry<span class="sc">$</span>validation<span class="sc">$</span>findings)</span>
+<span id="cb4-31"><a href="#cb4-31" tabindex="-1"></a><span class="co">#&gt;   error warning    info </span></span>
+<span id="cb4-32"><a href="#cb4-32" tabindex="-1"></a><span class="co">#&gt;       0       0       0</span></span>
+<span id="cb4-33"><a href="#cb4-33" tabindex="-1"></a><span class="fu">basename</span>(small_mapping_path)</span>
+<span id="cb4-34"><a href="#cb4-34" tabindex="-1"></a><span class="co">#&gt; [1] &quot;composed_exam4.csv&quot;</span></span></code></pre></div>
+</div>
+<div id="one-call-generate_scripts" class="section level1">
+<h1>One call: <code>generate_scripts()</code></h1>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>out_dir <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;small_scripts&quot;</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>con <span class="ot">&lt;-</span> <span class="fu">open_catalog_db</span>()</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">generate_scripts</span>(</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  <span class="at">mapping_paths =</span> small_mapping_path,</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>  <span class="at">definition    =</span> small_definition,</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>  <span class="at">rules         =</span> rules,</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>  <span class="at">config        =</span> config,</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>  <span class="at">out_dir       =</span> out_dir,</span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>  <span class="at">exams         =</span> <span class="dv">4</span>,</span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>  <span class="at">con           =</span> con</span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>)</span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a>DBI<span class="sc">::</span><span class="fu">dbDisconnect</span>(con)</span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a><span class="fu">basename</span>(result<span class="sc">$</span>files)</span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="co">#&gt; [1] &quot;functions.R&quot;                                     </span></span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a><span class="co">#&gt; [2] &quot;ARIC_Exam4_extraction.Rmd&quot;                       </span></span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a><span class="co">#&gt; [3] &quot;ARIC_Exam4_cleaning.Rmd&quot;                         </span></span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a><span class="co">#&gt; [4] &quot;ARIC_Exam4_raw_datadictionary_AMB_AUG2026.csv&quot;   </span></span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a><span class="co">#&gt; [5] &quot;ARIC_Exam4_output_datadictionary_AMB_AUG2026.csv&quot;</span></span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a><span class="co">#&gt; [6] &quot;README.md&quot;</span></span></code></pre></div>
+<p>The call returns the paths it wrote and the <em>findings</em> of the
+whole run. Generation never drops a problem silently. A problem it could
+not resolve is returned, with the check that raised it:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>result<span class="sc">$</span>findings[, <span class="fu">c</span>(<span class="st">&quot;check_id&quot;</span>, <span class="st">&quot;severity&quot;</span>, <span class="st">&quot;message&quot;</span>)]</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="co">#&gt;                      check_id severity</span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt; 1 attendance_variable_unknown  warning</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt;                                                                                                                       message</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt; 1 configured attendance variable &#39;Attended_exam_E4&#39; is not produced by extraction or the definition; attendance chunk skipped</span></span></code></pre></div>
+<p>This warning is expected. The project configuration names
+<code>Attended_exam_E4</code> as the attendance variable, and this small
+definition has no such variable, so the attendance step is left out of
+the cleaning script.</p>
+<p>A few things to know about the arguments:</p>
+<ul>
+<li><code>mapping_paths</code> takes one file per exam, and the exam is
+read from each file name (Vignette 5). A file with no exam number is
+skipped and reported (see “Findings”). <code>exams</code> restricts the
+run to some of them.</li>
+<li><code>definition</code> must be a <strong>study</strong> definition.
+A single category is refused with a message that says to compose it
+first.</li>
+<li><code>rules</code> may be <code>NULL</code>. Then only definition
+derivations, <code>not_available</code> fill and direct copies are
+available, so a variable that needs a rule, such as a constant, is
+reported as <code>cleaning_rule_missing</code>.</li>
+<li><code>con</code> is optional. With an open catalog connection the
+raw data dictionary gains each variable’s type and units (see “Data
+dictionaries”).</li>
+<li>The configuration is checked first, and an invalid one stops
+generation.</li>
+</ul>
+<p>The rest of this vignette is the inside of this call.</p>
+</div>
+<div id="the-extraction-script" class="section level1">
+<h1>The extraction script</h1>
+<div id="planning-which-columns-come-from-which-files" class="section level2">
+<h2>Planning: which columns come from which files</h2>
+<p><code>extraction_plan()</code> does the thinking for the extraction
+script. It groups the mapping rows that read data
+(<code>dbgap_variable</code>, <code>helper</code> and
+<code>merge_key</code>) by dataset, and works out, for each dataset, the
+files, the variables to select and the new names. This is the plan for
+the full exam 4 mapping:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>plan <span class="ot">&lt;-</span> <span class="fu">extraction_plan</span>(full_mapping, config, <span class="at">exam =</span> <span class="dv">4</span>, <span class="at">rules =</span> rules)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="fu">names</span>(plan)</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;datasets&quot;       &quot;linkage&quot;        &quot;output_columns&quot; &quot;findings&quot;</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>  <span class="at">dataset   =</span> <span class="fu">vapply</span>(plan<span class="sc">$</span>datasets, <span class="st">`</span><span class="at">[[</span><span class="st">`</span>, <span class="st">&quot;&quot;</span>, <span class="st">&quot;name&quot;</span>),</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>  <span class="at">accession =</span> <span class="fu">names</span>(plan<span class="sc">$</span>datasets),</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">vapply</span>(plan<span class="sc">$</span>datasets, <span class="cf">function</span>(d) <span class="fu">length</span>(d<span class="sc">$</span>varnames), <span class="dv">1</span><span class="dt">L</span>),</span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>  <span class="at">row.names =</span> <span class="cn">NULL</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>)</span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="co">#&gt;     dataset       accession variables</span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co">#&gt; 1  DERIVE48 pht012813.v2.p3        15</span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co">#&gt; 2    PHXB04 pht004146.v4.p3         4</span></span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a><span class="co">#&gt; 3    MSRD04 pht004136.v4.p3         2</span></span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a><span class="co">#&gt; 4    ANTD05 pht004035.v4.p3         3</span></span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a><span class="co">#&gt; 5    LIPD04 pht004124.v4.p3         4</span></span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a><span class="co">#&gt; 6 SBPD04_02 pht004195.v4.p3         3</span></span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a><span class="co">#&gt; 7 GTAA04_02 pht004095.v4.p3         3</span></span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a><span class="co">#&gt; 8  DERIVE13 pht004063.v4.p3         2</span></span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a><span class="co">#&gt; 9  DERIVE37 pht004064.v4.p3         2</span></span></code></pre></div>
+<p>Each dataset has one file per consent group, from the configuration’s
+file template:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>phxb <span class="ot">&lt;-</span> plan<span class="sc">$</span>datasets[[<span class="st">&quot;pht004146.v4.p3&quot;</span>]]</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>phxb<span class="sc">$</span>relpaths</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="co">#&gt;                                                                            c1 </span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#&gt;    &quot;phs000280.v9.p3.c1/phs000280.v9.pht004146.v4.p3.c1.PHXB04.HMB-IRB.txt.gz&quot; </span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt;                                                                            c2 </span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt; &quot;phs000280.v9.p3.c2/phs000280.v9.pht004146.v4.p3.c2.PHXB04.DS-CVD-IRB.txt.gz&quot;</span></span></code></pre></div>
+<p>and a rename map from the dbGaP variable name to the output name:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>phxb<span class="sc">$</span>renames</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="co">#&gt;            SUBJECT_ID                PHXB6C                PHXB6F </span></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="co">#&gt;          &quot;Subject_ID&quot;  &quot;T2D_self_report_E4&quot; &quot;PHXB6F_derive_CA_E4&quot; </span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co">#&gt;                PHXB6G </span></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co">#&gt; &quot;PHXB6G_derive_CA_E4&quot;</span></span></code></pre></div>
+<p>The <code>dbgap_variable</code> row <code>PHXB6C</code> takes its
+final name, and the merge key becomes <code>Subject_ID</code>. The two
+<code>PHXB6F</code> and <code>PHXB6G</code> rows are <code>helper</code>
+rows, inputs to a derived variable. They are extracted under a
+<code>&lt;VARNAME&gt;_derive_&lt;target&gt;</code> name, which the rules
+can then refer to. The name comes from the row’s note if it has one,
+else from a column that the exam’s rules use, and <code>rules</code> is
+an argument for that reason.</p>
+<p>When neither source gives a name, the helper keeps its dbGaP name and
+the plan reports it:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>plan<span class="sc">$</span>findings[, <span class="fu">c</span>(<span class="st">&quot;check_id&quot;</span>, <span class="st">&quot;message&quot;</span>)]</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="co">#&gt;                 check_id</span></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co">#&gt; 1 helper_name_unresolved</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="co">#&gt; 2 helper_name_unresolved</span></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="co">#&gt;                                                                                                                                        message</span></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="co">#&gt; 1 helper &#39;GTAA1AHM&#39; (pht004095.v4.p3): no &#39;GTAA1AHM_derive_&lt;target&gt;&#39; name found in its note or in the exam&#39;s rules; it keeps its dbGaP VARNAME</span></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co">#&gt; 2 helper &#39;GTAA3AHM&#39; (pht004095.v4.p3): no &#39;GTAA3AHM_derive_&lt;target&gt;&#39; name found in its note or in the exam&#39;s rules; it keeps its dbGaP VARNAME</span></span></code></pre></div>
+<p>The subject-ID linkage file is planned separately from the datasets,
+because its dbGaP ID column has no variable accession:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>plan<span class="sc">$</span>linkage[<span class="fu">c</span>(<span class="st">&quot;relpath&quot;</span>, <span class="st">&quot;subject_id_column&quot;</span>, <span class="st">&quot;dbgap_id_column&quot;</span>)]</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="co">#&gt; $relpath</span></span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="co">#&gt; [1] &quot;phs000280.v9.p3.c1/phs000280.v9.pht001440.v7.p3.ARIC_Subject.MULTI.txt.gz&quot;</span></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co">#&gt; $subject_id_column</span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#&gt; [1] &quot;SUBJECT_ID&quot;</span></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="co">#&gt; $dbgap_id_column</span></span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a><span class="co">#&gt; [1] &quot;dbGaP_Subject_ID&quot;</span></span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a><span class="fu">head</span>(plan<span class="sc">$</span>output_columns, <span class="dv">8</span>)</span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Subject_ID&quot;       &quot;Study_Site&quot;       &quot;Attended_exam_E4&quot; &quot;CAD_E4&quot;          </span></span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a><span class="co">#&gt; [5] &quot;CVD_E4&quot;           &quot;Age_E4&quot;           &quot;Sex&quot;              &quot;Fast_E4&quot;</span></span></code></pre></div>
+<p><code>output_columns</code> is every column the extraction produces.
+The cleaning builder uses it to know what its rules may refer to.</p>
+</div>
+<div id="building-the-extraction-script-model" class="section level2">
+<h2>Building the extraction script model</h2>
+<p><code>build_extraction_script_model()</code> plans, then assembles
+the model:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>extraction <span class="ot">&lt;-</span> <span class="fu">build_extraction_script_model</span>(full_mapping, config, <span class="at">exam =</span> <span class="dv">4</span>, <span class="at">rules =</span> rules)</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="fu">names</span>(extraction)</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;model&quot;    &quot;plan&quot;     &quot;findings&quot;</span></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="fu">class</span>(extraction<span class="sc">$</span>model)</span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="co">#&gt; [1] &quot;hsgen_script_model&quot;</span></span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a>extraction<span class="sc">$</span>model<span class="sc">$</span>kind</span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a><span class="co">#&gt; [1] &quot;extraction&quot;</span></span></code></pre></div>
+<p>A model has a title, the <code>params</code> that become the Rmd’s
+YAML header, and the chunks. The parameters are filled in from the
+configuration:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">str</span>(extraction<span class="sc">$</span>model<span class="sc">$</span>params)</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="co">#&gt; List of 10</span></span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="co">#&gt;  $ exam          : chr &quot;4&quot;</span></span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="co">#&gt;  $ cohort        : chr &quot;ARIC&quot;</span></span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a><span class="co">#&gt;  $ analyst       : chr &quot;AMB&quot;</span></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a><span class="co">#&gt;  $ date_string   : chr &quot;AUG2026&quot;</span></span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a><span class="co">#&gt;  $ data_mode     : chr &quot;gsutil&quot;</span></span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a><span class="co">#&gt;  $ dbgap_root    : chr &quot;gs://my-workspace-bucket/dbgap&quot;</span></span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a><span class="co">#&gt;  $ output_root   : chr &quot;gs://my-workspace-bucket/harmonization/ARIC&quot;</span></span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a><span class="co">#&gt;  $ workdir       : chr &quot;.&quot;</span></span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a><span class="co">#&gt;  $ functions_path: chr &quot;functions.R&quot;</span></span>
+<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a><span class="co">#&gt;  $ raw_dd_file   : chr &quot;ARIC_Exam4_raw_datadictionary_AMB_AUG2026.csv&quot;</span></span></code></pre></div>
+<p>The chunks, in order, are a mix of Markdown (<code>md</code>) and R
+chunks with a label:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">vapply</span>(extraction<span class="sc">$</span>model<span class="sc">$</span>chunks,</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>       <span class="cf">function</span>(ch) <span class="cf">if</span> (ch<span class="sc">$</span>type <span class="sc">==</span> <span class="st">&quot;r&quot;</span>) ch<span class="sc">$</span>label <span class="cf">else</span> <span class="st">&quot;(markdown)&quot;</span>, <span class="fu">character</span>(<span class="dv">1</span>))</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a><span class="co">#&gt;  [1] &quot;(markdown)&quot;              &quot;setup&quot;                  </span></span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a><span class="co">#&gt;  [3] &quot;(markdown)&quot;              &quot;extract-pht012813.v2.p3&quot;</span></span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a><span class="co">#&gt;  [5] &quot;(markdown)&quot;              &quot;extract-pht004146.v4.p3&quot;</span></span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a><span class="co">#&gt;  [7] &quot;(markdown)&quot;              &quot;extract-pht004136.v4.p3&quot;</span></span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a><span class="co">#&gt;  [9] &quot;(markdown)&quot;              &quot;extract-pht004035.v4.p3&quot;</span></span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a><span class="co">#&gt; [11] &quot;(markdown)&quot;              &quot;extract-pht004124.v4.p3&quot;</span></span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a><span class="co">#&gt; [13] &quot;(markdown)&quot;              &quot;extract-pht004195.v4.p3&quot;</span></span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a><span class="co">#&gt; [15] &quot;(markdown)&quot;              &quot;extract-pht004095.v4.p3&quot;</span></span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a><span class="co">#&gt; [17] &quot;(markdown)&quot;              &quot;extract-pht004063.v4.p3&quot;</span></span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a><span class="co">#&gt; [19] &quot;(markdown)&quot;              &quot;extract-pht004064.v4.p3&quot;</span></span>
+<span id="cb14-13"><a href="#cb14-13" tabindex="-1"></a><span class="co">#&gt; [21] &quot;(markdown)&quot;              &quot;merge-datasets&quot;         </span></span>
+<span id="cb14-14"><a href="#cb14-14" tabindex="-1"></a><span class="co">#&gt; [23] &quot;(markdown)&quot;              &quot;linkage-merge&quot;          </span></span>
+<span id="cb14-15"><a href="#cb14-15" tabindex="-1"></a><span class="co">#&gt; [25] &quot;(markdown)&quot;              &quot;qc&quot;                     </span></span>
+<span id="cb14-16"><a href="#cb14-16" tabindex="-1"></a><span class="co">#&gt; [27] &quot;(markdown)&quot;              &quot;outputs&quot;                </span></span>
+<span id="cb14-17"><a href="#cb14-17" tabindex="-1"></a><span class="co">#&gt; [29] &quot;session-info&quot;</span></span></code></pre></div>
+<p>There is one R chunk per dataset, then a merge of all of them, the
+linkage merge, a QC chunk and the outputs. This is the chunk that reads
+one dataset:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>chunks <span class="ot">&lt;-</span> extraction<span class="sc">$</span>model<span class="sc">$</span>chunks</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>labels <span class="ot">&lt;-</span> <span class="fu">vapply</span>(chunks, <span class="cf">function</span>(ch) <span class="cf">if</span> (ch<span class="sc">$</span>type <span class="sc">==</span> <span class="st">&quot;r&quot;</span>) ch<span class="sc">$</span>label <span class="cf">else</span> <span class="cn">NA_character_</span>, <span class="st">&quot;&quot;</span>)</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="fu">cat</span>(chunks[[<span class="fu">which</span>(labels <span class="sc">==</span> <span class="st">&quot;extract-pht004146.v4.p3&quot;</span>)]]<span class="sc">$</span>code)</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a><span class="co">#&gt; # pht004146.v4.p3 (PHXB04): one file per consent group (from project config)</span></span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a><span class="co">#&gt; df_pht004146_v4_files &lt;- c(</span></span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a><span class="co">#&gt;   c1 = &quot;phs000280.v9.p3.c1/phs000280.v9.pht004146.v4.p3.c1.PHXB04.HMB-IRB.txt.gz&quot;,</span></span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a><span class="co">#&gt;   c2 = &quot;phs000280.v9.p3.c2/phs000280.v9.pht004146.v4.p3.c2.PHXB04.DS-CVD-IRB.txt.gz&quot;</span></span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a><span class="co">#&gt; )</span></span>
+<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a><span class="co">#&gt; df_pht004146_v4_frames &lt;- lapply(df_pht004146_v4_files, function(f) {</span></span>
+<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a><span class="co">#&gt;   read_dbgap_tsv(acquire_file(f, params$data_mode, params$dbgap_root, params$workdir))</span></span>
+<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a><span class="co">#&gt; })</span></span>
+<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a><span class="co">#&gt; consent_counts[[&quot;pht004146.v4.p3&quot;]] &lt;- vapply(df_pht004146_v4_frames, nrow, integer(1))</span></span>
+<span id="cb15-13"><a href="#cb15-13" tabindex="-1"></a><span class="co">#&gt; print(consent_counts[[&quot;pht004146.v4.p3&quot;]])</span></span>
+<span id="cb15-14"><a href="#cb15-14" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb15-15"><a href="#cb15-15" tabindex="-1"></a><span class="co">#&gt; df_pht004146_v4 &lt;- bind_rows_with_coercion(df_pht004146_v4_frames)</span></span>
+<span id="cb15-16"><a href="#cb15-16" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb15-17"><a href="#cb15-17" tabindex="-1"></a><span class="co">#&gt; # every expected VARNAME must be present in the file&#39;s columns</span></span>
+<span id="cb15-18"><a href="#cb15-18" tabindex="-1"></a><span class="co">#&gt; assert_varnames_present(df_pht004146_v4, c(&quot;SUBJECT_ID&quot;, &quot;PHXB6C&quot;, &quot;PHXB6F&quot;, &quot;PHXB6G&quot;), dataset = &quot;pht004146.v4.p3 (PHXB04)&quot;)</span></span>
+<span id="cb15-19"><a href="#cb15-19" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb15-20"><a href="#cb15-20" tabindex="-1"></a><span class="co">#&gt; df_pht004146_v4 &lt;- df_pht004146_v4 %&gt;%</span></span>
+<span id="cb15-21"><a href="#cb15-21" tabindex="-1"></a><span class="co">#&gt;   dplyr::select(dplyr::all_of(c(&quot;SUBJECT_ID&quot;, &quot;PHXB6C&quot;, &quot;PHXB6F&quot;, &quot;PHXB6G&quot;))) %&gt;%</span></span>
+<span id="cb15-22"><a href="#cb15-22" tabindex="-1"></a><span class="co">#&gt;   dplyr::rename(</span></span>
+<span id="cb15-23"><a href="#cb15-23" tabindex="-1"></a><span class="co">#&gt;     `Subject_ID` = `SUBJECT_ID`,</span></span>
+<span id="cb15-24"><a href="#cb15-24" tabindex="-1"></a><span class="co">#&gt;     `T2D_self_report_E4` = `PHXB6C`,</span></span>
+<span id="cb15-25"><a href="#cb15-25" tabindex="-1"></a><span class="co">#&gt;     `PHXB6F_derive_CA_E4` = `PHXB6F`,</span></span>
+<span id="cb15-26"><a href="#cb15-26" tabindex="-1"></a><span class="co">#&gt;     `PHXB6G_derive_CA_E4` = `PHXB6G`</span></span>
+<span id="cb15-27"><a href="#cb15-27" tabindex="-1"></a><span class="co">#&gt;   )</span></span>
+<span id="cb15-28"><a href="#cb15-28" tabindex="-1"></a><span class="co">#&gt; dim(df_pht004146_v4)</span></span>
+<span id="cb15-29"><a href="#cb15-29" tabindex="-1"></a><span class="co">#&gt; head(df_pht004146_v4)</span></span></code></pre></div>
+<p>Notice what the chunk does <em>not</em> do. It does not know where a
+file is. It asks <code>acquire_file()</code> for it, and
+<code>params$data_mode</code> decides whether that is a
+<code>gsutil cp</code> or a local path (“Parameters and
+<code>data_mode</code>”). It reads each consent group’s file, binds them
+with <code>bind_rows_with_coercion()</code> (which copes with a column
+that is numeric in one group and has a code like <code>T</code> in
+another), checks that every expected variable is present, and only then
+selects and renames.</p>
+</div>
+<div id="script-models-and-rendering" class="section level2">
+<h2>Script models and rendering</h2>
+<p>You do not need a builder to make a model.
+<code>script_model()</code>, <code>chunk_md()</code> and
+<code>chunk_r()</code> are exported, and
+<code>render_script_model()</code> turns a model into Rmd text. A small
+one:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>tiny <span class="ot">&lt;-</span> <span class="fu">script_model</span>(</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>  <span class="at">kind =</span> <span class="st">&quot;demo&quot;</span>, <span class="at">title =</span> <span class="st">&quot;A tiny script&quot;</span>, <span class="at">params =</span> <span class="fu">list</span>(<span class="at">exam =</span> <span class="st">&quot;4&quot;</span>, <span class="at">cohort =</span> <span class="st">&quot;ARIC&quot;</span>),</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>  <span class="at">chunks =</span> <span class="fu">list</span>(</span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>    <span class="fu">chunk_md</span>(<span class="st">&quot;# Hello</span><span class="sc">\n\n</span><span class="st">A note.&quot;</span>),</span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a>    <span class="fu">chunk_r</span>(<span class="st">&quot;load data&quot;</span>, <span class="st">&quot;x &lt;- 1:3</span><span class="sc">\n</span><span class="st">sum(x)&quot;</span>, <span class="at">options =</span> <span class="st">&quot;echo=TRUE&quot;</span>),</span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a>    <span class="fu">chunk_r</span>(<span class="st">&quot;load data&quot;</span>, <span class="st">&quot;mean(x)&quot;</span>)</span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a>  )</span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a>)</span>
+<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a></span>
+<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">render_script_model</span>(tiny))</span></code></pre></div>
+<pre><code>#&gt; ---
+#&gt; title: &quot;A tiny script&quot;
+#&gt; output: html_document
+#&gt; params:
+#&gt;   exam: &#39;4&#39;
+#&gt;   cohort: ARIC
+#&gt; ---
+#&gt; 
+#&gt; # Hello
+#&gt; 
+#&gt; A note.
+#&gt; 
+#&gt; ```{r load-data, echo=TRUE}
+#&gt; x &lt;- 1:3
+#&gt; sum(x)
+#&gt; ```
+#&gt; 
+#&gt; ```{r load-data-1}
+#&gt; mean(x)
+#&gt; ```</code></pre>
+<p>The renderer cleans up the labels (a space becomes a hyphen) and
+makes duplicate labels unique (<code>load-data-1</code>), because a
+repeated label stops knitr. The code of the chunks is not changed.</p>
+<p>The chunk text itself comes from templates in the package’s
+<code>inst/templates/</code> folder, filled in with
+<code>render_template()</code>. The templates use triple braces so that
+the generated R code is not HTML-escaped:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">render_template</span>(<span class="st">&quot;blanking_rule.R.tmpl&quot;</span>, <span class="fu">list</span>(</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>  <span class="at">when_expr =</span> <span class="st">&quot;Fast_E4 != 1&quot;</span>, <span class="at">when_label =</span> <span class="st">&quot;Fast_E4 != 1&quot;</span>,</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>  <span class="at">targets_label =</span> <span class="st">&quot;FG_E4&quot;</span>, <span class="at">target_vector =</span> <span class="st">&#39;&quot;FG_E4&quot;&#39;</span></span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>)))</span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a><span class="co">#&gt; # blanking rule: set FG_E4 to NA when Fast_E4 != 1</span></span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a><span class="co">#&gt; blank_when &lt;- with(df, Fast_E4 != 1)</span></span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a><span class="co">#&gt; blank_when[is.na(blank_when)] &lt;- FALSE</span></span>
+<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a><span class="co">#&gt; message(sprintf(&quot;blanking %d row(s) where Fast_E4 != 1&quot;, sum(blank_when)))</span></span>
+<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a><span class="co">#&gt; df[blank_when, c(&quot;FG_E4&quot;)] &lt;- NA</span></span></code></pre></div>
+</div>
+</div>
+<div id="the-cleaning-script" class="section level1">
+<h1>The cleaning script</h1>
+<p><code>build_cleaning_script_model()</code> returns the same kind of
+result. Its model has one block per variable of the definition, <em>in
+the definition’s order</em>, then the blanking rules and the final
+checks. For the full project:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a>cleaning <span class="ot">&lt;-</span> <span class="fu">build_cleaning_script_model</span>(full_mapping, full_definition, rules, config, <span class="at">exam =</span> <span class="dv">4</span>)</span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a></span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a><span class="fu">length</span>(cleaning<span class="sc">$</span>model<span class="sc">$</span>chunks)</span>
+<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a><span class="co">#&gt; [1] 93</span></span>
+<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a>cleaning<span class="sc">$</span>findings[, <span class="fu">c</span>(<span class="st">&quot;check_id&quot;</span>, <span class="st">&quot;severity&quot;</span>, <span class="st">&quot;column&quot;</span>)]</span>
+<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a><span class="co">#&gt;             check_id severity                            column</span></span>
+<span id="cb19-7"><a href="#cb19-7" tabindex="-1"></a><span class="co">#&gt; 1 rule_input_unknown  warning Prior_exam_diabetes_diagnosis_gly</span></span></code></pre></div>
+<div id="what-happens-to-each-variable" class="section level2">
+<h2>What happens to each variable</h2>
+<p>For each variable the builder chooses <em>one</em> way to produce the
+column, in this order:</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Order</th>
+<th>Source</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>the exam’s entry in <code>rules.yaml</code></td>
+<td>the rules file has an entry for the variable</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>the definition’s <code>derivation</code></td>
+<td>the variable declares one (Vignette 3), expanded for the exam</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><code>not_available_fill</code></td>
+<td>the mapping row’s <code>source_type</code> is
+<code>not_available</code></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>direct copy</td>
+<td>extraction produces the column and nothing transforms it</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>nothing</td>
+<td>a <code>cleaning_rule_missing</code> warning, and a comment in the
+script</td>
+</tr>
+</tbody>
+</table>
+<p>Each block prints a table <em>before</em> the change, applies the
+rule, prints a table <em>after</em>, and then asserts that the values
+are within the definition’s coding. A recode (here the rule from
+Vignette 5):</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>cchunks <span class="ot">&lt;-</span> cleaning<span class="sc">$</span>model<span class="sc">$</span>chunks</span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>clabels <span class="ot">&lt;-</span> <span class="fu">vapply</span>(cchunks, <span class="cf">function</span>(ch) <span class="cf">if</span> (ch<span class="sc">$</span>type <span class="sc">==</span> <span class="st">&quot;r&quot;</span>) ch<span class="sc">$</span>label <span class="cf">else</span> <span class="cn">NA_character_</span>, <span class="st">&quot;&quot;</span>)</span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a></span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a><span class="fu">cat</span>(cchunks[[<span class="fu">which</span>(clabels <span class="sc">==</span> <span class="st">&quot;var-Sex&quot;</span>)]]<span class="sc">$</span>code)</span>
+<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a><span class="co">#&gt; # before</span></span>
+<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a><span class="co">#&gt; print(table(df$Sex, useNA = &quot;always&quot;))</span></span>
+<span id="cb20-7"><a href="#cb20-7" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb20-8"><a href="#cb20-8" tabindex="-1"></a><span class="co">#&gt; # recode_sex: recode raw codes to the harmonized value set</span></span>
+<span id="cb20-9"><a href="#cb20-9" tabindex="-1"></a><span class="co">#&gt; df &lt;- df %&gt;%</span></span>
+<span id="cb20-10"><a href="#cb20-10" tabindex="-1"></a><span class="co">#&gt;   dplyr::mutate(Sex = dplyr::case_when(</span></span>
+<span id="cb20-11"><a href="#cb20-11" tabindex="-1"></a><span class="co">#&gt;     Sex == &quot;M&quot; ~ &quot;1&quot;,</span></span>
+<span id="cb20-12"><a href="#cb20-12" tabindex="-1"></a><span class="co">#&gt;     Sex == &quot;F&quot; ~ &quot;2&quot;,</span></span>
+<span id="cb20-13"><a href="#cb20-13" tabindex="-1"></a><span class="co">#&gt;     TRUE ~ as.character(Sex)</span></span>
+<span id="cb20-14"><a href="#cb20-14" tabindex="-1"></a><span class="co">#&gt;   ))</span></span>
+<span id="cb20-15"><a href="#cb20-15" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb20-16"><a href="#cb20-16" tabindex="-1"></a><span class="co">#&gt; # after</span></span>
+<span id="cb20-17"><a href="#cb20-17" tabindex="-1"></a><span class="co">#&gt; print(table(df$Sex, useNA = &quot;always&quot;))</span></span>
+<span id="cb20-18"><a href="#cb20-18" tabindex="-1"></a><span class="co">#&gt; stopifnot(all(is.na(df$Sex) | df$Sex %in% c(&quot;2&quot;, &quot;1&quot;, &quot;-9&quot;)))</span></span></code></pre></div>
+<p>A rule with several inputs. Fasting glucose is the glucose value, but
+blank unless the participant fasted and has no diabetes indicator. The
+block’s “before” tables cover each input the rule uses:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a><span class="fu">cat</span>(cchunks[[<span class="fu">which</span>(clabels <span class="sc">==</span> <span class="st">&quot;var-FG_E4&quot;</span>)]]<span class="sc">$</span>code)</span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a><span class="co">#&gt; # before</span></span>
+<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a><span class="co">#&gt; print(summary(df$GLU_E4))</span></span>
+<span id="cb21-4"><a href="#cb21-4" tabindex="-1"></a><span class="co">#&gt; print(summary(df$Fast_E4))</span></span>
+<span id="cb21-5"><a href="#cb21-5" tabindex="-1"></a><span class="co">#&gt; print(summary(df$T2D_self_report_E4))</span></span>
+<span id="cb21-6"><a href="#cb21-6" tabindex="-1"></a><span class="co">#&gt; print(summary(df$T2D_physician_diagnosis_E4))</span></span>
+<span id="cb21-7"><a href="#cb21-7" tabindex="-1"></a><span class="co">#&gt; print(summary(df$T2D_treatment_E4))</span></span>
+<span id="cb21-8"><a href="#cb21-8" tabindex="-1"></a><span class="co">#&gt; print(summary(df$Reported_T2D_E4))</span></span>
+<span id="cb21-9"><a href="#cb21-9" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb21-10"><a href="#cb21-10" tabindex="-1"></a><span class="co">#&gt; # conditional_value: GLU_E4 passed through only when its conditions hold</span></span>
+<span id="cb21-11"><a href="#cb21-11" tabindex="-1"></a><span class="co">#&gt; df &lt;- df %&gt;%</span></span>
+<span id="cb21-12"><a href="#cb21-12" tabindex="-1"></a><span class="co">#&gt;   dplyr::mutate(FG_E4 = dplyr::case_when(</span></span>
+<span id="cb21-13"><a href="#cb21-13" tabindex="-1"></a><span class="co">#&gt;     is.na(GLU_E4) ~ NA_real_,</span></span>
+<span id="cb21-14"><a href="#cb21-14" tabindex="-1"></a><span class="co">#&gt;     !((Fast_E4 == 1)) ~ NA_real_,</span></span>
+<span id="cb21-15"><a href="#cb21-15" tabindex="-1"></a><span class="co">#&gt;     ((T2D_self_report_E4 == 1) | (T2D_physician_diagnosis_E4 == 1) | (T2D_treatment_E4 == 1) | (T2D_treatment_E4 == 2) | (T2D_treatment_E4 == 3) | (T2D_treatment_E4 == 4) | (Reported_T2D_E4 == 1)) ~ NA_real_,</span></span>
+<span id="cb21-16"><a href="#cb21-16" tabindex="-1"></a><span class="co">#&gt;     TRUE ~ GLU_E4</span></span>
+<span id="cb21-17"><a href="#cb21-17" tabindex="-1"></a><span class="co">#&gt;   ))</span></span>
+<span id="cb21-18"><a href="#cb21-18" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb21-19"><a href="#cb21-19" tabindex="-1"></a><span class="co">#&gt; # after</span></span>
+<span id="cb21-20"><a href="#cb21-20" tabindex="-1"></a><span class="co">#&gt; print(summary(df$FG_E4))</span></span>
+<span id="cb21-21"><a href="#cb21-21" tabindex="-1"></a><span class="co">#&gt; stopifnot(is.numeric(df$FG_E4) || all(is.na(df$FG_E4)))</span></span></code></pre></div>
+<p>Finally the blanking rules of the definition, which run
+<em>after</em> every block so that every derivation uses unblanked
+inputs: “derive first, blank last”.</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a><span class="fu">cat</span>(cchunks[[<span class="fu">which</span>(clabels <span class="sc">==</span> <span class="st">&quot;blanking-1&quot;</span>)]]<span class="sc">$</span>code)</span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a><span class="co">#&gt; # blanking rule: set T2D_self_report_E4, T2D_physician_diagnosis_E4, T2D_treatment_E4, Reported_T2D_E4 to NA when T1D_E4 == 1 | SDM_E4 == 1 | AGE_lt_25_E4 == 1 | PRG_E4 == 1</span></span>
+<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a><span class="co">#&gt; blank_when &lt;- with(df, T1D_E4 == 1 | SDM_E4 == 1 | AGE_lt_25_E4 == 1 | PRG_E4 == 1)</span></span>
+<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a><span class="co">#&gt; blank_when[is.na(blank_when)] &lt;- FALSE</span></span>
+<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a><span class="co">#&gt; message(sprintf(&quot;blanking %d row(s) where T1D_E4 == 1 | SDM_E4 == 1 | AGE_lt_25_E4 == 1 | PRG_E4 == 1&quot;, sum(blank_when)))</span></span>
+<span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a><span class="co">#&gt; df[blank_when, c(&quot;T2D_self_report_E4&quot;, &quot;T2D_physician_diagnosis_E4&quot;, &quot;T2D_treatment_E4&quot;, &quot;Reported_T2D_E4&quot;)] &lt;- NA</span></span></code></pre></div>
+<p>The cleaning script ends with a check that every column of the
+definition is present, a <code>select()</code> that puts the columns in
+the definition’s order, and the output file. The file is named from the
+definition’s <code>output_file_pattern</code>.</p>
+</div>
+<div id="when-a-rule-cannot-be-used" class="section level2">
+<h2>When a rule cannot be used</h2>
+<p>A rule that fails to compile does not make the whole generation stop,
+and it does not vanish. It becomes an <strong>error finding</strong> and
+a <code>stop()</code> in the generated block, so that the script fails
+loudly where the variable is, instead of leaving a column out. Here a
+copy of the rules has lost the mapping of the <code>Sex</code> rule:</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a>broken_rules <span class="ot">&lt;-</span> rules</span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a>broken_rules<span class="sc">$</span>exams[[<span class="st">&quot;4&quot;</span>]]<span class="sc">$</span>Sex<span class="sc">$</span>mapping <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a></span>
+<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a>broken <span class="ot">&lt;-</span> <span class="fu">build_cleaning_script_model</span>(full_mapping, full_definition, broken_rules, config, <span class="at">exam =</span> <span class="dv">4</span>)</span>
+<span id="cb23-5"><a href="#cb23-5" tabindex="-1"></a></span>
+<span id="cb23-6"><a href="#cb23-6" tabindex="-1"></a>broken<span class="sc">$</span>findings[broken<span class="sc">$</span>findings<span class="sc">$</span>severity <span class="sc">==</span> <span class="st">&quot;error&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;check_id&quot;</span>, <span class="st">&quot;column&quot;</span>, <span class="st">&quot;message&quot;</span>)]</span>
+<span id="cb23-7"><a href="#cb23-7" tabindex="-1"></a><span class="co">#&gt;             check_id column</span></span>
+<span id="cb23-8"><a href="#cb23-8" tabindex="-1"></a><span class="co">#&gt; 1 rule_compile_error    Sex</span></span>
+<span id="cb23-9"><a href="#cb23-9" tabindex="-1"></a><span class="co">#&gt;                                                                                                   message</span></span>
+<span id="cb23-10"><a href="#cb23-10" tabindex="-1"></a><span class="co">#&gt; 1 rule for &#39;Sex&#39; failed to compile: map_values rule requires a non-empty, named &#39;mapping&#39; (code -&gt; value)</span></span>
+<span id="cb23-11"><a href="#cb23-11" tabindex="-1"></a></span>
+<span id="cb23-12"><a href="#cb23-12" tabindex="-1"></a>bchunks <span class="ot">&lt;-</span> broken<span class="sc">$</span>model<span class="sc">$</span>chunks</span>
+<span id="cb23-13"><a href="#cb23-13" tabindex="-1"></a>blabels <span class="ot">&lt;-</span> <span class="fu">vapply</span>(bchunks, <span class="cf">function</span>(ch) <span class="cf">if</span> (ch<span class="sc">$</span>type <span class="sc">==</span> <span class="st">&quot;r&quot;</span>) ch<span class="sc">$</span>label <span class="cf">else</span> <span class="cn">NA_character_</span>, <span class="st">&quot;&quot;</span>)</span>
+<span id="cb23-14"><a href="#cb23-14" tabindex="-1"></a><span class="fu">cat</span>(bchunks[[<span class="fu">which</span>(blabels <span class="sc">==</span> <span class="st">&quot;var-Sex&quot;</span>)]]<span class="sc">$</span>code)</span>
+<span id="cb23-15"><a href="#cb23-15" tabindex="-1"></a><span class="co">#&gt; # before</span></span>
+<span id="cb23-16"><a href="#cb23-16" tabindex="-1"></a><span class="co">#&gt; print(table(df$Sex, useNA = &quot;always&quot;))</span></span>
+<span id="cb23-17"><a href="#cb23-17" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb23-18"><a href="#cb23-18" tabindex="-1"></a><span class="co">#&gt; stop(&quot;rule for Sex failed to compile at generation time: map_values rule requires a non-empty, named &#39;mapping&#39; (code -&gt; value)&quot;)</span></span>
+<span id="cb23-19"><a href="#cb23-19" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb23-20"><a href="#cb23-20" tabindex="-1"></a><span class="co">#&gt; # after</span></span>
+<span id="cb23-21"><a href="#cb23-21" tabindex="-1"></a><span class="co">#&gt; print(table(df$Sex, useNA = &quot;always&quot;))</span></span>
+<span id="cb23-22"><a href="#cb23-22" tabindex="-1"></a><span class="co">#&gt; stopifnot(all(is.na(df$Sex) | df$Sex %in% c(&quot;2&quot;, &quot;1&quot;, &quot;-9&quot;)))</span></span></code></pre></div>
+<p>A rule whose input is a column that extraction does not produce is a
+warning (<code>rule_input_unknown</code>), and the block gets a
+<code># WARNING</code> comment. The full project shows one of these in
+the findings above: the inputs of
+<code>Prior_exam_diabetes_diagnosis_gly</code> are not in the mapping
+yet, which <code>docs/MILESTONE_5_GENERATION.md</code> lists as a known
+gap.</p>
+</div>
+</div>
+<div id="data-dictionaries" class="section level1">
+<h1>Data dictionaries</h1>
+<p>Two data dictionaries are written at generation time. The scripts
+only check that they are there and deliver them next to the data, so a
+generated script never needs the dbGaP metadata files.</p>
+<div id="the-raw-data-dictionary" class="section level2">
+<h2>The raw data dictionary</h2>
+<p><code>build_raw_data_dictionary()</code> has one row per extracted
+column. It needs the plan of the same mapping and exam. Without a
+catalog connection the type and units are blank:</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a>plan_small <span class="ot">&lt;-</span> <span class="fu">extraction_plan</span>(small_mapping, config, <span class="at">exam =</span> <span class="dv">4</span>, <span class="at">rules =</span> rules)</span>
+<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a>raw_dd <span class="ot">&lt;-</span> <span class="fu">build_raw_data_dictionary</span>(small_mapping, plan_small)</span>
+<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a></span>
+<span id="cb24-4"><a href="#cb24-4" tabindex="-1"></a><span class="fu">head</span>(raw_dd[, <span class="fu">c</span>(<span class="st">&quot;dataset_name&quot;</span>, <span class="st">&quot;VARNAME&quot;</span>, <span class="st">&quot;TYPE&quot;</span>, <span class="st">&quot;UNITS&quot;</span>, <span class="st">&quot;VARNAMEFINAL&quot;</span>)], <span class="dv">4</span>)</span>
+<span id="cb24-5"><a href="#cb24-5" tabindex="-1"></a><span class="co">#&gt;   dataset_name    VARNAME TYPE UNITS VARNAMEFINAL</span></span>
+<span id="cb24-6"><a href="#cb24-6" tabindex="-1"></a><span class="co">#&gt; 1     DERIVE48 SUBJECT_ID              Subject_ID</span></span>
+<span id="cb24-7"><a href="#cb24-7" tabindex="-1"></a><span class="co">#&gt; 2     DERIVE48   HDLSIU41                  HDL_E4</span></span>
+<span id="cb24-8"><a href="#cb24-8" tabindex="-1"></a><span class="co">#&gt; 3     DERIVE48   LDLSIU41                  LDL_E4</span></span>
+<span id="cb24-9"><a href="#cb24-9" tabindex="-1"></a><span class="co">#&gt; 4     DERIVE48   TRGSIU41                   TG_E4</span></span></code></pre></div>
+<p>With the connection they are looked up in the catalog by base
+accession:</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a>con <span class="ot">&lt;-</span> <span class="fu">open_catalog_db</span>()</span>
+<span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a>raw_dd <span class="ot">&lt;-</span> <span class="fu">build_raw_data_dictionary</span>(small_mapping, plan_small, <span class="at">con =</span> con)</span>
+<span id="cb25-3"><a href="#cb25-3" tabindex="-1"></a>DBI<span class="sc">::</span><span class="fu">dbDisconnect</span>(con)</span>
+<span id="cb25-4"><a href="#cb25-4" tabindex="-1"></a></span>
+<span id="cb25-5"><a href="#cb25-5" tabindex="-1"></a>raw_dd[, <span class="fu">c</span>(<span class="st">&quot;VARNAME&quot;</span>, <span class="st">&quot;TYPE&quot;</span>, <span class="st">&quot;UNITS&quot;</span>, <span class="st">&quot;VARNAMEFINAL&quot;</span>)]</span>
+<span id="cb25-6"><a href="#cb25-6" tabindex="-1"></a><span class="co">#&gt;      VARNAME    TYPE  UNITS VARNAMEFINAL</span></span>
+<span id="cb25-7"><a href="#cb25-7" tabindex="-1"></a><span class="co">#&gt; 1 SUBJECT_ID  string          Subject_ID</span></span>
+<span id="cb25-8"><a href="#cb25-8" tabindex="-1"></a><span class="co">#&gt; 2   HDLSIU41 decimal mmol/L       HDL_E4</span></span>
+<span id="cb25-9"><a href="#cb25-9" tabindex="-1"></a><span class="co">#&gt; 3   LDLSIU41 decimal mmol/L       LDL_E4</span></span>
+<span id="cb25-10"><a href="#cb25-10" tabindex="-1"></a><span class="co">#&gt; 4   TRGSIU41 decimal               TG_E4</span></span>
+<span id="cb25-11"><a href="#cb25-11" tabindex="-1"></a><span class="co">#&gt; 5 SUBJECT_ID  string          Subject_ID</span></span>
+<span id="cb25-12"><a href="#cb25-12" tabindex="-1"></a><span class="co">#&gt; 6     SBPD19 integer              SBP_E4</span></span>
+<span id="cb25-13"><a href="#cb25-13" tabindex="-1"></a><span class="co">#&gt; 7     SBPD20 integer              DBP_E4</span></span></code></pre></div>
+</div>
+<div id="the-output-data-dictionary" class="section level2">
+<h2>The output data dictionary</h2>
+<p><code>build_output_data_dictionary()</code> has one row per variable
+of the definition, with its type, units, coding, missing convention,
+source variable and a one-line summary of the transformation. It
+replaces a table that used to be written by hand:</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a>output_dd <span class="ot">&lt;-</span> <span class="fu">build_output_data_dictionary</span>(full_definition, full_mapping, rules, <span class="at">exam =</span> <span class="dv">4</span>)</span>
+<span id="cb26-2"><a href="#cb26-2" tabindex="-1"></a></span>
+<span id="cb26-3"><a href="#cb26-3" tabindex="-1"></a><span class="fu">names</span>(output_dd)</span>
+<span id="cb26-4"><a href="#cb26-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;variable&quot;           &quot;type&quot;               &quot;units&quot;             </span></span>
+<span id="cb26-5"><a href="#cb26-5" tabindex="-1"></a><span class="co">#&gt; [4] &quot;coding&quot;             &quot;missing_convention&quot; &quot;source_dataset&quot;    </span></span>
+<span id="cb26-6"><a href="#cb26-6" tabindex="-1"></a><span class="co">#&gt; [7] &quot;source_variable&quot;    &quot;transformation&quot;     &quot;note&quot;</span></span>
+<span id="cb26-7"><a href="#cb26-7" tabindex="-1"></a>output_dd[output_dd<span class="sc">$</span>variable <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;Sex&quot;</span>, <span class="st">&quot;BMI_E4&quot;</span>),</span>
+<span id="cb26-8"><a href="#cb26-8" tabindex="-1"></a>          <span class="fu">c</span>(<span class="st">&quot;variable&quot;</span>, <span class="st">&quot;source_variable&quot;</span>, <span class="st">&quot;transformation&quot;</span>)]</span>
+<span id="cb26-9"><a href="#cb26-9" tabindex="-1"></a><span class="co">#&gt;    variable            source_variable         transformation</span></span>
+<span id="cb26-10"><a href="#cb26-10" tabindex="-1"></a><span class="co">#&gt; 20      Sex GENDER (phv00511984.v2.p3) recode_sex: M-&gt;1, F-&gt;2</span></span>
+<span id="cb26-11"><a href="#cb26-11" tabindex="-1"></a><span class="co">#&gt; 22   BMI_E4  BMI41 (phv00512036.v2.p3)   direct copy of BMI41</span></span></code></pre></div>
+<p>A variable with a chain of rules (Vignette 5) gets one line that
+names every step, with the citation that the rule carries:</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a><span class="fu">strwrap</span>(output_dd<span class="sc">$</span>transformation[output_dd<span class="sc">$</span>variable <span class="sc">==</span> <span class="st">&quot;INS_E4&quot;</span>], <span class="at">width =</span> <span class="dv">80</span>)</span>
+<span id="cb27-2"><a href="#cb27-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;unit_convert: INS_E4 x 6.945 (PMC6501531 / NIDDK (D2) - NOT x6 as used in the&quot;  </span></span>
+<span id="cb27-3"><a href="#cb27-3" tabindex="-1"></a><span class="co">#&gt; [2] &quot;legacy notebook) | conditional_value: INS_E4 when Fast_E4 == 1; NA if&quot;          </span></span>
+<span id="cb27-4"><a href="#cb27-4" tabindex="-1"></a><span class="co">#&gt; [3] &quot;T2D_self_report_E4 == 1 | T2D_physician_diagnosis_E4 == 1 | T2D_treatment_E4 ==&quot;</span></span>
+<span id="cb27-5"><a href="#cb27-5" tabindex="-1"></a><span class="co">#&gt; [4] &quot;1 | T2D_treatment_E4 == 2 | T2D_treatment_E4 == 3 | T2D_treatment_E4 == 4 |&quot;    </span></span>
+<span id="cb27-6"><a href="#cb27-6" tabindex="-1"></a><span class="co">#&gt; [5] &quot;Reported_T2D_E4 == 1&quot;</span></span></code></pre></div>
+</div>
+</div>
+<div id="parameters-and-data_mode" class="section level1">
+<h1>Parameters and <code>data_mode</code></h1>
+<p>Every setting that might differ between runs is a
+<strong>parameter</strong> in the Rmd’s YAML header, with the project’s
+value as its default. Knit the script with different parameters (in R
+Markdown, <code>rmarkdown::render(..., params = list(...))</code>, or
+the “Knit with parameters” option in RStudio) and nothing needs
+regenerating.</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th>In</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>exam</code>, <code>cohort</code>, <code>analyst</code>,
+<code>date_string</code></td>
+<td>both</td>
+<td>the labels that build the file names</td>
+</tr>
+<tr class="even">
+<td><code>phase</code></td>
+<td>cleaning</td>
+<td>the phase label for the output file name</td>
+</tr>
+<tr class="odd">
+<td><code>data_mode</code></td>
+<td>both</td>
+<td><code>gsutil</code> (default) or <code>local</code>, explained
+below</td>
+</tr>
+<tr class="even">
+<td><code>dbgap_root</code></td>
+<td>extraction</td>
+<td>where the dbGaP files are</td>
+</tr>
+<tr class="odd">
+<td><code>output_root</code></td>
+<td>both</td>
+<td>where the raw and cleaned files are delivered</td>
+</tr>
+<tr class="even">
+<td><code>workdir</code></td>
+<td>both</td>
+<td>a scratch folder for downloaded and written files</td>
+</tr>
+<tr class="odd">
+<td><code>functions_path</code></td>
+<td>both</td>
+<td>the path of <code>functions.R</code></td>
+</tr>
+<tr class="even">
+<td><code>raw_dd_file</code>, <code>output_dd_file</code></td>
+<td>extraction, cleaning</td>
+<td>the data dictionary CSVs to deliver</td>
+</tr>
+<tr class="odd">
+<td><code>attendance_mode</code></td>
+<td>cleaning</td>
+<td><code>keep_all</code> or <code>filter</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>data_mode</code> is the one switch that matters most:</p>
+<ul>
+<li><strong><code>gsutil</code></strong> (the default) is for Terra.
+Inputs are copied down with <code>gsutil cp</code> from
+<code>dbgap_root</code>, and outputs are copied up to
+<code>output_root</code>. The roots are strings such as
+<code>gs://my-workspace-bucket/dbgap</code>.</li>
+<li><strong><code>local</code></strong> uses <em>the same relative
+paths</em>, under local folders. Nothing needs <code>gsutil</code>. That
+is what lets the scripts run on your own machine, or in a test, against
+synthetic files, as in the next section.</li>
+</ul>
+<p>Because every chunk goes through the same two helpers,
+<code>acquire_file()</code> and <code>deliver_output()</code>, a script
+has no other idea of where it is running.</p>
+</div>
+<div id="running-the-scripts-on-synthetic-data" class="section level1">
+<h1>Running the scripts on synthetic data</h1>
+<p><code>generate_synthetic_fixtures()</code> writes a stand-in for the
+dbGaP download, so that a generated script can be run end to end with
+<code>data_mode = &quot;local&quot;</code>. For every dataset the mapping extracts
+from, it writes one gzipped file per consent group, at the exact
+relative path that the configuration’s file template gives.</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" tabindex="-1"></a>fixture_dir <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;dbgap_fixtures&quot;</span>)</span>
+<span id="cb28-2"><a href="#cb28-2" tabindex="-1"></a></span>
+<span id="cb28-3"><a href="#cb28-3" tabindex="-1"></a>con <span class="ot">&lt;-</span> <span class="fu">open_catalog_db</span>()</span>
+<span id="cb28-4"><a href="#cb28-4" tabindex="-1"></a>manifest <span class="ot">&lt;-</span> <span class="fu">generate_synthetic_fixtures</span>(small_mapping, config, fixture_dir,</span>
+<span id="cb28-5"><a href="#cb28-5" tabindex="-1"></a>                                        <span class="at">exam =</span> <span class="dv">4</span>, <span class="at">n =</span> <span class="dv">60</span>, <span class="at">con =</span> con)</span>
+<span id="cb28-6"><a href="#cb28-6" tabindex="-1"></a>DBI<span class="sc">::</span><span class="fu">dbDisconnect</span>(con)</span>
+<span id="cb28-7"><a href="#cb28-7" tabindex="-1"></a></span>
+<span id="cb28-8"><a href="#cb28-8" tabindex="-1"></a>manifest<span class="sc">$</span>path <span class="ot">&lt;-</span> <span class="fu">sub</span>(<span class="fu">paste0</span>(fixture_dir, <span class="st">&quot;/&quot;</span>), <span class="st">&quot;&quot;</span>, manifest<span class="sc">$</span>path, <span class="at">fixed =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb28-9"><a href="#cb28-9" tabindex="-1"></a>manifest</span>
+<span id="cb28-10"><a href="#cb28-10" tabindex="-1"></a><span class="co">#&gt;   dataset_accession dataset_name consent_group</span></span>
+<span id="cb28-11"><a href="#cb28-11" tabindex="-1"></a><span class="co">#&gt; 1   pht012813.v2.p3     DERIVE48            c1</span></span>
+<span id="cb28-12"><a href="#cb28-12" tabindex="-1"></a><span class="co">#&gt; 2   pht012813.v2.p3     DERIVE48            c2</span></span>
+<span id="cb28-13"><a href="#cb28-13" tabindex="-1"></a><span class="co">#&gt; 3   pht004195.v4.p3    SBPD04_02            c1</span></span>
+<span id="cb28-14"><a href="#cb28-14" tabindex="-1"></a><span class="co">#&gt; 4   pht004195.v4.p3    SBPD04_02            c2</span></span>
+<span id="cb28-15"><a href="#cb28-15" tabindex="-1"></a><span class="co">#&gt; 5   pht001440.v7.p3 ARIC_Subject         MULTI</span></span>
+<span id="cb28-16"><a href="#cb28-16" tabindex="-1"></a><span class="co">#&gt;                                                                             path</span></span>
+<span id="cb28-17"><a href="#cb28-17" tabindex="-1"></a><span class="co">#&gt; 1     phs000280.v9.p3.c1/phs000280.v9.pht012813.v2.p3.c1.DERIVE48.HMB-IRB.txt.gz</span></span>
+<span id="cb28-18"><a href="#cb28-18" tabindex="-1"></a><span class="co">#&gt; 2  phs000280.v9.p3.c2/phs000280.v9.pht012813.v2.p3.c2.DERIVE48.DS-CVD-IRB.txt.gz</span></span>
+<span id="cb28-19"><a href="#cb28-19" tabindex="-1"></a><span class="co">#&gt; 3    phs000280.v9.p3.c1/phs000280.v9.pht004195.v4.p3.c1.SBPD04_02.HMB-IRB.txt.gz</span></span>
+<span id="cb28-20"><a href="#cb28-20" tabindex="-1"></a><span class="co">#&gt; 4 phs000280.v9.p3.c2/phs000280.v9.pht004195.v4.p3.c2.SBPD04_02.DS-CVD-IRB.txt.gz</span></span>
+<span id="cb28-21"><a href="#cb28-21" tabindex="-1"></a><span class="co">#&gt; 5      phs000280.v9.p3.c1/phs000280.v9.pht001440.v7.p3.ARIC_Subject.MULTI.txt.gz</span></span>
+<span id="cb28-22"><a href="#cb28-22" tabindex="-1"></a><span class="co">#&gt;   n_rows</span></span>
+<span id="cb28-23"><a href="#cb28-23" tabindex="-1"></a><span class="co">#&gt; 1     54</span></span>
+<span id="cb28-24"><a href="#cb28-24" tabindex="-1"></a><span class="co">#&gt; 2     54</span></span>
+<span id="cb28-25"><a href="#cb28-25" tabindex="-1"></a><span class="co">#&gt; 3     54</span></span>
+<span id="cb28-26"><a href="#cb28-26" tabindex="-1"></a><span class="co">#&gt; 4     54</span></span>
+<span id="cb28-27"><a href="#cb28-27" tabindex="-1"></a><span class="co">#&gt; 5    120</span></span></code></pre></div>
+<p>The values are invented, but shaped by the catalog
+(<code>hsgen</code> is metadata-only, so this is all it has): coded
+variables are sampled from their observed codes with their observed
+frequencies, continuous ones from their mean and standard deviation
+within their observed range, and a missing fraction like the real one.
+The subjects overlap partly between datasets, as they do in the study.
+The first consent group is given only numeric codes and the later ones
+always include a non-numeric code, which exercises the type clash that
+<code>bind_rows_with_coercion()</code> exists for. The result is
+reproducible (<code>seed</code>).</p>
+<p>A file has dbGaP’s <code>#</code> header lines, then a tab-separated
+table:</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">file.path</span>(fixture_dir, manifest<span class="sc">$</span>path[<span class="dv">1</span>])</span>
+<span id="cb29-2"><a href="#cb29-2" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">readLines</span>(<span class="fu">gzfile</span>(f), <span class="at">n =</span> <span class="dv">8</span>), <span class="at">sep =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb29-3"><a href="#cb29-3" tabindex="-1"></a><span class="co">#&gt; # Study accession: phs000280.v9.p3</span></span>
+<span id="cb29-4"><a href="#cb29-4" tabindex="-1"></a><span class="co">#&gt; # Table accession: pht012813.v2.p3</span></span>
+<span id="cb29-5"><a href="#cb29-5" tabindex="-1"></a><span class="co">#&gt; # Consent group: HMB-IRB</span></span>
+<span id="cb29-6"><a href="#cb29-6" tabindex="-1"></a><span class="co">#&gt; # Citation instructions: synthetic fixture generated by hsgen for testing; contains no subject-level dbGaP data</span></span>
+<span id="cb29-7"><a href="#cb29-7" tabindex="-1"></a><span class="co">#&gt; #</span></span>
+<span id="cb29-8"><a href="#cb29-8" tabindex="-1"></a><span class="co">#&gt; SUBJECT_ID   HDLSIU41    LDLSIU41    TRGSIU41</span></span>
+<span id="cb29-9"><a href="#cb29-9" tabindex="-1"></a><span class="co">#&gt; 100001   1.652   3.28    1.637</span></span>
+<span id="cb29-10"><a href="#cb29-10" tabindex="-1"></a><span class="co">#&gt; 100002   1.485   3.296   3.588</span></span></code></pre></div>
+<p>Now run the generated scripts. The parameters are the ones from the
+table above, with <code>data_mode = &quot;local&quot;</code> and the folders from
+this session. The extraction runs first.</p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" tabindex="-1"></a>run_dir   <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;run&quot;</span>)</span>
+<span id="cb30-2"><a href="#cb30-2" tabindex="-1"></a>work_dir  <span class="ot">&lt;-</span> <span class="fu">file.path</span>(run_dir, <span class="st">&quot;work&quot;</span>)</span>
+<span id="cb30-3"><a href="#cb30-3" tabindex="-1"></a>output_root <span class="ot">&lt;-</span> <span class="fu">file.path</span>(run_dir, <span class="st">&quot;output&quot;</span>)</span>
+<span id="cb30-4"><a href="#cb30-4" tabindex="-1"></a><span class="fu">dir.create</span>(work_dir, <span class="at">recursive =</span> <span class="cn">TRUE</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb30-5"><a href="#cb30-5" tabindex="-1"></a><span class="fu">dir.create</span>(output_root, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb30-6"><a href="#cb30-6" tabindex="-1"></a></span>
+<span id="cb30-7"><a href="#cb30-7" tabindex="-1"></a>base_params <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb30-8"><a href="#cb30-8" tabindex="-1"></a>  <span class="at">exam =</span> <span class="st">&quot;4&quot;</span>, <span class="at">cohort =</span> <span class="st">&quot;ARIC&quot;</span>, <span class="at">analyst =</span> <span class="st">&quot;AMB&quot;</span>, <span class="at">date_string =</span> <span class="st">&quot;AUG2026&quot;</span>,</span>
+<span id="cb30-9"><a href="#cb30-9" tabindex="-1"></a>  <span class="at">data_mode =</span> <span class="st">&quot;local&quot;</span>, <span class="at">workdir =</span> work_dir,</span>
+<span id="cb30-10"><a href="#cb30-10" tabindex="-1"></a>  <span class="at">functions_path =</span> <span class="fu">file.path</span>(out_dir, <span class="st">&quot;functions.R&quot;</span>),</span>
+<span id="cb30-11"><a href="#cb30-11" tabindex="-1"></a>  <span class="at">raw_dd_file =</span> <span class="fu">file.path</span>(out_dir, <span class="st">&quot;ARIC_Exam4_raw_datadictionary_AMB_AUG2026.csv&quot;</span>)</span>
+<span id="cb30-12"><a href="#cb30-12" tabindex="-1"></a>)</span>
+<span id="cb30-13"><a href="#cb30-13" tabindex="-1"></a></span>
+<span id="cb30-14"><a href="#cb30-14" tabindex="-1"></a><span class="co"># Knitting a script from inside another knit would clash over chunk labels, so</span></span>
+<span id="cb30-15"><a href="#cb30-15" tabindex="-1"></a><span class="co"># each script is rendered in a fresh R process. In your own session you can call</span></span>
+<span id="cb30-16"><a href="#cb30-16" tabindex="-1"></a><span class="co"># rmarkdown::render(rmd, params = ...) directly.</span></span>
+<span id="cb30-17"><a href="#cb30-17" tabindex="-1"></a>render_script <span class="ot">&lt;-</span> <span class="cf">function</span>(rmd, params) {</span>
+<span id="cb30-18"><a href="#cb30-18" tabindex="-1"></a>  args <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb30-19"><a href="#cb30-19" tabindex="-1"></a>    <span class="at">input =</span> <span class="fu">file.path</span>(out_dir, rmd), <span class="at">params =</span> <span class="fu">c</span>(base_params, params),</span>
+<span id="cb30-20"><a href="#cb30-20" tabindex="-1"></a>    <span class="at">output_format =</span> <span class="st">&quot;md_document&quot;</span>, <span class="at">output_dir =</span> <span class="fu">file.path</span>(run_dir, <span class="st">&quot;reports&quot;</span>),</span>
+<span id="cb30-21"><a href="#cb30-21" tabindex="-1"></a>    <span class="at">intermediates_dir =</span> <span class="fu">file.path</span>(run_dir, <span class="st">&quot;intermediates&quot;</span>), <span class="at">quiet =</span> <span class="cn">TRUE</span></span>
+<span id="cb30-22"><a href="#cb30-22" tabindex="-1"></a>  )</span>
+<span id="cb30-23"><a href="#cb30-23" tabindex="-1"></a>  args_file <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(<span class="at">fileext =</span> <span class="st">&quot;.rds&quot;</span>)</span>
+<span id="cb30-24"><a href="#cb30-24" tabindex="-1"></a>  <span class="fu">saveRDS</span>(args, args_file)</span>
+<span id="cb30-25"><a href="#cb30-25" tabindex="-1"></a>  code <span class="ot">&lt;-</span> <span class="fu">sprintf</span>(<span class="st">&#39;do.call(rmarkdown::render, readRDS(&quot;%s&quot;))&#39;</span>, args_file)</span>
+<span id="cb30-26"><a href="#cb30-26" tabindex="-1"></a>  log <span class="ot">&lt;-</span> <span class="fu">system2</span>(<span class="fu">file.path</span>(<span class="fu">R.home</span>(<span class="st">&quot;bin&quot;</span>), <span class="st">&quot;Rscript&quot;</span>), <span class="fu">c</span>(<span class="st">&quot;-e&quot;</span>, <span class="fu">shQuote</span>(code)),</span>
+<span id="cb30-27"><a href="#cb30-27" tabindex="-1"></a>                 <span class="at">stdout =</span> <span class="cn">TRUE</span>, <span class="at">stderr =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb30-28"><a href="#cb30-28" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(<span class="fu">attr</span>(log, <span class="st">&quot;status&quot;</span>))) <span class="fu">stop</span>(<span class="fu">paste</span>(<span class="fu">tail</span>(log, <span class="dv">20</span>), <span class="at">collapse =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>), <span class="at">call. =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb30-29"><a href="#cb30-29" tabindex="-1"></a>  <span class="fu">invisible</span>(rmd)</span>
+<span id="cb30-30"><a href="#cb30-30" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" tabindex="-1"></a><span class="fu">render_script</span>(<span class="st">&quot;ARIC_Exam4_extraction.Rmd&quot;</span>,</span>
+<span id="cb31-2"><a href="#cb31-2" tabindex="-1"></a>              <span class="fu">list</span>(<span class="at">dbgap_root =</span> fixture_dir, <span class="at">output_root =</span> output_root))</span>
+<span id="cb31-3"><a href="#cb31-3" tabindex="-1"></a></span>
+<span id="cb31-4"><a href="#cb31-4" tabindex="-1"></a><span class="fu">list.files</span>(output_root, <span class="at">recursive =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb31-5"><a href="#cb31-5" tabindex="-1"></a><span class="co">#&gt; [1] &quot;raw_data/ARIC_Exam4_raw_datadictionary_AMB_AUG2026.csv&quot;</span></span>
+<span id="cb31-6"><a href="#cb31-6" tabindex="-1"></a><span class="co">#&gt; [2] &quot;raw_data/ARIC_Exam4_raw_dataframe_AMB_AUG2026.csv&quot;</span></span></code></pre></div>
+<p>The extraction delivered the raw dataframe and the raw data
+dictionary into <code>raw_data/</code>. The raw dataframe has the
+identifiers and the renamed variables, one row per participant of either
+consent group:</p>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" tabindex="-1"></a>raw <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">file.path</span>(output_root, <span class="st">&quot;raw_data&quot;</span>, <span class="st">&quot;ARIC_Exam4_raw_dataframe_AMB_AUG2026.csv&quot;</span>))</span>
+<span id="cb32-2"><a href="#cb32-2" tabindex="-1"></a><span class="fu">dim</span>(raw)</span>
+<span id="cb32-3"><a href="#cb32-3" tabindex="-1"></a><span class="co">#&gt; [1] 120   7</span></span>
+<span id="cb32-4"><a href="#cb32-4" tabindex="-1"></a><span class="fu">names</span>(raw)</span>
+<span id="cb32-5"><a href="#cb32-5" tabindex="-1"></a><span class="co">#&gt; [1] &quot;dbGaP_Subject_ID&quot; &quot;Subject_ID&quot;       &quot;HDL_E4&quot;           &quot;LDL_E4&quot;          </span></span>
+<span id="cb32-6"><a href="#cb32-6" tabindex="-1"></a><span class="co">#&gt; [5] &quot;TG_E4&quot;            &quot;SBP_E4&quot;           &quot;DBP_E4&quot;</span></span></code></pre></div>
+<p>Then the cleaning script, which reads the raw dataframe back from
+<code>output_root</code>:</p>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" tabindex="-1"></a><span class="fu">render_script</span>(<span class="st">&quot;ARIC_Exam4_cleaning.Rmd&quot;</span>, <span class="fu">list</span>(</span>
+<span id="cb33-2"><a href="#cb33-2" tabindex="-1"></a>  <span class="at">phase =</span> <span class="st">&quot;N/A&quot;</span>, <span class="at">output_root =</span> output_root, <span class="at">attendance_mode =</span> <span class="st">&quot;keep_all&quot;</span>,</span>
+<span id="cb33-3"><a href="#cb33-3" tabindex="-1"></a>  <span class="at">output_dd_file =</span> <span class="fu">file.path</span>(out_dir, <span class="st">&quot;ARIC_Exam4_output_datadictionary_AMB_AUG2026.csv&quot;</span>)</span>
+<span id="cb33-4"><a href="#cb33-4" tabindex="-1"></a>))</span>
+<span id="cb33-5"><a href="#cb33-5" tabindex="-1"></a></span>
+<span id="cb33-6"><a href="#cb33-6" tabindex="-1"></a><span class="fu">list.files</span>(<span class="fu">file.path</span>(output_root, <span class="st">&quot;transformed_data&quot;</span>))</span>
+<span id="cb33-7"><a href="#cb33-7" tabindex="-1"></a><span class="co">#&gt; [1] &quot;ARIC_Exam4_output_datadictionary_AMB_AUG2026.csv&quot;</span></span>
+<span id="cb33-8"><a href="#cb33-8" tabindex="-1"></a><span class="co">#&gt; [2] &quot;ARIC_N-A_E4_AMB_AUG2026_ARIC_Lipids_BP.csv&quot;</span></span></code></pre></div>
+<p>The cleaned file has exactly the definition’s columns, in the
+definition’s order, and its name comes from the definition’s pattern.
+The constants and the identifiers are filled in, and the measured
+variables are copied through:</p>
+<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" tabindex="-1"></a>cleaned_file <span class="ot">&lt;-</span> <span class="fu">list.files</span>(<span class="fu">file.path</span>(output_root, <span class="st">&quot;transformed_data&quot;</span>),</span>
+<span id="cb34-2"><a href="#cb34-2" tabindex="-1"></a>                           <span class="at">pattern =</span> <span class="st">&quot;^ARIC_N&quot;</span>, <span class="at">full.names =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb34-3"><a href="#cb34-3" tabindex="-1"></a>cleaned <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(cleaned_file, <span class="at">check.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb34-4"><a href="#cb34-4" tabindex="-1"></a></span>
+<span id="cb34-5"><a href="#cb34-5" tabindex="-1"></a><span class="fu">identical</span>(<span class="fu">names</span>(cleaned), <span class="fu">definition_names_for_exam</span>(small_definition, <span class="dv">4</span>))</span>
+<span id="cb34-6"><a href="#cb34-6" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
+<span id="cb34-7"><a href="#cb34-7" tabindex="-1"></a><span class="fu">head</span>(cleaned, <span class="dv">3</span>)</span>
+<span id="cb34-8"><a href="#cb34-8" tabindex="-1"></a><span class="co">#&gt;   Cohort Cohort_Phase dbGaP_Subject_ID Subject_ID       Cohort_ID HDL_E4 LDL_E4</span></span>
+<span id="cb34-9"><a href="#cb34-9" tabindex="-1"></a><span class="co">#&gt; 1   ARIC          N/A          3000001     100001 phs000280.v9.p3  1.652  3.280</span></span>
+<span id="cb34-10"><a href="#cb34-10" tabindex="-1"></a><span class="co">#&gt; 2   ARIC          N/A          3000002     100002 phs000280.v9.p3  1.485  3.296</span></span>
+<span id="cb34-11"><a href="#cb34-11" tabindex="-1"></a><span class="co">#&gt; 3   ARIC          N/A          3000003     100003 phs000280.v9.p3  1.249  3.696</span></span>
+<span id="cb34-12"><a href="#cb34-12" tabindex="-1"></a><span class="co">#&gt;   TG_E4  SBP_E4 DBP_E4</span></span>
+<span id="cb34-13"><a href="#cb34-13" tabindex="-1"></a><span class="co">#&gt; 1 1.637 105.156 61.745</span></span>
+<span id="cb34-14"><a href="#cb34-14" tabindex="-1"></a><span class="co">#&gt; 2 3.588 127.394 45.508</span></span>
+<span id="cb34-15"><a href="#cb34-15" tabindex="-1"></a><span class="co">#&gt; 3 2.258 152.071 44.576</span></span></code></pre></div>
+<p>This is how you check a <em>change</em>: edit a rule, regenerate, run
+both scripts on the same fixtures, and compare the cleaned file. It is
+also how <code>hsgen</code> tests its own generated code. It tests a
+script’s logic, not your real data. Codes or distributions that only the
+real data has will not appear in synthetic files.</p>
+</div>
+<div id="findings" class="section level1">
+<h1>Findings</h1>
+<p>Everything that goes wrong <em>before</em> a script runs is reported
+as a finding, a data frame like the ones from validation (Vignette 5).
+These are the checks of generation:</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><code>check_id</code></th>
+<th>Severity</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>generation_exam_unknown</code></td>
+<td>error</td>
+<td>no exam number in the mapping file name; the file is skipped</td>
+</tr>
+<tr class="even">
+<td><code>dataset_name_missing</code></td>
+<td>error</td>
+<td>a dataset has no <code>dataset_name</code>, so its file path cannot
+be built</td>
+</tr>
+<tr class="odd">
+<td><code>rename_conflict</code></td>
+<td>error</td>
+<td>one dbGaP variable is mapped to two output names</td>
+</tr>
+<tr class="even">
+<td><code>linkage_unconfigured</code></td>
+<td>warning</td>
+<td>the mapping expects a dbGaP ID but the configuration has no
+<code>linkage</code> block</td>
+</tr>
+<tr class="odd">
+<td><code>helper_name_unresolved</code></td>
+<td>warning</td>
+<td>a helper’s <code>_derive_</code> name could not be found, so it
+keeps its dbGaP name</td>
+</tr>
+<tr class="even">
+<td><code>attendance_variable_unknown</code></td>
+<td>warning</td>
+<td>the configured attendance variable is not produced, so the
+attendance step is skipped</td>
+</tr>
+<tr class="odd">
+<td><code>cleaning_rule_missing</code></td>
+<td>warning</td>
+<td>a variable has no rule, no derivation and no source</td>
+</tr>
+<tr class="even">
+<td><code>rule_input_unknown</code></td>
+<td>warning</td>
+<td>a rule uses a column that extraction does not produce</td>
+</tr>
+<tr class="odd">
+<td><code>rule_compile_error</code></td>
+<td>error</td>
+<td>a rule cannot be compiled; the block is a <code>stop()</code></td>
+</tr>
+<tr class="even">
+<td><code>blanking_rule_invalid</code>,
+<code>blanking_rule_no_targets</code></td>
+<td>error, warning</td>
+<td>a definition’s blanking rule has a bad condition, or no columns</td>
+</tr>
+</tbody>
+</table>
+<p>The findings of the mapping (Vignette 5) are part of the result too,
+since generation parses the mapping itself. Two ways generation can
+refuse to make a script:</p>
+<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" tabindex="-1"></a><span class="co"># a mapping file whose name has no exam number</span></span>
+<span id="cb35-2"><a href="#cb35-2" tabindex="-1"></a>no_exam <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;mapping_without_exam.csv&quot;</span>)</span>
+<span id="cb35-3"><a href="#cb35-3" tabindex="-1"></a><span class="fu">write.csv</span>(full_mapping, no_exam, <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">na =</span> <span class="st">&quot;&quot;</span>)</span>
+<span id="cb35-4"><a href="#cb35-4" tabindex="-1"></a></span>
+<span id="cb35-5"><a href="#cb35-5" tabindex="-1"></a>skipped <span class="ot">&lt;-</span> <span class="fu">generate_scripts</span>(no_exam, full_definition, rules, config, <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;skipped&quot;</span>))</span>
+<span id="cb35-6"><a href="#cb35-6" tabindex="-1"></a>skipped<span class="sc">$</span>findings[, <span class="fu">c</span>(<span class="st">&quot;check_id&quot;</span>, <span class="st">&quot;severity&quot;</span>, <span class="st">&quot;message&quot;</span>)]</span>
+<span id="cb35-7"><a href="#cb35-7" tabindex="-1"></a><span class="co">#&gt;                  check_id severity</span></span>
+<span id="cb35-8"><a href="#cb35-8" tabindex="-1"></a><span class="co">#&gt; 1 generation_exam_unknown    error</span></span>
+<span id="cb35-9"><a href="#cb35-9" tabindex="-1"></a><span class="co">#&gt;                                                                   message</span></span>
+<span id="cb35-10"><a href="#cb35-10" tabindex="-1"></a><span class="co">#&gt; 1 could not infer an exam number from &#39;mapping_without_exam.csv&#39;; skipped</span></span></code></pre></div>
+<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" tabindex="-1"></a><span class="co"># a category definition is not a study</span></span>
+<span id="cb36-2"><a href="#cb36-2" tabindex="-1"></a>lipids <span class="ot">&lt;-</span> <span class="fu">read_definition</span>(<span class="fu">file.path</span>(library_dir, <span class="st">&quot;variable_category_Lipid_variables.yaml&quot;</span>))</span>
+<span id="cb36-3"><a href="#cb36-3" tabindex="-1"></a><span class="fu">generate_scripts</span>(full_mapping_path, lipids, rules, config, <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;refused&quot;</span>))</span>
+<span id="cb36-4"><a href="#cb36-4" tabindex="-1"></a><span class="co">#&gt; Error:</span></span>
+<span id="cb36-5"><a href="#cb36-5" tabindex="-1"></a><span class="co">#&gt; ! Generation needs a study-level definition; the active definition is the &#39;Lipid_variables&#39; category - compose it into a study definition first (D11)</span></span></code></pre></div>
+<p>The habit to form: generate, read the findings, fix the mapping or
+the rules, and generate again. The generated scripts are disposable. The
+inputs are what you keep.</p>
+</div>
+<div id="pic-sure-as-the-source-of-the-data" class="section level1">
+<h1>PIC-SURE as the source of the data</h1>
+<p>The extraction script above reads dbGaP’s consent-group files. As an
+alternative, it can pull the same variables from the PIC-SURE API with
+the <a href="https://github.com/hms-dbmi/pic-sure-r-adapter-hpds"><code>picsure</code>
+R adapter</a>. Only the extraction changes. The raw dataframe has the
+same columns, so the cleaning script, the data dictionaries and
+everything above are shared.</p>
+<p>A project chooses the source with <code>trait_source.method</code> in
+its configuration (<code>dbgap_files</code>, the default, or
+<code>picsure</code>), and <code>generate_scripts()</code> accepts a
+<code>trait_source</code> argument that overrides it for one call:</p>
+<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" tabindex="-1"></a>TRAIT_SOURCE_METHODS</span>
+<span id="cb37-2"><a href="#cb37-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;dbgap_files&quot; &quot;picsure&quot;</span></span>
+<span id="cb37-3"><a href="#cb37-3" tabindex="-1"></a><span class="fu">trait_source_method</span>(config)         <span class="co"># this configuration has no trait_source block</span></span>
+<span id="cb37-4"><a href="#cb37-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;dbgap_files&quot;</span></span></code></pre></div>
+<div id="the-pic-sure-configuration" class="section level2">
+<h2>The PIC-SURE configuration</h2>
+<p>PIC-SURE settings live in a <code>picsure</code> block of the
+configuration:</p>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>platform</code></td>
+<td>the adapter’s platform, such as <code>BDC_AUTHORIZED</code>, or a
+full <code>https://</code> URL</td>
+</tr>
+<tr class="even">
+<td><code>token_env</code></td>
+<td>the <em>name</em> of the environment variable that holds your token
+(default <code>PICSURE_TOKEN</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>token_file</code></td>
+<td>optionally, a file to read the token from when the variable is not
+set</td>
+</tr>
+<tr class="even">
+<td><code>concept_path_template</code></td>
+<td>how a variable’s PIC-SURE path is built from its accessions</td>
+</tr>
+<tr class="odd">
+<td><code>subject_id_concept</code>,
+<code>dbgap_subject_id_concept</code></td>
+<td>optional concepts that supply the two participant IDs</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The token itself is never stored</strong>, in the
+configuration or in the generated script. Only the name of the
+environment variable is. <code>validate_picsure_config()</code> checks
+the block:</p>
+<div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" tabindex="-1"></a>ps_config <span class="ot">&lt;-</span> config</span>
+<span id="cb38-2"><a href="#cb38-2" tabindex="-1"></a>ps_config<span class="sc">$</span>picsure <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">platform =</span> <span class="st">&quot;BDC_AUTHORIZED&quot;</span>, <span class="at">token_env =</span> <span class="st">&quot;PICSURE_TOKEN&quot;</span>)</span>
+<span id="cb38-3"><a href="#cb38-3" tabindex="-1"></a><span class="fu">validate_picsure_config</span>(ps_config)<span class="sc">$</span>valid</span>
+<span id="cb38-4"><a href="#cb38-4" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
+<span id="cb38-5"><a href="#cb38-5" tabindex="-1"></a></span>
+<span id="cb38-6"><a href="#cb38-6" tabindex="-1"></a><span class="co"># two common mistakes</span></span>
+<span id="cb38-7"><a href="#cb38-7" tabindex="-1"></a>wrong <span class="ot">&lt;-</span> config</span>
+<span id="cb38-8"><a href="#cb38-8" tabindex="-1"></a>wrong<span class="sc">$</span>picsure <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">platform =</span> <span class="st">&quot;BDC Authorized&quot;</span>, <span class="at">token_env =</span> <span class="st">&quot;my token value&quot;</span>)</span>
+<span id="cb38-9"><a href="#cb38-9" tabindex="-1"></a><span class="fu">validate_picsure_config</span>(wrong)<span class="sc">$</span>errors</span>
+<span id="cb38-10"><a href="#cb38-10" tabindex="-1"></a><span class="co">#&gt; [1] &quot;picsure.platform: must be a picsure::Platform member name (e.g. &#39;BDC_AUTHORIZED&#39;, upper-case) or a full URL - platform labels like &#39;BDC Authorized&#39; are not accepted (got &#39;BDC Authorized&#39;)&quot;</span></span>
+<span id="cb38-11"><a href="#cb38-11" tabindex="-1"></a><span class="co">#&gt; [2] &quot;picsure.token_env: must be an environment-variable NAME, not the token itself (got a value that is not a valid name)&quot;</span></span></code></pre></div>
+<p>PIC-SURE finds a variable by a <em>concept path</em>, which for dbGaP
+studies is built from the unversioned accessions and the variable name.
+The template is editable because platforms differ, and
+<code>picsure_concept_path()</code> expands it for one variable:</p>
+<div class="sourceCode" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" tabindex="-1"></a>DEFAULT_PICSURE_CONCEPT_TEMPLATE</span>
+<span id="cb39-2"><a href="#cb39-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;\\{phs}\\{pht_base}\\{phv_base}\\{VARNAME}\\&quot;</span></span>
+<span id="cb39-3"><a href="#cb39-3" tabindex="-1"></a><span class="fu">picsure_concept_path</span>(ps_config, <span class="st">&quot;phv00511987.v2.p3&quot;</span>, <span class="st">&quot;pht012813.v2.p3&quot;</span>, <span class="st">&quot;HDLSIU41&quot;</span>)</span>
+<span id="cb39-4"><a href="#cb39-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;\\phs000280\\pht012813\\phv00511987\\HDLSIU41\\&quot;</span></span></code></pre></div>
+</div>
+<div id="generating-the-pic-sure-script" class="section level2">
+<h2>Generating the PIC-SURE script</h2>
+<div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" tabindex="-1"></a>ps_dir <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;small_scripts_picsure&quot;</span>)</span>
+<span id="cb40-2"><a href="#cb40-2" tabindex="-1"></a>ps_result <span class="ot">&lt;-</span> <span class="fu">generate_scripts</span>(</span>
+<span id="cb40-3"><a href="#cb40-3" tabindex="-1"></a>  small_mapping_path, small_definition, rules, ps_config, ps_dir,</span>
+<span id="cb40-4"><a href="#cb40-4" tabindex="-1"></a>  <span class="at">exams =</span> <span class="dv">4</span>, <span class="at">trait_source =</span> <span class="st">&quot;picsure&quot;</span></span>
+<span id="cb40-5"><a href="#cb40-5" tabindex="-1"></a>)</span>
+<span id="cb40-6"><a href="#cb40-6" tabindex="-1"></a></span>
+<span id="cb40-7"><a href="#cb40-7" tabindex="-1"></a><span class="fu">basename</span>(ps_result<span class="sc">$</span>files)</span>
+<span id="cb40-8"><a href="#cb40-8" tabindex="-1"></a><span class="co">#&gt; [1] &quot;functions.R&quot;                                     </span></span>
+<span id="cb40-9"><a href="#cb40-9" tabindex="-1"></a><span class="co">#&gt; [2] &quot;picsure_functions.R&quot;                             </span></span>
+<span id="cb40-10"><a href="#cb40-10" tabindex="-1"></a><span class="co">#&gt; [3] &quot;ARIC_Exam4_extraction_picsure.Rmd&quot;               </span></span>
+<span id="cb40-11"><a href="#cb40-11" tabindex="-1"></a><span class="co">#&gt; [4] &quot;ARIC_Exam4_cleaning.Rmd&quot;                         </span></span>
+<span id="cb40-12"><a href="#cb40-12" tabindex="-1"></a><span class="co">#&gt; [5] &quot;ARIC_Exam4_raw_datadictionary_AMB_AUG2026.csv&quot;   </span></span>
+<span id="cb40-13"><a href="#cb40-13" tabindex="-1"></a><span class="co">#&gt; [6] &quot;ARIC_Exam4_output_datadictionary_AMB_AUG2026.csv&quot;</span></span>
+<span id="cb40-14"><a href="#cb40-14" tabindex="-1"></a><span class="co">#&gt; [7] &quot;README.md&quot;</span></span></code></pre></div>
+<p>Compared with the dbGaP version there is a
+<code>picsure_functions.R</code> (the runtime helpers for the adapter)
+and the extraction script has a <code>_picsure</code> suffix. The
+generated project README also gains the PIC-SURE setup steps. The
+planner is the same as before, with a concept path for every
+variable:</p>
+<div class="sourceCode" id="cb41"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" tabindex="-1"></a>ps_plan <span class="ot">&lt;-</span> <span class="fu">picsure_extraction_plan</span>(small_mapping, ps_config, <span class="at">exam =</span> <span class="dv">4</span>, <span class="at">rules =</span> rules)</span>
+<span id="cb41-2"><a href="#cb41-2" tabindex="-1"></a></span>
+<span id="cb41-3"><a href="#cb41-3" tabindex="-1"></a>ps_plan<span class="sc">$</span>datasets[[<span class="dv">1</span>]]<span class="sc">$</span>concepts</span>
+<span id="cb41-4"><a href="#cb41-4" tabindex="-1"></a><span class="co">#&gt;                                          HDLSIU41 </span></span>
+<span id="cb41-5"><a href="#cb41-5" tabindex="-1"></a><span class="co">#&gt; &quot;\\phs000280\\pht012813\\phv00511987\\HDLSIU41\\&quot; </span></span>
+<span id="cb41-6"><a href="#cb41-6" tabindex="-1"></a><span class="co">#&gt;                                          LDLSIU41 </span></span>
+<span id="cb41-7"><a href="#cb41-7" tabindex="-1"></a><span class="co">#&gt; &quot;\\phs000280\\pht012813\\phv00511988\\LDLSIU41\\&quot; </span></span>
+<span id="cb41-8"><a href="#cb41-8" tabindex="-1"></a><span class="co">#&gt;                                          TRGSIU41 </span></span>
+<span id="cb41-9"><a href="#cb41-9" tabindex="-1"></a><span class="co">#&gt; &quot;\\phs000280\\pht012813\\phv00511989\\TRGSIU41\\&quot;</span></span></code></pre></div>
+<p>Datasets that were in the plan only for their merge key are dropped,
+because PIC-SURE has no equivalent of the dbGaP <code>SUBJECT_ID</code>
+key. That makes the <strong>identifiers</strong> the thing to check, and
+the generation says so:</p>
+<div class="sourceCode" id="cb42"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" tabindex="-1"></a>ps_result<span class="sc">$</span>findings[<span class="fu">grepl</span>(<span class="st">&quot;^picsure&quot;</span>, ps_result<span class="sc">$</span>findings<span class="sc">$</span>check_id), <span class="fu">c</span>(<span class="st">&quot;check_id&quot;</span>, <span class="st">&quot;message&quot;</span>)]</span>
+<span id="cb42-2"><a href="#cb42-2" tabindex="-1"></a><span class="co">#&gt;                       check_id</span></span>
+<span id="cb42-3"><a href="#cb42-3" tabindex="-1"></a><span class="co">#&gt; 1 picsure_subject_id_surrogate</span></span>
+<span id="cb42-4"><a href="#cb42-4" tabindex="-1"></a><span class="co">#&gt; 2     picsure_dbgap_id_missing</span></span>
+<span id="cb42-5"><a href="#cb42-5" tabindex="-1"></a><span class="co">#&gt;                                                                                                                                                                                                                     message</span></span>
+<span id="cb42-6"><a href="#cb42-6" tabindex="-1"></a><span class="co">#&gt; 1                                            no picsure.subject_id_concept configured: Subject_ID will be the PIC-SURE participant id, not the study&#39;s dbGaP SUBJECT_ID, so outputs will not join to dbGaP-file extractions</span></span>
+<span id="cb42-7"><a href="#cb42-7" tabindex="-1"></a><span class="co">#&gt; 2 no picsure.dbgap_subject_id_concept configured: the raw dataframe will have no &#39;dbGaP_Subject_ID&#39; column (the dbGaP linkage file is not read in PIC-SURE mode), and the cleaning script&#39;s expected-column check will fail</span></span></code></pre></div>
+<p>Without a <code>subject_id_concept</code>, <code>Subject_ID</code> is
+PIC-SURE’s participant ID rather than the dbGaP <code>SUBJECT_ID</code>,
+so the output will not join to one made from the dbGaP files. Without a
+<code>dbgap_subject_id_concept</code> the raw dataframe has no dbGaP ID
+column, and the cleaning script’s final column check will fail, loudly.
+Give the concept paths that hold the two IDs for your study if you need
+either.</p>
+<p>The raw data dictionary of a PIC-SURE plan has an extra
+<code>CONCEPT_PATH</code> column, which records what was requested for
+each column.</p>
+<p>The generated PIC-SURE script is not run in this vignette, because it
+needs a token, a network connection and the <code>picsure</code>
+package. It was built from the adapter’s source and documentation and
+tested against a mock of the adapter, not against a live server.
+<code>docs/MILESTONE_13_PICSURE.md</code> lists what to check on a first
+real run: the concept-path template for your platform, which concepts
+carry the participant IDs, the name of the participant-ID column in the
+results, and whether categorical values arrive as codes or as labels.
+The script’s QC section prints the last of these.</p>
+</div>
+</div>
+<div id="running-on-terra" class="section level1">
+<h1>Running on Terra</h1>
+<p>On Terra you do not run any of this code. You copy the folder that
+<code>generate_scripts()</code> made into the workspace, with
+<code>functions.R</code> (and <code>picsure_functions.R</code>, if you
+used it) next to the Rmds, and knit the scripts of each exam in order,
+extraction first. The defaults of <code>data_mode = &quot;gsutil&quot;</code>,
+<code>dbgap_root</code> and <code>output_root</code> are what the
+project’s configuration said, so a run is just <em>knit</em>. The
+generated <code>README.md</code> lists the order and the parameters for
+the project.</p>
+</div>
+<div id="summary" class="section level1">
+<h1>Summary</h1>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Task</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Generate all the files for some exams</td>
+<td><code>generate_scripts()</code></td>
+</tr>
+<tr class="even">
+<td>Plan an exam’s extraction</td>
+<td><code>extraction_plan()</code>,
+<code>picsure_extraction_plan()</code></td>
+</tr>
+<tr class="odd">
+<td>Build the script models</td>
+<td><code>build_extraction_script_model()</code>,
+<code>build_picsure_extraction_script_model()</code>,
+<code>build_cleaning_script_model()</code></td>
+</tr>
+<tr class="even">
+<td>Build or render a model yourself</td>
+<td><code>script_model()</code>, <code>chunk_md()</code>,
+<code>chunk_r()</code>, <code>render_script_model()</code>,
+<code>render_template()</code></td>
+</tr>
+<tr class="odd">
+<td>Make the data dictionaries</td>
+<td><code>build_raw_data_dictionary()</code>,
+<code>build_output_data_dictionary()</code></td>
+</tr>
+<tr class="even">
+<td>Run the scripts without real data</td>
+<td><code>generate_synthetic_fixtures()</code></td>
+</tr>
+<tr class="odd">
+<td>Choose and check the trait source</td>
+<td><code>trait_source_method()</code>,
+<code>validate_picsure_config()</code>,
+<code>picsure_concept_path()</code></td>
+</tr>
+</tbody>
+</table>
+<p>In the app this is the <strong>Generate</strong> tab, which writes
+the same files into a folder you choose and shows the findings. The
+trait source is a radio button there, and the PIC-SURE settings are in
+the Project tab.</p>
+</div>
+<div id="session-information" class="section level1">
+<h1>Session information</h1>
+<div class="sourceCode" id="cb43"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span>
+<span id="cb43-2"><a href="#cb43-2" tabindex="-1"></a><span class="co">#&gt; R version 4.6.0 (2026-04-24)</span></span>
+<span id="cb43-3"><a href="#cb43-3" tabindex="-1"></a><span class="co">#&gt; Platform: aarch64-apple-darwin23</span></span>
+<span id="cb43-4"><a href="#cb43-4" tabindex="-1"></a><span class="co">#&gt; Running under: macOS Tahoe 26.7.3</span></span>
+<span id="cb43-5"><a href="#cb43-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb43-6"><a href="#cb43-6" tabindex="-1"></a><span class="co">#&gt; Matrix products: default</span></span>
+<span id="cb43-7"><a href="#cb43-7" tabindex="-1"></a><span class="co">#&gt; BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib </span></span>
+<span id="cb43-8"><a href="#cb43-8" tabindex="-1"></a><span class="co">#&gt; LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1</span></span>
+<span id="cb43-9"><a href="#cb43-9" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb43-10"><a href="#cb43-10" tabindex="-1"></a><span class="co">#&gt; locale:</span></span>
+<span id="cb43-11"><a href="#cb43-11" tabindex="-1"></a><span class="co">#&gt; [1] en_US/en_US/en_US/C/en_US/en_US</span></span>
+<span id="cb43-12"><a href="#cb43-12" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb43-13"><a href="#cb43-13" tabindex="-1"></a><span class="co">#&gt; time zone: America/New_York</span></span>
+<span id="cb43-14"><a href="#cb43-14" tabindex="-1"></a><span class="co">#&gt; tzcode source: internal</span></span>
+<span id="cb43-15"><a href="#cb43-15" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb43-16"><a href="#cb43-16" tabindex="-1"></a><span class="co">#&gt; attached base packages:</span></span>
+<span id="cb43-17"><a href="#cb43-17" tabindex="-1"></a><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
+<span id="cb43-18"><a href="#cb43-18" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb43-19"><a href="#cb43-19" tabindex="-1"></a><span class="co">#&gt; other attached packages:</span></span>
+<span id="cb43-20"><a href="#cb43-20" tabindex="-1"></a><span class="co">#&gt; [1] hsgen_0.1.0    testthat_3.3.2</span></span>
+<span id="cb43-21"><a href="#cb43-21" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb43-22"><a href="#cb43-22" tabindex="-1"></a><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
+<span id="cb43-23"><a href="#cb43-23" tabindex="-1"></a><span class="co">#&gt;  [1] sass_0.4.10       generics_0.1.4    xml2_1.6.0        RSQLite_3.53.3   </span></span>
+<span id="cb43-24"><a href="#cb43-24" tabindex="-1"></a><span class="co">#&gt;  [5] stringi_1.8.7     hms_1.1.4         digest_0.6.39     magrittr_2.0.5   </span></span>
+<span id="cb43-25"><a href="#cb43-25" tabindex="-1"></a><span class="co">#&gt;  [9] evaluate_1.0.5    pkgload_1.5.3     fastmap_1.2.0     blob_1.3.0       </span></span>
+<span id="cb43-26"><a href="#cb43-26" tabindex="-1"></a><span class="co">#&gt; [13] rprojroot_2.1.1   jsonlite_2.0.0    zip_3.0.0         pkgbuild_1.4.8   </span></span>
+<span id="cb43-27"><a href="#cb43-27" tabindex="-1"></a><span class="co">#&gt; [17] whisker_0.4.1     brio_1.1.5        DBI_1.3.0         promises_1.5.0   </span></span>
+<span id="cb43-28"><a href="#cb43-28" tabindex="-1"></a><span class="co">#&gt; [21] purrr_1.2.2       jquerylib_0.1.4   cli_3.6.6         shiny_1.14.0     </span></span>
+<span id="cb43-29"><a href="#cb43-29" tabindex="-1"></a><span class="co">#&gt; [25] crayon_1.5.3      rlang_1.2.0       bit64_4.8.2       withr_3.0.2      </span></span>
+<span id="cb43-30"><a href="#cb43-30" tabindex="-1"></a><span class="co">#&gt; [29] cachem_1.1.0      yaml_2.3.12       otel_0.2.0        parallel_4.6.0   </span></span>
+<span id="cb43-31"><a href="#cb43-31" tabindex="-1"></a><span class="co">#&gt; [33] tools_4.6.0       tzdb_0.5.0        memoise_2.0.1     dplyr_1.2.1      </span></span>
+<span id="cb43-32"><a href="#cb43-32" tabindex="-1"></a><span class="co">#&gt; [37] DT_0.34.0         httpuv_1.6.17     vctrs_0.7.3       R6_2.6.1         </span></span>
+<span id="cb43-33"><a href="#cb43-33" tabindex="-1"></a><span class="co">#&gt; [41] mime_0.13         lifecycle_1.0.5   stringr_1.6.0     htmlwidgets_1.6.4</span></span>
+<span id="cb43-34"><a href="#cb43-34" tabindex="-1"></a><span class="co">#&gt; [45] bit_4.6.0         vroom_1.7.1       pkgconfig_2.0.3   desc_1.4.3       </span></span>
+<span id="cb43-35"><a href="#cb43-35" tabindex="-1"></a><span class="co">#&gt; [49] pillar_1.11.1     bslib_0.11.0      later_1.4.8       glue_1.8.1       </span></span>
+<span id="cb43-36"><a href="#cb43-36" tabindex="-1"></a><span class="co">#&gt; [53] Rcpp_1.1.1-1.1    xfun_0.58         tibble_3.3.1      tidyselect_1.2.1 </span></span>
+<span id="cb43-37"><a href="#cb43-37" tabindex="-1"></a><span class="co">#&gt; [57] knitr_1.51        xtable_1.8-8      htmltools_0.5.9   rmarkdown_2.31   </span></span>
+<span id="cb43-38"><a href="#cb43-38" tabindex="-1"></a><span class="co">#&gt; [61] readr_2.2.0       compiler_4.6.0</span></span></code></pre></div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

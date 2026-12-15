@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>2. Searching variables and inspecting detail</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">2. Searching variables and inspecting
+detail</h1>
+<h3 class="subtitle">Finding variables in the catalog and reading their
+codings and statistics</h3>
+
+
+<div id="TOC">
+<ul>
+<li><a href="#setup-a-catalog-to-search" id="toc-setup-a-catalog-to-search">Setup: a catalog to search</a></li>
+<li><a href="#searching" id="toc-searching">Searching</a>
+<ul>
+<li><a href="#what-the-search-looks-at" id="toc-what-the-search-looks-at">What the search looks at</a></li>
+</ul></li>
+<li><a href="#narrowing-a-search" id="toc-narrowing-a-search">Narrowing
+a search</a>
+<ul>
+<li><a href="#things-to-watch-for" id="toc-things-to-watch-for">Things
+to watch for</a></li>
+</ul></li>
+<li><a href="#inspecting-one-variable" id="toc-inspecting-one-variable">Inspecting one variable</a>
+<ul>
+<li><a href="#a-continuous-variable" id="toc-a-continuous-variable">A
+continuous variable</a></li>
+<li><a href="#a-coded-variable" id="toc-a-coded-variable">A coded
+variable</a></li>
+<li><a href="#a-dictionary-only-variable" id="toc-a-dictionary-only-variable">A dictionary-only variable</a></li>
+</ul></li>
+<li><a href="#looking-up-observed-codes" id="toc-looking-up-observed-codes">Looking up observed codes</a></li>
+<li><a href="#searching-many-variables-at-once" id="toc-searching-many-variables-at-once">Searching many variables at
+once</a></li>
+<li><a href="#from-a-search-to-a-mapping-row" id="toc-from-a-search-to-a-mapping-row">From a search to a mapping
+row</a></li>
+<li><a href="#summary" id="toc-summary">Summary</a></li>
+<li><a href="#session-information" id="toc-session-information">Session
+information</a></li>
+</ul>
+</div>
+
+<p>Mapping a cohort’s variables to a harmonization target starts with
+finding the right source variables. Once the study’s metadata is in the
+catalog (Vignette 1), <code>hsgen</code> lets you search it by name,
+description, accession or coded-value label, and then look closely at
+any variable: how it is coded, how many people have it, how it is
+distributed.</p>
+<p>The same functions power the variable search panel in the app’s
+Target editor and Mapping review tabs, so what you do here is what the
+app does.</p>
+<div id="setup-a-catalog-to-search" class="section level1">
+<h1>Setup: a catalog to search</h1>
+<p>This vignette uses the small ARIC sample that ships with the package
+(two complete datasets and one dictionary-only dataset), loaded exactly
+as in Vignette 1. With your own catalog you can skip this step.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>hsgen_file <span class="ot">&lt;-</span> <span class="cf">function</span>(...) {</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>  p <span class="ot">&lt;-</span> <span class="fu">system.file</span>(..., <span class="at">package =</span> <span class="st">&quot;hsgen&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">nzchar</span>(p)) p <span class="cf">else</span> <span class="fu">file.path</span>(<span class="st">&quot;../inst&quot;</span>, ...)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>}</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="fu">invisible</span>(<span class="fu">local_fetch_and_ingest</span>(</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>  <span class="fu">hsgen_file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;phs000280_sample&quot;</span>), <span class="st">&quot;phs000280.v9.p3&quot;</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>))</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="fu">list_datasets</span>()</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="co">#&gt;      accession                           name</span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a><span class="co">#&gt; 1 pht004032.v4                           ANTA</span></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a><span class="co">#&gt; 2 pht004063.v4                       DERIVE13</span></span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a><span class="co">#&gt; 3 pht000114.v5 GENEVA_ARIC_Subject_Phenotypes</span></span></code></pre></div>
+</div>
+<div id="searching" class="section level1">
+<h1>Searching</h1>
+<p><code>search_variables()</code> matches your text, ignoring case,
+against each variable’s name, its description, its dataset name, the
+labels of its coded values, and its <code>phv</code> accession.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>hits <span class="ot">&lt;-</span> <span class="fu">search_variables</span>(<span class="st">&quot;waist&quot;</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>hits[, <span class="fu">c</span>(<span class="st">&quot;var_name&quot;</span>, <span class="st">&quot;dataset_name&quot;</span>, <span class="st">&quot;type&quot;</span>, <span class="st">&quot;units&quot;</span>, <span class="st">&quot;has_report&quot;</span>)]</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co">#&gt;    var_name                   dataset_name               type units has_report</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt; 1   anta07a GENEVA_ARIC_Subject_Phenotypes continuous integer    cm          0</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt; 2   antb04a GENEVA_ARIC_Subject_Phenotypes continuous integer    cm          0</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt; 3    antc3a GENEVA_ARIC_Subject_Phenotypes continuous integer    cm          0</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt; 4    antd3a GENEVA_ARIC_Subject_Phenotypes continuous integer    cm          0</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt; 5  wsthpr01 GENEVA_ARIC_Subject_Phenotypes continuous decimal  &lt;NA&gt;          0</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt; 6  wsthpr21 GENEVA_ARIC_Subject_Phenotypes continuous decimal  &lt;NA&gt;          0</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt; 7  wsthpr31 GENEVA_ARIC_Subject_Phenotypes continuous decimal  &lt;NA&gt;          0</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#&gt; 8  wsthpr41 GENEVA_ARIC_Subject_Phenotypes continuous decimal  &lt;NA&gt;          0</span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt; 9   ANTA07A                           ANTA            integer    cm          1</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co">#&gt; 10 WSTHPR01                       DERIVE13            decimal  &lt;NA&gt;          1</span></span></code></pre></div>
+<p>Each row is one variable. These columns are the ones you will use
+most:</p>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>phv_id</code></td>
+<td>the variable’s unique key in the catalog</td>
+</tr>
+<tr class="even">
+<td><code>phv_base</code></td>
+<td>the accession without version or participant set (stable across
+versions)</td>
+</tr>
+<tr class="odd">
+<td><code>var_name</code></td>
+<td>the variable name as it appears in the data file</td>
+</tr>
+<tr class="even">
+<td><code>dataset_name</code>, <code>dataset_accession</code></td>
+<td>the dataset it belongs to</td>
+</tr>
+<tr class="odd">
+<td><code>description</code>, <code>type</code>, <code>units</code></td>
+<td>what dbGaP says about it</td>
+</tr>
+<tr class="even">
+<td><code>n</code>, <code>nulls</code>, <code>mean</code>,
+<code>sd</code>, <code>median</code>, <code>min</code>,
+<code>max</code></td>
+<td>observed statistics for the whole study</td>
+</tr>
+<tr class="odd">
+<td><code>has_dict</code>, <code>has_report</code></td>
+<td>which of the two metadata files it came from</td>
+</tr>
+</tbody>
+</table>
+<div id="what-the-search-looks-at" class="section level2">
+<h2>What the search looks at</h2>
+<p>Because coded-value labels are searched too, you can find a variable
+by what its answers say, not only by its name. This finds the
+fasting-status variable from a phrase in one of its labels:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">search_variables</span>(<span class="st">&quot;fasting 8 hours&quot;</span>)[, <span class="fu">c</span>(<span class="st">&quot;var_name&quot;</span>, <span class="st">&quot;dataset_name&quot;</span>, <span class="st">&quot;n&quot;</span>)]</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co">#&gt;   var_name dataset_name     n</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt; 1 FAST0802     DERIVE13 15636</span></span></code></pre></div>
+<p>You can also search by accession, or by dataset name:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">search_variables</span>(<span class="st">&quot;phv00203159&quot;</span>)[, <span class="fu">c</span>(<span class="st">&quot;phv_id&quot;</span>, <span class="st">&quot;var_name&quot;</span>, <span class="st">&quot;dataset_name&quot;</span>)]</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co">#&gt;              phv_id var_name dataset_name</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt; 1 phv00203159.v3.p3  ANTA07A         ANTA</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="fu">nrow</span>(<span class="fu">search_variables</span>(<span class="st">&quot;DERIVE13&quot;</span>))      <span class="co"># every variable in that dataset</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt; [1] 122</span></span></code></pre></div>
+</div>
+</div>
+<div id="narrowing-a-search" class="section level1">
+<h1>Narrowing a search</h1>
+<p>Four optional arguments restrict a search. They combine with each
+other and with the text.</p>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Restricts to</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>dataset_accession</code></td>
+<td>one dataset, by its <code>pht</code> accession (for example
+<code>&quot;pht004032.v4&quot;</code>)</td>
+</tr>
+<tr class="even">
+<td><code>study_accession</code></td>
+<td>one ingested study</td>
+</tr>
+<tr class="odd">
+<td><code>type_filter</code></td>
+<td>one or more variable types</td>
+</tr>
+<tr class="even">
+<td><code>limit</code></td>
+<td>the number of rows returned (default 200)</td>
+</tr>
+</tbody>
+</table>
+<p><code>list_datasets()</code> and <code>list_variable_types()</code>
+give you the values to use:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">list_datasets</span>(<span class="at">study_accession =</span> <span class="st">&quot;phs000280.v9.p3&quot;</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="co">#&gt;      accession                           name</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt; 1 pht004032.v4                           ANTA</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt; 2 pht004063.v4                       DERIVE13</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt; 3 pht000114.v5 GENEVA_ARIC_Subject_Phenotypes</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="fu">list_variable_types</span>()</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt; [1] &quot;continuous decimal&quot; &quot;continuous integer&quot; &quot;decimal&quot;           </span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt; [4] &quot;enum_integer&quot;       &quot;enumerated integer&quot; &quot;integer&quot;           </span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt; [7] &quot;string&quot;             &quot;text&quot;</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># the anthropometry dataset, everything in it</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>anta <span class="ot">&lt;-</span> <span class="fu">search_variables</span>(<span class="at">dataset_accession =</span> <span class="st">&quot;pht004032.v4&quot;</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="fu">nrow</span>(anta)</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt; [1] 20</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="fu">head</span>(anta[, <span class="fu">c</span>(<span class="st">&quot;var_name&quot;</span>, <span class="st">&quot;type&quot;</span>, <span class="st">&quot;units&quot;</span>)], <span class="dv">6</span>)</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt;   var_name    type units</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt; 1   ANTA01 integer    cm</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt; 2   ANTA02 integer    cm</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt; 3   ANTA03 integer    cm</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt; 4   ANTA04 integer    lb</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt; 5  ANTA05A integer    mm</span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co">#&gt; 6  ANTA05B integer    mm</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="co"># coded variables in one dataset</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">search_variables</span>(<span class="at">dataset_accession =</span> <span class="st">&quot;pht004032.v4&quot;</span>, <span class="at">type_filter =</span> <span class="st">&quot;enum_integer&quot;</span>)[</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  , <span class="fu">c</span>(<span class="st">&quot;var_name&quot;</span>, <span class="st">&quot;type&quot;</span>)]</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt;   var_name         type</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt; 1   ANTA10 enum_integer</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt; 2 ANTAFLAG enum_integer</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt; 3    VISIT enum_integer</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co"># waist variables in one dataset of one study</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="fu">search_variables</span>(<span class="st">&quot;waist&quot;</span>, <span class="at">study_accession =</span> <span class="st">&quot;phs000280.v9.p3&quot;</span>,</span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>                 <span class="at">dataset_accession =</span> <span class="st">&quot;pht004063.v4&quot;</span>)[, <span class="fu">c</span>(<span class="st">&quot;var_name&quot;</span>, <span class="st">&quot;dataset_name&quot;</span>)]</span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co">#&gt;   var_name dataset_name</span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co">#&gt; 1 WSTHPR01     DERIVE13</span></span></code></pre></div>
+<p>A blank or missing query returns every variable, subject to the
+filters. That is how you browse a dataset.</p>
+<div id="things-to-watch-for" class="section level2">
+<h2>Things to watch for</h2>
+<p><strong>A multi-word query is matched as one phrase.</strong> The
+words must appear next to each other, in that order, in the variable’s
+indexed text. This finds nothing because “girth” sits between the two
+words in the description:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">nrow</span>(<span class="fu">search_variables</span>(<span class="st">&quot;girth waist&quot;</span>))</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="co">#&gt; [1] 0</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="fu">nrow</span>(<span class="fu">search_variables</span>(<span class="st">&quot;waist girth&quot;</span>))</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#&gt; [1] 5</span></span></code></pre></div>
+<p>When a phrase finds nothing, search one distinctive word and then
+narrow with the filters.</p>
+<p><strong>Results are capped.</strong> <code>limit</code> defaults to
+200, and rows beyond it are dropped. When that happens
+<code>search_variables()</code> prints a message giving the total number
+of matches (also stored in the result’s <code>total</code> attribute),
+and the search tab shows the same notice:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">nrow</span>(<span class="fu">search_variables</span>())                 <span class="co"># default limit</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="co">#&gt; search_variables(): 504 variables match but only the first 200 are returned; narrow the search or raise `limit`.</span></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="co">#&gt; [1] 200</span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="fu">nrow</span>(<span class="fu">search_variables</span>(<span class="at">limit =</span> <span class="dv">1000</span>))     <span class="co"># everything in this small catalog</span></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co">#&gt; [1] 504</span></span></code></pre></div>
+<p><strong>The same measurement can appear twice.</strong> Our sample’s
+third dataset is dictionary-only, and it repeats variables from the
+complete datasets in lower case, without statistics.
+<code>has_report</code> tells them apart, so filter on it when you want
+a variable that has data behind it:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>bmi <span class="ot">&lt;-</span> <span class="fu">search_variables</span>(<span class="st">&quot;BMI01&quot;</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>bmi[, <span class="fu">c</span>(<span class="st">&quot;phv_id&quot;</span>, <span class="st">&quot;var_name&quot;</span>, <span class="st">&quot;dataset_name&quot;</span>, <span class="st">&quot;has_report&quot;</span>, <span class="st">&quot;n&quot;</span>)]</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co">#&gt;              phv_id var_name                   dataset_name has_report     n</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="co">#&gt; 1    phv00022822.v3    bmi01 GENEVA_ARIC_Subject_Phenotypes          0    NA</span></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="co">#&gt; 2 phv00204719.v3.p3    BMI01                       DERIVE13          1 15611</span></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co"># the one with statistics</span></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a>bmi <span class="ot">&lt;-</span> bmi[bmi<span class="sc">$</span>has_report <span class="sc">==</span> <span class="dv">1</span>, ]</span></code></pre></div>
+<p><strong><code>%</code> and <code>_</code> are wildcards.</strong>
+They are passed to the database’s pattern matching, so <code>_</code>
+stands for any single character. That rarely matters for ordinary words,
+but it can match more than you expect when a name contains an
+underscore.</p>
+</div>
+</div>
+<div id="inspecting-one-variable" class="section level1">
+<h1>Inspecting one variable</h1>
+<p><code>get_variable_detail()</code> takes a variable’s
+<code>phv_id</code> and returns everything the catalog knows about
+it.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>detail <span class="ot">&lt;-</span> <span class="fu">get_variable_detail</span>(bmi<span class="sc">$</span>phv_id)</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="fu">names</span>(detail)</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="co">#&gt; [1] &quot;variable&quot;      &quot;dict_values&quot;   &quot;enums&quot;         &quot;examples&quot;     </span></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co">#&gt; [5] &quot;consent_stats&quot;</span></span></code></pre></div>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Element</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>variable</code></td>
+<td>one row: the same columns as a search result, plus the dataset
+name</td>
+</tr>
+<tr class="even">
+<td><code>dict_values</code></td>
+<td>the codes and labels <em>defined</em> in the data dictionary</td>
+</tr>
+<tr class="odd">
+<td><code>enums</code></td>
+<td>the codes <em>observed</em>, with how many participants had each
+(whole study)</td>
+</tr>
+<tr class="even">
+<td><code>examples</code></td>
+<td>the most common values and their counts (whole study)</td>
+</tr>
+<tr class="odd">
+<td><code>consent_stats</code></td>
+<td>the statistics for the whole study and for each consent group</td>
+</tr>
+</tbody>
+</table>
+<div id="a-continuous-variable" class="section level2">
+<h2>A continuous variable</h2>
+<p>For a measured quantity such as body mass index, the useful parts are
+the summary statistics and how they differ between consent groups:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>detail<span class="sc">$</span>variable[, <span class="fu">c</span>(<span class="st">&quot;var_name&quot;</span>, <span class="st">&quot;dataset_name&quot;</span>, <span class="st">&quot;type&quot;</span>, <span class="st">&quot;units&quot;</span>,</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>                    <span class="st">&quot;n&quot;</span>, <span class="st">&quot;nulls&quot;</span>, <span class="st">&quot;mean&quot;</span>, <span class="st">&quot;sd&quot;</span>, <span class="st">&quot;median&quot;</span>, <span class="st">&quot;min&quot;</span>, <span class="st">&quot;max&quot;</span>)]</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="co">#&gt;   var_name dataset_name    type   units     n nulls  mean    sd median  min</span></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="co">#&gt; 1    BMI01     DERIVE13 decimal Kg/(m2) 15611    25 27.72 5.373  26.89 14.2</span></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="co">#&gt;     max</span></span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="co">#&gt; 1 65.91</span></span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a>detail<span class="sc">$</span>consent_stats[, <span class="fu">c</span>(<span class="st">&quot;consent_group&quot;</span>, <span class="st">&quot;n&quot;</span>, <span class="st">&quot;nulls&quot;</span>, <span class="st">&quot;mean&quot;</span>, <span class="st">&quot;sd&quot;</span>)]</span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a><span class="co">#&gt;   consent_group     n nulls  mean    sd</span></span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a><span class="co">#&gt; 1         total 15611    25 27.72 5.373</span></span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a><span class="co">#&gt; 2            c1 15105    24 27.71 5.363</span></span>
+<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a><span class="co">#&gt; 3            c2   506     1 28.07 5.643</span></span></code></pre></div>
+<p><code>n</code> is the number of participants with a value and
+<code>nulls</code> the number without. There are no codes to list, so
+<code>dict_values</code> and <code>enums</code> are empty.
+<code>examples</code> shows the most frequent raw values:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">head</span>(detail<span class="sc">$</span>examples[, <span class="fu">c</span>(<span class="st">&quot;value&quot;</span>, <span class="st">&quot;count&quot;</span>)], <span class="dv">5</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="co">#&gt;          value count</span></span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="co">#&gt; 1 23.208768065    17</span></span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="co">#&gt; 2 27.924909019    17</span></span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a><span class="co">#&gt; 3 23.848687095    16</span></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a><span class="co">#&gt; 4 28.058361392    16</span></span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a><span class="co">#&gt; 5 27.131411791    16</span></span></code></pre></div>
+</div>
+<div id="a-coded-variable" class="section level2">
+<h2>A coded variable</h2>
+<p>A coded variable has two views of its answers.
+<code>dict_values</code> is what the dictionary says the codes mean.
+<code>enums</code> is what was actually found, with counts. Compare the
+two when you plan a recoding, because the codes found in the data are
+the ones the recoding has to handle:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>fast <span class="ot">&lt;-</span> <span class="fu">search_variables</span>(<span class="st">&quot;FAST0802&quot;</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>fast <span class="ot">&lt;-</span> fast[fast<span class="sc">$</span>has_report <span class="sc">==</span> <span class="dv">1</span>, ]</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>fast_detail <span class="ot">&lt;-</span> <span class="fu">get_variable_detail</span>(fast<span class="sc">$</span>phv_id)</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>fast_detail<span class="sc">$</span>variable[, <span class="fu">c</span>(<span class="st">&quot;var_name&quot;</span>, <span class="st">&quot;type&quot;</span>, <span class="st">&quot;reported_type&quot;</span>, <span class="st">&quot;n&quot;</span>)]</span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a><span class="co">#&gt;   var_name         type reported_type     n</span></span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a><span class="co">#&gt; 1 FAST0802 enum_integer encoded value 15636</span></span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a>fast_detail<span class="sc">$</span>dict_values[, <span class="fu">c</span>(<span class="st">&quot;code&quot;</span>, <span class="st">&quot;label&quot;</span>)]</span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a><span class="co">#&gt;   code                                         label</span></span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a><span class="co">#&gt; 1    0                   Not fasting 8 hours or more</span></span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a><span class="co">#&gt; 2    1                       Fasting 8 hours or more</span></span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a><span class="co">#&gt; 3    T Missing (fasting status cannot be determined)</span></span>
+<span id="cb14-13"><a href="#cb14-13" tabindex="-1"></a>fast_detail<span class="sc">$</span>enums[, <span class="fu">c</span>(<span class="st">&quot;code&quot;</span>, <span class="st">&quot;label&quot;</span>, <span class="st">&quot;count&quot;</span>)]</span>
+<span id="cb14-14"><a href="#cb14-14" tabindex="-1"></a><span class="co">#&gt;   code                                         label count</span></span>
+<span id="cb14-15"><a href="#cb14-15" tabindex="-1"></a><span class="co">#&gt; 1    1                       Fasting 8 hours or more 15046</span></span>
+<span id="cb14-16"><a href="#cb14-16" tabindex="-1"></a><span class="co">#&gt; 2    0                   Not fasting 8 hours or more   519</span></span>
+<span id="cb14-17"><a href="#cb14-17" tabindex="-1"></a><span class="co">#&gt; 3    T Missing (fasting status cannot be determined)    71</span></span></code></pre></div>
+<p>The observed counts show how common each code is. In this case code
+<code>T</code> marks participants whose fasting status could not be
+determined, and a harmonization target often wants such codes recoded to
+missing. Seeing how many participants carry each code helps you judge
+that, when you write a recoding rule (Vignette 5).</p>
+</div>
+<div id="a-dictionary-only-variable" class="section level2">
+<h2>A dictionary-only variable</h2>
+<p>A variable from a dictionary-only dataset has its definition and
+codes but no statistics, and the other elements come back empty:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>lower <span class="ot">&lt;-</span> <span class="fu">search_variables</span>(<span class="st">&quot;FAST0802&quot;</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>lower <span class="ot">&lt;-</span> lower[lower<span class="sc">$</span>has_report <span class="sc">==</span> <span class="dv">0</span>, ]</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>dict_only <span class="ot">&lt;-</span> <span class="fu">get_variable_detail</span>(lower<span class="sc">$</span>phv_id)</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a></span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a><span class="fu">vapply</span>(dict_only, nrow, <span class="fu">integer</span>(<span class="dv">1</span>))</span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a><span class="co">#&gt;      variable   dict_values         enums      examples consent_stats </span></span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a><span class="co">#&gt;             1             2             0             0             0</span></span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a>dict_only<span class="sc">$</span>variable[, <span class="fu">c</span>(<span class="st">&quot;var_name&quot;</span>, <span class="st">&quot;has_dict&quot;</span>, <span class="st">&quot;has_report&quot;</span>, <span class="st">&quot;n&quot;</span>)]</span>
+<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a><span class="co">#&gt;   var_name has_dict has_report  n</span></span>
+<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a><span class="co">#&gt; 1 fast0802        1          0 NA</span></span></code></pre></div>
+<p>An unknown <code>phv_id</code> is an error, not an empty result:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="fu">get_variable_detail</span>(<span class="st">&quot;phv00000000.v1.p1&quot;</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="co">#&gt; Error:</span></span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a><span class="co">#&gt; ! No variable with phv_id: phv00000000.v1.p1</span></span></code></pre></div>
+</div>
+</div>
+<div id="looking-up-observed-codes" class="section level1">
+<h1>Looking up observed codes</h1>
+<p>When a recoding rule is drafted for a mapped variable, it needs the
+codes that appear in the data. <code>enum_codes_for_base()</code>
+returns them for a variable given its <code>phv</code> accession.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="fu">enum_codes_for_base</span>(fast<span class="sc">$</span>phv_base)</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;1&quot; &quot;0&quot; &quot;T&quot;</span></span></code></pre></div>
+<p>It looks the variable up by its <strong>base</strong> accession,
+without the version and participant set, so it still finds the variable
+when a mapping file was written against an older version of the dbGaP
+data. A full accession is accepted and is reduced to its base:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="fu">enum_codes_for_base</span>(fast<span class="sc">$</span>phv_id)</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;1&quot; &quot;0&quot; &quot;T&quot;</span></span></code></pre></div>
+<p>A variable with no observed codes returns an empty vector. This is
+how the rule proposal engine, and the app’s Rule editor, find the codes
+to propose a recoding from.</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a><span class="fu">enum_codes_for_base</span>(bmi<span class="sc">$</span>phv_base)         <span class="co"># a continuous variable</span></span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a><span class="co">#&gt; character(0)</span></span></code></pre></div>
+</div>
+<div id="searching-many-variables-at-once" class="section level1">
+<h1>Searching many variables at once</h1>
+<p>Each call opens and closes its own connection to the catalog. When
+you look up many variables, open one connection and pass it with
+<code>con</code>. This builds a compact profile of several variables of
+interest:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>wanted <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;BMI01&quot;</span>, <span class="st">&quot;WSTHPR01&quot;</span>, <span class="st">&quot;ANTA07A&quot;</span>, <span class="st">&quot;FAST0802&quot;</span>)</span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a></span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a>con <span class="ot">&lt;-</span> <span class="fu">open_catalog_db</span>()</span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a>profile <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(wanted, <span class="cf">function</span>(v) {</span>
+<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a>  hit <span class="ot">&lt;-</span> <span class="fu">search_variables</span>(v, <span class="at">con =</span> con)</span>
+<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a>  hit <span class="ot">&lt;-</span> hit[hit<span class="sc">$</span>var_name <span class="sc">==</span> v <span class="sc">&amp;</span> hit<span class="sc">$</span>has_report <span class="sc">==</span> <span class="dv">1</span>, ]</span>
+<span id="cb20-7"><a href="#cb20-7" tabindex="-1"></a>  d <span class="ot">&lt;-</span> <span class="fu">get_variable_detail</span>(hit<span class="sc">$</span>phv_id[<span class="dv">1</span>], <span class="at">con =</span> con)<span class="sc">$</span>variable</span>
+<span id="cb20-8"><a href="#cb20-8" tabindex="-1"></a>  <span class="fu">data.frame</span>(</span>
+<span id="cb20-9"><a href="#cb20-9" tabindex="-1"></a>    <span class="at">variable =</span> v,</span>
+<span id="cb20-10"><a href="#cb20-10" tabindex="-1"></a>    <span class="at">dataset  =</span> d<span class="sc">$</span>dataset_name,</span>
+<span id="cb20-11"><a href="#cb20-11" tabindex="-1"></a>    <span class="at">type     =</span> d<span class="sc">$</span>type,</span>
+<span id="cb20-12"><a href="#cb20-12" tabindex="-1"></a>    <span class="at">units    =</span> d<span class="sc">$</span>units,</span>
+<span id="cb20-13"><a href="#cb20-13" tabindex="-1"></a>    <span class="at">n        =</span> d<span class="sc">$</span>n,</span>
+<span id="cb20-14"><a href="#cb20-14" tabindex="-1"></a>    <span class="at">missing  =</span> d<span class="sc">$</span>nulls,</span>
+<span id="cb20-15"><a href="#cb20-15" tabindex="-1"></a>    <span class="at">mean     =</span> d<span class="sc">$</span>mean</span>
+<span id="cb20-16"><a href="#cb20-16" tabindex="-1"></a>  )</span>
+<span id="cb20-17"><a href="#cb20-17" tabindex="-1"></a>}))</span>
+<span id="cb20-18"><a href="#cb20-18" tabindex="-1"></a>DBI<span class="sc">::</span><span class="fu">dbDisconnect</span>(con)</span>
+<span id="cb20-19"><a href="#cb20-19" tabindex="-1"></a></span>
+<span id="cb20-20"><a href="#cb20-20" tabindex="-1"></a>profile</span>
+<span id="cb20-21"><a href="#cb20-21" tabindex="-1"></a><span class="co">#&gt;   variable  dataset         type   units     n missing    mean</span></span>
+<span id="cb20-22"><a href="#cb20-22" tabindex="-1"></a><span class="co">#&gt; 1    BMI01 DERIVE13      decimal Kg/(m2) 15611      25 27.7200</span></span>
+<span id="cb20-23"><a href="#cb20-23" tabindex="-1"></a><span class="co">#&gt; 2 WSTHPR01 DERIVE13      decimal    &lt;NA&gt; 15608      28  0.9264</span></span>
+<span id="cb20-24"><a href="#cb20-24" tabindex="-1"></a><span class="co">#&gt; 3  ANTA07A     ANTA      integer      cm 15609       7 97.0700</span></span>
+<span id="cb20-25"><a href="#cb20-25" tabindex="-1"></a><span class="co">#&gt; 4 FAST0802 DERIVE13 enum_integer    &lt;NA&gt; 15636       0      NA</span></span></code></pre></div>
+</div>
+<div id="from-a-search-to-a-mapping-row" class="section level1">
+<h1>From a search to a mapping row</h1>
+<p>Choosing a variable ends in a row of a mapping file (Vignette 5): the
+dataset and variable accessions, the variable name, and what it becomes
+in the harmonized data. The search result already has what you need to
+fill the source side:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a>pick <span class="ot">&lt;-</span> bmi[<span class="dv">1</span>, ]</span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a>pick[, <span class="fu">c</span>(<span class="st">&quot;dataset_accession&quot;</span>, <span class="st">&quot;dataset_name&quot;</span>, <span class="st">&quot;phv_id&quot;</span>, <span class="st">&quot;var_name&quot;</span>, <span class="st">&quot;description&quot;</span>)]</span>
+<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a><span class="co">#&gt;   dataset_accession dataset_name            phv_id var_name</span></span>
+<span id="cb21-4"><a href="#cb21-4" tabindex="-1"></a><span class="co">#&gt; 2      pht004063.v4     DERIVE13 phv00204719.v3.p3    BMI01</span></span>
+<span id="cb21-5"><a href="#cb21-5" tabindex="-1"></a><span class="co">#&gt;                                                            description</span></span>
+<span id="cb21-6"><a href="#cb21-6" tabindex="-1"></a><span class="co">#&gt; 2 Body Mass Index in Kg/(m2) [Cohort Visit Derived Variables. Visit 1]</span></span></code></pre></div>
+<p>The Gap Filler (also Vignette 5) turns a selection like this into a
+draft mapping row for you.</p>
+</div>
+<div id="summary" class="section level1">
+<h1>Summary</h1>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Task</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Find variables by text, dataset, study or type</td>
+<td><code>search_variables()</code></td>
+</tr>
+<tr class="even">
+<td>Read one variable’s codings and statistics</td>
+<td><code>get_variable_detail()</code></td>
+</tr>
+<tr class="odd">
+<td>Get the datasets, to filter by</td>
+<td><code>list_datasets()</code></td>
+</tr>
+<tr class="even">
+<td>Get the variable types, to filter by</td>
+<td><code>list_variable_types()</code></td>
+</tr>
+<tr class="odd">
+<td>Get the observed codes for a variable</td>
+<td><code>enum_codes_for_base()</code></td>
+</tr>
+</tbody>
+</table>
+<p>The next vignette, <em>Harmonization definitions</em>, describes the
+target side: the variables you are mapping <em>to</em>.</p>
+</div>
+<div id="session-information" class="section level1">
+<h1>Session information</h1>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a><span class="co">#&gt; R version 4.6.0 (2026-04-24)</span></span>
+<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a><span class="co">#&gt; Platform: aarch64-apple-darwin23</span></span>
+<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a><span class="co">#&gt; Running under: macOS Tahoe 26.7.3</span></span>
+<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a><span class="co">#&gt; Matrix products: default</span></span>
+<span id="cb22-7"><a href="#cb22-7" tabindex="-1"></a><span class="co">#&gt; BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib </span></span>
+<span id="cb22-8"><a href="#cb22-8" tabindex="-1"></a><span class="co">#&gt; LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1</span></span>
+<span id="cb22-9"><a href="#cb22-9" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb22-10"><a href="#cb22-10" tabindex="-1"></a><span class="co">#&gt; locale:</span></span>
+<span id="cb22-11"><a href="#cb22-11" tabindex="-1"></a><span class="co">#&gt; [1] en_US/en_US/en_US/C/en_US/en_US</span></span>
+<span id="cb22-12"><a href="#cb22-12" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb22-13"><a href="#cb22-13" tabindex="-1"></a><span class="co">#&gt; time zone: America/New_York</span></span>
+<span id="cb22-14"><a href="#cb22-14" tabindex="-1"></a><span class="co">#&gt; tzcode source: internal</span></span>
+<span id="cb22-15"><a href="#cb22-15" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb22-16"><a href="#cb22-16" tabindex="-1"></a><span class="co">#&gt; attached base packages:</span></span>
+<span id="cb22-17"><a href="#cb22-17" tabindex="-1"></a><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
+<span id="cb22-18"><a href="#cb22-18" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb22-19"><a href="#cb22-19" tabindex="-1"></a><span class="co">#&gt; other attached packages:</span></span>
+<span id="cb22-20"><a href="#cb22-20" tabindex="-1"></a><span class="co">#&gt; [1] hsgen_0.1.0    testthat_3.3.2</span></span>
+<span id="cb22-21"><a href="#cb22-21" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb22-22"><a href="#cb22-22" tabindex="-1"></a><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
+<span id="cb22-23"><a href="#cb22-23" tabindex="-1"></a><span class="co">#&gt;  [1] sass_0.4.10       generics_0.1.4    xml2_1.6.0        RSQLite_3.53.3   </span></span>
+<span id="cb22-24"><a href="#cb22-24" tabindex="-1"></a><span class="co">#&gt;  [5] stringi_1.8.7     hms_1.1.4         digest_0.6.39     magrittr_2.0.5   </span></span>
+<span id="cb22-25"><a href="#cb22-25" tabindex="-1"></a><span class="co">#&gt;  [9] evaluate_1.0.5    pkgload_1.5.3     fastmap_1.2.0     blob_1.3.0       </span></span>
+<span id="cb22-26"><a href="#cb22-26" tabindex="-1"></a><span class="co">#&gt; [13] rprojroot_2.1.1   jsonlite_2.0.0    zip_3.0.0         pkgbuild_1.4.8   </span></span>
+<span id="cb22-27"><a href="#cb22-27" tabindex="-1"></a><span class="co">#&gt; [17] whisker_0.4.1     brio_1.1.5        DBI_1.3.0         promises_1.5.0   </span></span>
+<span id="cb22-28"><a href="#cb22-28" tabindex="-1"></a><span class="co">#&gt; [21] purrr_1.2.2       jquerylib_0.1.4   cli_3.6.6         shiny_1.14.0     </span></span>
+<span id="cb22-29"><a href="#cb22-29" tabindex="-1"></a><span class="co">#&gt; [25] rlang_1.2.0       bit64_4.8.2       withr_3.0.2       cachem_1.1.0     </span></span>
+<span id="cb22-30"><a href="#cb22-30" tabindex="-1"></a><span class="co">#&gt; [29] yaml_2.3.12       otel_0.2.0        tools_4.6.0       tzdb_0.5.0       </span></span>
+<span id="cb22-31"><a href="#cb22-31" tabindex="-1"></a><span class="co">#&gt; [33] memoise_2.0.1     dplyr_1.2.1       DT_0.34.0         httpuv_1.6.17    </span></span>
+<span id="cb22-32"><a href="#cb22-32" tabindex="-1"></a><span class="co">#&gt; [37] vctrs_0.7.3       R6_2.6.1          mime_0.13         lifecycle_1.0.5  </span></span>
+<span id="cb22-33"><a href="#cb22-33" tabindex="-1"></a><span class="co">#&gt; [41] stringr_1.6.0     htmlwidgets_1.6.4 bit_4.6.0         pkgconfig_2.0.3  </span></span>
+<span id="cb22-34"><a href="#cb22-34" tabindex="-1"></a><span class="co">#&gt; [45] desc_1.4.3        pillar_1.11.1     bslib_0.11.0      later_1.4.8      </span></span>
+<span id="cb22-35"><a href="#cb22-35" tabindex="-1"></a><span class="co">#&gt; [49] glue_1.8.1        Rcpp_1.1.1-1.1    xfun_0.58         tibble_3.3.1     </span></span>
+<span id="cb22-36"><a href="#cb22-36" tabindex="-1"></a><span class="co">#&gt; [53] tidyselect_1.2.1  knitr_1.51        xtable_1.8-8      htmltools_0.5.9  </span></span>
+<span id="cb22-37"><a href="#cb22-37" tabindex="-1"></a><span class="co">#&gt; [57] rmarkdown_2.31    readr_2.2.0       compiler_4.6.0</span></span></code></pre></div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

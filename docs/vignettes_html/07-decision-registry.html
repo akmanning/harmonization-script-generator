@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>7. Sharing mapping decisions through a git registry</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">7. Sharing mapping decisions through a git
+registry</h1>
+<h3 class="subtitle">Recording which variable feeds which target once,
+and reusing it across projects, exams and people</h3>
+
+
+<div id="TOC">
+<ul>
+<li><a href="#setup" id="toc-setup">Setup</a></li>
+<li><a href="#what-a-registry-is" id="toc-what-a-registry-is">What a
+registry is</a>
+<ul>
+<li><a href="#status" id="toc-status">Status</a></li>
+</ul></li>
+<li><a href="#recording-decisions" id="toc-recording-decisions">Recording decisions</a>
+<ul>
+<li><a href="#where-decisions-come-from" id="toc-where-decisions-come-from">Where decisions come from</a></li>
+<li><a href="#writing-them-to-a-local-clone" id="toc-writing-them-to-a-local-clone">Writing them to a local
+clone</a></li>
+<li><a href="#review-is-a-pull-request" id="toc-review-is-a-pull-request">Review is a pull request</a></li>
+</ul></li>
+<li><a href="#looking-a-decision-up" id="toc-looking-a-decision-up">Looking a decision up</a>
+<ul>
+<li><a href="#ways-to-name-the-decision" id="toc-ways-to-name-the-decision">Ways to name the decision</a></li>
+<li><a href="#an-ambiguous-lookup-is-an-error" id="toc-an-ambiguous-lookup-is-an-error">An ambiguous lookup is an
+error</a></li>
+</ul></li>
+<li><a href="#reading-from-github" id="toc-reading-from-github">Reading
+from GitHub</a>
+<ul>
+<li><a href="#pin-a-version-for-reproducible-runs" id="toc-pin-a-version-for-reproducible-runs">Pin a version for
+reproducible runs</a></li>
+<li><a href="#caching-and-offline-use" id="toc-caching-and-offline-use">Caching and offline use</a></li>
+<li><a href="#a-private-registry" id="toc-a-private-registry">A private
+registry</a></li>
+</ul></li>
+<li><a href="#reusing-a-decision-in-a-mapping" id="toc-reusing-a-decision-in-a-mapping">Reusing a decision in a
+mapping</a></li>
+<li><a href="#keeping-a-registry-healthy" id="toc-keeping-a-registry-healthy">Keeping a registry healthy</a></li>
+<li><a href="#good-habits" id="toc-good-habits">Good habits</a></li>
+<li><a href="#summary" id="toc-summary">Summary</a></li>
+<li><a href="#session-information" id="toc-session-information">Session
+information</a></li>
+</ul>
+</div>
+
+<p>Vignette 5 showed how a mapping file says <em>where each target
+variable comes from</em>. Every row in it is a small decision: in
+dataset X, variable Y is the source of target variable Z. Someone had to
+look at the variable descriptions, compare candidates and choose. The
+next analyst on the same cohort, or the same analyst on the next exam,
+or a colleague harmonizing the same target in a different project, would
+otherwise make the same decision again, and might make it
+differently.</p>
+<p>The <strong>decision registry</strong> is a way to make each decision
+once and share it. It is a git repository of plain CSV files that your
+team keeps, reviews and versions like code. This vignette covers:</p>
+<ul>
+<li>what a registry is and what is in it,</li>
+<li>how to record decisions, and send them for review,</li>
+<li>how to look a decision up, from GitHub or from a local copy,</li>
+<li>how to reuse a decision in a mapping, and</li>
+<li>how to keep a registry healthy.</li>
+</ul>
+<p>Like the rest of the app, a registry is metadata only. It holds
+accessions, variable names and descriptions, and never subject-level
+data.</p>
+<div id="setup" class="section level1">
+<h1>Setup</h1>
+<p>The examples use the ARIC reference project and the small real
+catalog (<code>ministudy</code>) that ship with the package, as in
+Vignette 5. The registry in this vignette is built in a temporary
+folder, so nothing here touches a real registry.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>hsgen_file <span class="ot">&lt;-</span> <span class="cf">function</span>(...) {</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>  p <span class="ot">&lt;-</span> <span class="fu">system.file</span>(..., <span class="at">package =</span> <span class="st">&quot;hsgen&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">nzchar</span>(p)) p <span class="cf">else</span> <span class="fu">file.path</span>(<span class="st">&quot;../inst&quot;</span>, ...)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>}</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="co"># a catalog to check mappings against (Vignette 1)</span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="fu">invisible</span>(<span class="fu">local_fetch_and_ingest</span>(<span class="fu">hsgen_file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;ministudy&quot;</span>), <span class="st">&quot;phs000280.v9.p3&quot;</span>))</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>config     <span class="ot">&lt;-</span> <span class="fu">read_project_config</span>(<span class="fu">hsgen_file</span>(<span class="st">&quot;examples&quot;</span>, <span class="st">&quot;ARIC&quot;</span>, <span class="st">&quot;config.yaml&quot;</span>))</span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>mapping_file <span class="ot">&lt;-</span> <span class="fu">hsgen_file</span>(<span class="st">&quot;examples&quot;</span>, <span class="st">&quot;ARIC&quot;</span>, <span class="st">&quot;ARIC_Exam_4_dbGaP_variables_revised_AUG2026.csv&quot;</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>mapping    <span class="ot">&lt;-</span> <span class="fu">parse_mapping_csv</span>(mapping_file)<span class="sc">$</span>data</span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a>library_dir <span class="ot">&lt;-</span> <span class="fu">hsgen_file</span>(<span class="st">&quot;harmonizations&quot;</span>, <span class="st">&quot;categories&quot;</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a>category_files <span class="ot">&lt;-</span> <span class="fu">list.files</span>(library_dir, <span class="at">pattern =</span> <span class="st">&quot;</span><span class="sc">\\</span><span class="st">.yaml$&quot;</span>, <span class="at">full.names =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a>category_files <span class="ot">&lt;-</span> category_files[<span class="sc">!</span><span class="fu">grepl</span>(<span class="st">&quot;_v2&quot;</span>, category_files)]</span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a>study_def <span class="ot">&lt;-</span> <span class="fu">compose_definitions</span>(<span class="fu">as.list</span>(category_files), <span class="at">name =</span> <span class="st">&quot;ARIC_Study&quot;</span>, <span class="at">version =</span> <span class="st">&quot;1&quot;</span>)</span></code></pre></div>
+</div>
+<div id="what-a-registry-is" class="section level1">
+<h1>What a registry is</h1>
+<p>A registry is an ordinary git repository, usually on GitHub, with one
+CSV file per dbGaP dataset:</p>
+<pre class="text"><code>decisions/
+  phs000280/
+    pht004063.csv
+    pht004064.csv
+  phs000007/
+    ...</code></pre>
+<p>Three design choices follow from how mapping work actually goes.</p>
+<p><strong>One file per dataset, named by the unversioned ids.</strong>
+dbGaP re-releases datasets as new versions
+(<code>pht004063.v4.p3</code>, then <code>.v5.p3</code>), but the
+variable you chose in an earlier release is usually still the right one.
+The path therefore drops the version suffix, so a decision survives a
+version bump. <code>decision_registry_path()</code> builds the path for
+you:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">decision_registry_path</span>(<span class="st">&quot;phs000280.v9.p3&quot;</span>, <span class="st">&quot;pht004063.v4.p3&quot;</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;decisions/phs000280/pht004063.csv&quot;</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="fu">decision_registry_path</span>(<span class="st">&quot;phs000280&quot;</span>, <span class="st">&quot;pht004063&quot;</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;decisions/phs000280/pht004063.csv&quot;</span></span></code></pre></div>
+<p>Datasets are separate files, so two people deciding about different
+datasets never edit the same file and rarely conflict in git.</p>
+<p><strong>A decision is a mapping row.</strong> The columns of a
+registry file are the 15 columns of a mapping file (Vignette 5), plus
+seven columns of provenance:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>DECISION_REGISTRY_COLUMNS</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;decision_id&quot;        &quot;harmonization&quot;      &quot;definition_version&quot;</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt; [4] &quot;status&quot;             &quot;decided_by&quot;         &quot;decided_on&quot;        </span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt; [7] &quot;rationale&quot;</span></span></code></pre></div>
+<p>Because the mapping columns are unchanged, a decision <em>is</em> a
+mapping row. It can go straight into a mapping file, and a mapping row
+can go straight into the registry.</p>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Provenance column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>decision_id</code></td>
+<td>an id made for you:
+<code>&lt;phs&gt;:&lt;pht&gt;:&lt;variable&gt;:&lt;final variable&gt;</code></td>
+</tr>
+<tr class="even">
+<td><code>harmonization</code>, <code>definition_version</code></td>
+<td>which target this decision serves, for example
+<code>topmed_prediabetes</code> and <code>1.7</code></td>
+</tr>
+<tr class="odd">
+<td><code>status</code></td>
+<td>where the decision is in review (see below)</td>
+</tr>
+<tr class="even">
+<td><code>decided_by</code>, <code>decided_on</code></td>
+<td>who decided it, and when</td>
+</tr>
+<tr class="odd">
+<td><code>rationale</code></td>
+<td>why: the part that a bare mapping row doesn’t keep</td>
+</tr>
+</tbody>
+</table>
+<p><strong>A decision is keyed by the source variable <em>and</em> the
+final variable.</strong> One target can have several source rows (a
+derived variable and its helpers, for instance), and one source variable
+can feed more than one target. So “dataset X, variable Y” does not name
+one decision by itself. It names <em>a</em> decision, and
+<code>decision_id</code> is what tells them apart.</p>
+<div id="status" class="section level2">
+<h2>Status</h2>
+<p>A decision has one of three statuses:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>DECISION_STATUSES</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;proposed&quot;   &quot;approved&quot;   &quot;superseded&quot;</span></span></code></pre></div>
+<ul>
+<li><code>proposed</code>: someone has made the call and put it forward
+for review.</li>
+<li><code>approved</code>: it has been reviewed and accepted. This is
+what other people reuse.</li>
+<li><code>superseded</code>: it was approved once, and has since been
+replaced. It is kept so the history is visible instead of the row
+vanishing.</li>
+</ul>
+<p>Lookups return only <code>approved</code> decisions unless you ask
+otherwise, so a proposal that nobody has reviewed is never picked up by
+accident.</p>
+</div>
+</div>
+<div id="recording-decisions" class="section level1">
+<h1>Recording decisions</h1>
+<div id="where-decisions-come-from" class="section level2">
+<h2>Where decisions come from</h2>
+<p>A decision usually starts as rows you have already mapped. Here are
+the rows of the exam 4 mapping that feed two lipid targets:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>picked <span class="ot">&lt;-</span> mapping[mapping<span class="sc">$</span>final_variable_name <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;HDL_E4&quot;</span>, <span class="st">&quot;LDL_E4&quot;</span>) <span class="sc">&amp;</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>                    mapping<span class="sc">$</span>source_type <span class="sc">%in%</span> <span class="st">&quot;dbgap_variable&quot;</span>, ]</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>picked[, <span class="fu">c</span>(<span class="st">&quot;dataset_name&quot;</span>, <span class="st">&quot;variable_name&quot;</span>, <span class="st">&quot;final_variable_name&quot;</span>, <span class="st">&quot;source_type&quot;</span>)]</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt;    dataset_name variable_name final_variable_name    source_type</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt; 30     DERIVE48      HDLSIU41              HDL_E4 dbgap_variable</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt; 31     DERIVE48      LDLSIU41              LDL_E4 dbgap_variable</span></span></code></pre></div>
+<p>Choose the rows that are worth sharing. A row has to name a dataset,
+so a <code>constant</code> row (the same value for everyone) has nothing
+to register: it isn’t a choice between variables.</p>
+</div>
+<div id="writing-them-to-a-local-clone" class="section level2">
+<h2>Writing them to a local clone</h2>
+<p><code>register_decision()</code> appends rows to a <em>local
+clone</em> of the registry repository. Here is a new one, standing in
+for a clone of your team’s repository:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>registry_dir <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;decision-registry&quot;</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">dir.create</span>(registry_dir)</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>written <span class="ot">&lt;-</span> <span class="fu">register_decision</span>(</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>  picked, registry_dir,</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>  <span class="at">harmonization      =</span> <span class="st">&quot;topmed_prediabetes&quot;</span>,</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>  <span class="at">definition_version =</span> <span class="st">&quot;1.7&quot;</span>,</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>  <span class="at">status             =</span> <span class="st">&quot;proposed&quot;</span>,</span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>  <span class="at">decided_by         =</span> <span class="st">&quot;A. Analyst&quot;</span>,</span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>  <span class="at">rationale          =</span> <span class="st">&quot;SI-unit lipid value from the exam 4 derived dataset&quot;</span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>)</span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a>written</span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co">#&gt; [1] &quot;decisions/phs000280/pht012813.csv&quot;</span></span></code></pre></div>
+<p>It returns the files it wrote, relative to the registry.
+<code>register_decision()</code> only <em>writes files</em>. It doesn’t
+commit, push or open a pull request, because every decision should be
+reviewed by someone other than its author, and git already does that
+well. The next section does it by hand.</p>
+<p>Each registry file has the mapping columns, then the provenance
+columns. The ids were made for you:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>registered <span class="ot">&lt;-</span> readr<span class="sc">::</span><span class="fu">read_csv</span>(<span class="fu">file.path</span>(registry_dir, written[<span class="dv">1</span>]),</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>                              <span class="at">col_types =</span> readr<span class="sc">::</span><span class="fu">cols</span>(<span class="at">.default =</span> <span class="st">&quot;c&quot;</span>))</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="fu">as.data.frame</span>(registered[, <span class="fu">c</span>(<span class="st">&quot;decision_id&quot;</span>, <span class="st">&quot;status&quot;</span>, <span class="st">&quot;definition_version&quot;</span>, <span class="st">&quot;decided_on&quot;</span>)])</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#&gt;                           decision_id   status definition_version decided_on</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt; 1 phs000280:pht012813:HDLSIU41:HDL_E4 proposed                1.7 2026-12-15</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt; 2 phs000280:pht012813:LDLSIU41:LDL_E4 proposed                1.7 2026-12-15</span></span></code></pre></div>
+<p>Registering the same decision twice is an error. A second pass over
+the same rows would otherwise silently pile up duplicates:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">register_decision</span>(picked, registry_dir,</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>                  <span class="at">harmonization =</span> <span class="st">&quot;topmed_prediabetes&quot;</span>, <span class="at">definition_version =</span> <span class="st">&quot;1.7&quot;</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="co">#&gt; Error:</span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co">#&gt; ! Already registered in decisions/phs000280/pht012813.csv: phs000280:pht012813:HDLSIU41:HDL_E4, phs000280:pht012813:LDLSIU41:LDL_E4 (use replace = TRUE to overwrite)</span></span></code></pre></div>
+<p>Pass <code>replace = TRUE</code> to overwrite on purpose, for example
+to improve a rationale. The same source and final variable under a
+<em>different</em> harmonization or version is a separate decision, and
+is allowed: the call you made for one target does not bind the next.</p>
+</div>
+<div id="review-is-a-pull-request" class="section level2">
+<h2>Review is a pull request</h2>
+<p>From here, a decision is just a changed file. In a terminal, in your
+clone of the real registry repository:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">git</span> switch <span class="at">-c</span> lipids-exam4</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="co"># ... run register_decision(...) in R, pointing at this folder ...</span></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="fu">git</span> add decisions/</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;Propose exam 4 lipid mappings for topmed_prediabetes 1.7&quot;</span></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="fu">git</span> push <span class="at">-u</span> origin lipids-exam4</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="ex">gh</span> pr create          <span class="co"># or open the pull request on GitHub</span></span></code></pre></div>
+<p>A reviewer opens the pull request, reads the changed rows in the diff
+and the rationale next to each, and either asks for a change or
+approves. Approving is editing the <code>status</code> column from
+<code>proposed</code> to <code>approved</code>, in the pull request or
+in a follow-up, by whatever rule your team uses (a second reviewer, the
+harmonization lead, and so on). The registry doesn’t enforce a workflow.
+It gives you the history, the diff and the blame for free, because that
+is what git is for.</p>
+<p>To retire a decision, change its <code>status</code> to
+<code>superseded</code> and register the replacement. Never delete the
+old row: it is the record that a different choice was once made.</p>
+</div>
+</div>
+<div id="looking-a-decision-up" class="section level1">
+<h1>Looking a decision up</h1>
+<p><code>get_decision()</code> returns a decision as a mapping row. Say
+where the registry is, and which dataset and variable you want.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>approve <span class="ot">&lt;-</span> <span class="cf">function</span>(dir) {   <span class="co"># stand-in for the review step above</span></span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>  f <span class="ot">&lt;-</span> <span class="fu">file.path</span>(dir, <span class="st">&quot;decisions&quot;</span>, <span class="st">&quot;phs000280&quot;</span>, <span class="fu">list.files</span>(<span class="fu">file.path</span>(dir, <span class="st">&quot;decisions&quot;</span>, <span class="st">&quot;phs000280&quot;</span>)))</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>  <span class="cf">for</span> (p <span class="cf">in</span> f) {</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>    d <span class="ot">&lt;-</span> readr<span class="sc">::</span><span class="fu">read_csv</span>(p, <span class="at">col_types =</span> readr<span class="sc">::</span><span class="fu">cols</span>(<span class="at">.default =</span> <span class="st">&quot;c&quot;</span>), <span class="at">show_col_types =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>    d<span class="sc">$</span>status <span class="ot">&lt;-</span> <span class="st">&quot;approved&quot;</span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>    readr<span class="sc">::</span><span class="fu">write_csv</span>(d, p, <span class="at">na =</span> <span class="st">&quot;&quot;</span>)</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a>  }</span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a>}</span></code></pre></div>
+<p>Nothing has been approved yet, so a lookup finds nothing, even though
+the row is there:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">get_decision</span>(<span class="st">&quot;phs000280.v9.p3&quot;</span>, picked<span class="sc">$</span>dataset_accession[<span class="dv">1</span>],</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>             <span class="at">variable =</span> picked<span class="sc">$</span>variable_name[<span class="dv">1</span>], <span class="at">registry =</span> registry_dir)</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="co">#&gt; Error:</span></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="co">#&gt; ! No matching decision in decisions/phs000280/pht012813.csv</span></span></code></pre></div>
+<p><code>status = NULL</code> accepts every status, which is how you
+would look at proposals:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">get_decision</span>(<span class="st">&quot;phs000280.v9.p3&quot;</span>, picked<span class="sc">$</span>dataset_accession[<span class="dv">1</span>],</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>             <span class="at">variable =</span> picked<span class="sc">$</span>variable_name[<span class="dv">1</span>], <span class="at">registry =</span> registry_dir,</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>             <span class="at">status =</span> <span class="cn">NULL</span>)<span class="sc">$</span>final_variable_name</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;HDL_E4&quot;</span></span></code></pre></div>
+<p>After the review, the decisions are approved:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">approve</span>(registry_dir)</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>hit <span class="ot">&lt;-</span> <span class="fu">get_decision</span>(<span class="st">&quot;phs000280.v9.p3&quot;</span>, picked<span class="sc">$</span>dataset_accession[<span class="dv">1</span>],</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>                    <span class="at">variable =</span> picked<span class="sc">$</span>variable_name[<span class="dv">1</span>], <span class="at">registry =</span> registry_dir)</span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>hit[, <span class="fu">c</span>(<span class="st">&quot;dataset_name&quot;</span>, <span class="st">&quot;variable_name&quot;</span>, <span class="st">&quot;final_variable_name&quot;</span>, <span class="st">&quot;source_type&quot;</span>, <span class="st">&quot;useTF&quot;</span>)]</span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a><span class="co">#&gt;   dataset_name variable_name final_variable_name    source_type useTF</span></span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a><span class="co">#&gt; 1     DERIVE48      HDLSIU41              HDL_E4 dbgap_variable  TRUE</span></span></code></pre></div>
+<p>The result has exactly the columns of
+<code>MAPPING_CSV_COLUMNS</code>, in order:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="fu">identical</span>(<span class="fu">names</span>(hit), MAPPING_CSV_COLUMNS)</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<div id="ways-to-name-the-decision" class="section level2">
+<h2>Ways to name the decision</h2>
+<p><code>variable</code> accepts the variable name or its accession,
+with or without a version, and <code>final_variable</code> accepts the
+target’s name. Versions are ignored when matching, so a decision made
+against <code>phv00204706.v3.p3</code> is found with
+<code>phv00204706</code>:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="co"># by the dbGaP variable name, the phv accession, or the target&#39;s name</span></span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>by_name  <span class="ot">&lt;-</span> <span class="fu">get_decision</span>(<span class="st">&quot;phs000280&quot;</span>, picked<span class="sc">$</span>dataset_accession[<span class="dv">1</span>],</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>                         <span class="at">variable =</span> <span class="st">&quot;HDLSIU41&quot;</span>, <span class="at">registry =</span> registry_dir)</span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>by_phv   <span class="ot">&lt;-</span> <span class="fu">get_decision</span>(<span class="st">&quot;phs000280&quot;</span>, picked<span class="sc">$</span>dataset_accession[<span class="dv">1</span>],</span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a>                         <span class="at">variable =</span> <span class="fu">sub</span>(<span class="st">&quot;</span><span class="sc">\\</span><span class="st">..*$&quot;</span>, <span class="st">&quot;&quot;</span>, by_name<span class="sc">$</span>variable_accession),</span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a>                         <span class="at">registry =</span> registry_dir)</span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a>by_final <span class="ot">&lt;-</span> <span class="fu">get_decision</span>(<span class="st">&quot;phs000280&quot;</span>, picked<span class="sc">$</span>dataset_accession[<span class="dv">1</span>],</span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a>                         <span class="at">final_variable =</span> <span class="st">&quot;HDL_E4&quot;</span>, <span class="at">registry =</span> registry_dir)</span>
+<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a><span class="fu">identical</span>(by_name, by_phv) <span class="sc">&amp;&amp;</span> <span class="fu">identical</span>(by_name, by_final)</span>
+<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<p>You can also narrow by <code>harmonization</code> and
+<code>definition_version</code>.</p>
+</div>
+<div id="an-ambiguous-lookup-is-an-error" class="section level2">
+<h2>An ambiguous lookup is an error</h2>
+<p>If more than one decision matches, <code>get_decision()</code> stops
+instead of choosing one. The two decisions in this file share a dataset,
+so asking for the dataset alone is ambiguous, and the message lists the
+candidates:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="fu">get_decision</span>(<span class="st">&quot;phs000280&quot;</span>, picked<span class="sc">$</span>dataset_accession[<span class="dv">1</span>], <span class="at">registry =</span> registry_dir)</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a><span class="co">#&gt; Error:</span></span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a><span class="co">#&gt; ! Ambiguous: 2 decisions match in decisions/phs000280/pht012813.csv (phs000280:pht012813:HDLSIU41:HDL_E4; phs000280:pht012813:LDLSIU41:LDL_E4). Narrow the lookup, or use all_matches = TRUE.</span></span></code></pre></div>
+<p>Add a <code>variable</code> or <code>final_variable</code> to narrow
+it, or pass <code>all_matches = TRUE</code> to get every match as
+rows:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="fu">nrow</span>(<span class="fu">get_decision</span>(<span class="st">&quot;phs000280&quot;</span>, picked<span class="sc">$</span>dataset_accession[<span class="dv">1</span>],</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>                  <span class="at">registry =</span> registry_dir, <span class="at">all_matches =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a><span class="co">#&gt; [1] 2</span></span></code></pre></div>
+<p>A dataset the registry knows nothing about says so, so you can tell
+that apart from a variable that has no decision:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a><span class="fu">get_decision</span>(<span class="st">&quot;phs000280&quot;</span>, <span class="st">&quot;pht999999&quot;</span>, <span class="at">variable =</span> <span class="st">&quot;X&quot;</span>, <span class="at">registry =</span> registry_dir)</span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a><span class="co">#&gt; Error:</span></span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a><span class="co">#&gt; ! The registry has no decisions for dataset pht999999 of phs000280 (looked for decisions/phs000280/pht999999.csv)</span></span></code></pre></div>
+</div>
+</div>
+<div id="reading-from-github" class="section level1">
+<h1>Reading from GitHub</h1>
+<p>So far, <code>registry</code> was a folder. It can be any of three
+things:</p>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><code>registry</code></th>
+<th>Where it reads from</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>a folder</td>
+<td>a local clone (or any folder with a <code>decisions/</code>
+directory)</td>
+</tr>
+<tr class="even">
+<td><code>&quot;owner/repo&quot;</code></td>
+<td>the repository on GitHub, through
+<code>raw.githubusercontent.com</code></td>
+</tr>
+<tr class="odd">
+<td>a URL</td>
+<td>any base URL under which <code>decisions/...</code> lives;
+<code>{ref}</code> stands for the git ref</td>
+</tr>
+</tbody>
+</table>
+<p>To avoid passing it every time, set it once, for example in your
+<code>.Rprofile</code>, or at the top of a project script. The location
+is never built into the package:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a><span class="fu">options</span>(<span class="at">hsgen.decision_registry =</span> <span class="st">&quot;your-org/mapping-decisions&quot;</span>)</span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a></span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a><span class="fu">get_decision</span>(<span class="st">&quot;phs000280.v9.p3&quot;</span>, <span class="st">&quot;pht004063&quot;</span>, <span class="at">variable =</span> <span class="st">&quot;PRVCHD05&quot;</span>)</span></code></pre></div>
+<div id="pin-a-version-for-reproducible-runs" class="section level2">
+<h2>Pin a version for reproducible runs</h2>
+<p>A bare lookup reads the <code>main</code> branch, which moves as
+people approve new decisions. That is right for exploring, but a
+harmonization you will publish has to be re-runnable. Pass
+<code>ref</code> to read a <strong>tag</strong> or a <strong>commit
+SHA</strong> instead:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a><span class="fu">get_decision</span>(<span class="st">&quot;phs000280.v9.p3&quot;</span>, <span class="st">&quot;pht004063&quot;</span>, <span class="at">variable =</span> <span class="st">&quot;PRVCHD05&quot;</span>,</span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a>             <span class="at">ref =</span> <span class="st">&quot;v2026.12&quot;</span>)</span></code></pre></div>
+<p>Record the ref with the rest of the project’s metadata. The same call
+a year from now then returns the same decision, even if the registry has
+since changed its mind.</p>
+</div>
+<div id="caching-and-offline-use" class="section level2">
+<h2>Caching and offline use</h2>
+<p>Downloaded files are cached in the app’s data folder. The cache is
+used differently depending on the ref:</p>
+<ul>
+<li>A <strong>commit SHA</strong> is immutable, so a cached copy is used
+without asking the network.</li>
+<li>A <strong>branch or tag</strong> is fetched on every call, since a
+branch changes and a tag can be moved. If the fetch fails because you
+are offline, the cached copy is used and you get a warning saying
+so.</li>
+<li>A file that is <strong>absent</strong> from the registry is reported
+as “no decisions for this dataset”. A stale cached copy of a file that
+has since been removed is not served.</li>
+</ul>
+<p>The <code>file://</code> form of a URL works the same way, which is
+also how the package’s own tests exercise the download path without a
+network:</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a>url <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;file://&quot;</span>, registry_dir)</span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a><span class="fu">get_decision</span>(<span class="st">&quot;phs000280&quot;</span>, picked<span class="sc">$</span>dataset_accession[<span class="dv">1</span>], <span class="at">variable =</span> <span class="st">&quot;HDLSIU41&quot;</span>,</span>
+<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a>             <span class="at">registry =</span> url)<span class="sc">$</span>final_variable_name</span>
+<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;HDL_E4&quot;</span></span></code></pre></div>
+</div>
+<div id="a-private-registry" class="section level2">
+<h2>A private registry</h2>
+<p>If the repository is private, set a GitHub token in the
+<code>GITHUB_PAT</code> environment variable (for example in
+<code>~/.Renviron</code>). It is sent only over <code>https://</code>,
+read at the time of the call, and never stored or printed. A failed
+download of a private repository suggests this variable in its
+message.</p>
+</div>
+</div>
+<div id="reusing-a-decision-in-a-mapping" class="section level1">
+<h1>Reusing a decision in a mapping</h1>
+<p>The point of fetching a decision is to put it in a mapping. Because
+it is already a mapping row, there is nothing to convert. Here is the
+exam 4 blood pressure slice from Vignette 5, composed into a mapping
+entry the way the app does when you upload files:</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a>slice_dir <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;slices7&quot;</span>)</span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a><span class="fu">dir.create</span>(slice_dir, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a>target <span class="ot">&lt;-</span> <span class="fu">trimws</span>(mapping<span class="sc">$</span>final_variable_name)</span>
+<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a></span>
+<span id="cb23-5"><a href="#cb23-5" tabindex="-1"></a>bp_rows <span class="ot">&lt;-</span> mapping[target <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;SBP_E4&quot;</span>, <span class="st">&quot;DBP_E4&quot;</span>), ]</span>
+<span id="cb23-6"><a href="#cb23-6" tabindex="-1"></a>keys <span class="ot">&lt;-</span> mapping[mapping<span class="sc">$</span>source_type <span class="sc">%in%</span> <span class="st">&quot;merge_key&quot;</span> <span class="sc">&amp;</span></span>
+<span id="cb23-7"><a href="#cb23-7" tabindex="-1"></a>                  mapping<span class="sc">$</span>dataset_accession <span class="sc">%in%</span> bp_rows<span class="sc">$</span>dataset_accession, ]</span>
+<span id="cb23-8"><a href="#cb23-8" tabindex="-1"></a>bp_path <span class="ot">&lt;-</span> <span class="fu">file.path</span>(slice_dir, <span class="st">&quot;ARIC_exam4_Blood_pressure_variables.csv&quot;</span>)</span>
+<span id="cb23-9"><a href="#cb23-9" tabindex="-1"></a><span class="fu">write.csv</span>(<span class="fu">rbind</span>(bp_rows, keys), bp_path, <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">na =</span> <span class="st">&quot;&quot;</span>)</span>
+<span id="cb23-10"><a href="#cb23-10" tabindex="-1"></a></span>
+<span id="cb23-11"><a href="#cb23-11" tabindex="-1"></a>parsed <span class="ot">&lt;-</span> <span class="fu">parse_mapping_csv</span>(bp_path)</span>
+<span id="cb23-12"><a href="#cb23-12" tabindex="-1"></a>slices <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="fu">list</span>(<span class="at">name =</span> <span class="fu">basename</span>(bp_path), <span class="at">path =</span> bp_path, <span class="at">parsed =</span> parsed,</span>
+<span id="cb23-13"><a href="#cb23-13" tabindex="-1"></a>                    <span class="at">validation =</span> <span class="fu">validate_mapping</span>(parsed, study_def)))</span>
+<span id="cb23-14"><a href="#cb23-14" tabindex="-1"></a><span class="fu">names</span>(slices) <span class="ot">&lt;-</span> <span class="fu">mapping_slice_key</span>(parsed)</span>
+<span id="cb23-15"><a href="#cb23-15" tabindex="-1"></a></span>
+<span id="cb23-16"><a href="#cb23-16" tabindex="-1"></a>entry <span class="ot">&lt;-</span> <span class="fu">compose_mapping_entry</span>(slices, study_def, config, <span class="at">exam =</span> <span class="dv">4</span>, <span class="at">dir =</span> slice_dir)</span>
+<span id="cb23-17"><a href="#cb23-17" tabindex="-1"></a><span class="st">&quot;HDL_E4&quot;</span> <span class="sc">%in%</span> entry<span class="sc">$</span>parsed<span class="sc">$</span>data<span class="sc">$</span>final_variable_name</span>
+<span id="cb23-18"><a href="#cb23-18" tabindex="-1"></a><span class="co">#&gt; [1] FALSE</span></span></code></pre></div>
+<p>The mapping has no HDL row. Without the registry, you would search
+the catalog and decide (Vignette 5, “Filling a gap from the catalog”).
+With it, you ask whether someone already has:</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a>decided <span class="ot">&lt;-</span> <span class="fu">get_decision</span>(<span class="st">&quot;phs000280.v9.p3&quot;</span>, picked<span class="sc">$</span>dataset_accession[<span class="dv">1</span>],</span>
+<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a>                        <span class="at">final_variable =</span> <span class="st">&quot;HDL_E4&quot;</span>, <span class="at">registry =</span> registry_dir)</span>
+<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a></span>
+<span id="cb24-4"><a href="#cb24-4" tabindex="-1"></a>entry2 <span class="ot">&lt;-</span> <span class="fu">mapping_entry_insert_row</span>(entry, decided, study_def, config)</span>
+<span id="cb24-5"><a href="#cb24-5" tabindex="-1"></a><span class="st">&quot;HDL_E4&quot;</span> <span class="sc">%in%</span> entry2<span class="sc">$</span>parsed<span class="sc">$</span>data<span class="sc">$</span>final_variable_name</span>
+<span id="cb24-6"><a href="#cb24-6" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<p>The row is written into the exam’s mapping and validated against the
+catalog and the definition as usual, so a decision that doesn’t fit your
+catalog (a variable that doesn’t exist in your release, say) is flagged
+by the same checks as any other row.</p>
+<p>A decision doesn’t override your judgement. It is a starting point: a
+row that someone you trust chose, with their reasoning attached. Read
+the <code>note</code>, check the validation findings, and if it’s wrong
+for your project, change it and register your own decision.</p>
+</div>
+<div id="keeping-a-registry-healthy" class="section level1">
+<h1>Keeping a registry healthy</h1>
+<p>The registry’s own repository should check every pull request.
+<code>validate_decision_registry()</code> reads every
+<code>decisions/&lt;phs&gt;/&lt;pht&gt;.csv</code> and returns a
+character vector of problems. It is empty when the registry is
+clean:</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a><span class="fu">validate_decision_registry</span>(registry_dir)</span>
+<span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a><span class="co">#&gt; character(0)</span></span></code></pre></div>
+<p>It reports files that are missing required columns, rows whose
+accession doesn’t match the file they are in (a file in the wrong
+place), an invalid <code>status</code>, a <code>source_type</code> that
+is not in the mapping vocabulary, and a duplicated
+<code>decision_id</code>. Here is what each sounds like, after breaking
+a copy of the registry on purpose. The misplaced copy of the file also
+repeats its decisions, so it produces the duplicate messages too, and
+the <code>status</code> and <code>source_type</code> problems appear
+once per file:</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a>broken <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;broken-registry&quot;</span>)</span>
+<span id="cb26-2"><a href="#cb26-2" tabindex="-1"></a><span class="fu">dir.create</span>(broken)</span>
+<span id="cb26-3"><a href="#cb26-3" tabindex="-1"></a><span class="fu">file.copy</span>(<span class="fu">file.path</span>(registry_dir, <span class="st">&quot;decisions&quot;</span>), broken, <span class="at">recursive =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb26-4"><a href="#cb26-4" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
+<span id="cb26-5"><a href="#cb26-5" tabindex="-1"></a></span>
+<span id="cb26-6"><a href="#cb26-6" tabindex="-1"></a>bad_file <span class="ot">&lt;-</span> <span class="fu">file.path</span>(broken, <span class="st">&quot;decisions&quot;</span>, <span class="st">&quot;phs000280&quot;</span>, <span class="fu">basename</span>(written[<span class="dv">1</span>]))</span>
+<span id="cb26-7"><a href="#cb26-7" tabindex="-1"></a>bad <span class="ot">&lt;-</span> readr<span class="sc">::</span><span class="fu">read_csv</span>(bad_file, <span class="at">col_types =</span> readr<span class="sc">::</span><span class="fu">cols</span>(<span class="at">.default =</span> <span class="st">&quot;c&quot;</span>), <span class="at">show_col_types =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb26-8"><a href="#cb26-8" tabindex="-1"></a>bad<span class="sc">$</span>status[<span class="dv">1</span>]      <span class="ot">&lt;-</span> <span class="st">&quot;maybe&quot;</span></span>
+<span id="cb26-9"><a href="#cb26-9" tabindex="-1"></a>bad<span class="sc">$</span>source_type[<span class="dv">2</span>] <span class="ot">&lt;-</span> <span class="st">&quot;bogus&quot;</span></span>
+<span id="cb26-10"><a href="#cb26-10" tabindex="-1"></a>readr<span class="sc">::</span><span class="fu">write_csv</span>(bad, bad_file, <span class="at">na =</span> <span class="st">&quot;&quot;</span>)</span>
+<span id="cb26-11"><a href="#cb26-11" tabindex="-1"></a></span>
+<span id="cb26-12"><a href="#cb26-12" tabindex="-1"></a><span class="co"># a copy of the file under another dataset&#39;s name: its rows disagree with its path</span></span>
+<span id="cb26-13"><a href="#cb26-13" tabindex="-1"></a><span class="fu">file.copy</span>(bad_file, <span class="fu">file.path</span>(broken, <span class="st">&quot;decisions&quot;</span>, <span class="st">&quot;phs000280&quot;</span>, <span class="st">&quot;pht000001.csv&quot;</span>))</span>
+<span id="cb26-14"><a href="#cb26-14" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
+<span id="cb26-15"><a href="#cb26-15" tabindex="-1"></a></span>
+<span id="cb26-16"><a href="#cb26-16" tabindex="-1"></a><span class="fu">validate_decision_registry</span>(broken)</span>
+<span id="cb26-17"><a href="#cb26-17" tabindex="-1"></a><span class="co">#&gt; [1] &quot;decisions/phs000280/pht000001.csv row 1: accession/dataset_accession do not match the file path&quot;                  </span></span>
+<span id="cb26-18"><a href="#cb26-18" tabindex="-1"></a><span class="co">#&gt; [2] &quot;decisions/phs000280/pht000001.csv row 2: accession/dataset_accession do not match the file path&quot;                  </span></span>
+<span id="cb26-19"><a href="#cb26-19" tabindex="-1"></a><span class="co">#&gt; [3] &quot;decisions/phs000280/pht000001.csv row 1: invalid status &#39;maybe&#39;&quot;                                                  </span></span>
+<span id="cb26-20"><a href="#cb26-20" tabindex="-1"></a><span class="co">#&gt; [4] &quot;decisions/phs000280/pht000001.csv row 2: unknown source_type &#39;bogus&#39;&quot;                                             </span></span>
+<span id="cb26-21"><a href="#cb26-21" tabindex="-1"></a><span class="co">#&gt; [5] &quot;decisions/phs000280/pht012813.csv row 1: invalid status &#39;maybe&#39;&quot;                                                  </span></span>
+<span id="cb26-22"><a href="#cb26-22" tabindex="-1"></a><span class="co">#&gt; [6] &quot;decisions/phs000280/pht012813.csv row 2: unknown source_type &#39;bogus&#39;&quot;                                             </span></span>
+<span id="cb26-23"><a href="#cb26-23" tabindex="-1"></a><span class="co">#&gt; [7] &quot;duplicated decision_id (within harmonization/version): phs000280:pht012813:HDLSIU41:HDL_E4|topmed_prediabetes|1.7&quot;</span></span>
+<span id="cb26-24"><a href="#cb26-24" tabindex="-1"></a><span class="co">#&gt; [8] &quot;duplicated decision_id (within harmonization/version): phs000280:pht012813:LDLSIU41:LDL_E4|topmed_prediabetes|1.7&quot;</span></span></code></pre></div>
+<p>To run this in CI on the registry repository, call it from a short
+script and fail the job when it returns anything:</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a><span class="co"># check-registry.R, run by CI on every pull request</span></span>
+<span id="cb27-2"><a href="#cb27-2" tabindex="-1"></a>problems <span class="ot">&lt;-</span> hsgen<span class="sc">::</span><span class="fu">validate_decision_registry</span>(<span class="st">&quot;.&quot;</span>)</span>
+<span id="cb27-3"><a href="#cb27-3" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">length</span>(problems) <span class="sc">&gt;</span> <span class="dv">0</span>) {</span>
+<span id="cb27-4"><a href="#cb27-4" tabindex="-1"></a>  <span class="fu">writeLines</span>(problems)</span>
+<span id="cb27-5"><a href="#cb27-5" tabindex="-1"></a>  <span class="fu">quit</span>(<span class="at">status =</span> <span class="dv">1</span>)</span>
+<span id="cb27-6"><a href="#cb27-6" tabindex="-1"></a>}</span></code></pre></div>
+</div>
+<div id="good-habits" class="section level1">
+<h1>Good habits</h1>
+<ul>
+<li><strong>Write the rationale.</strong> The row says what was chosen.
+The rationale says why, and is what a reviewer, or you in a year,
+needs.</li>
+<li><strong>Register what you would trust someone else’s choice
+on.</strong> Obvious one-to-one renames are cheap to redo. Judgement
+calls (which of three similar BMI variables, how a derived variable is
+built) are what is worth recording.</li>
+<li><strong>Keep decisions per harmonization and version.</strong> A
+choice made for one target definition isn’t automatically right for
+another; the registry keeps them apart.</li>
+<li><strong>Pin a ref for anything you publish</strong>, and record
+it.</li>
+<li><strong>Never put subject-level data in the registry.</strong> It is
+a repository of metadata and is read by many people. The validation
+checks the shape of the files, not what you paste into a note.</li>
+</ul>
+</div>
+<div id="summary" class="section level1">
+<h1>Summary</h1>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Task</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Find the file a dataset’s decisions live in</td>
+<td><code>decision_registry_path()</code></td>
+</tr>
+<tr class="even">
+<td>Record decisions in a local clone</td>
+<td><code>register_decision()</code></td>
+</tr>
+<tr class="odd">
+<td>Look a decision up (GitHub, URL or folder)</td>
+<td><code>get_decision()</code></td>
+</tr>
+<tr class="even">
+<td>Check a registry (for CI)</td>
+<td><code>validate_decision_registry()</code></td>
+</tr>
+<tr class="odd">
+<td>The registry’s columns and statuses</td>
+<td><code>DECISION_REGISTRY_COLUMNS</code>,
+<code>DECISION_STATUSES</code></td>
+</tr>
+<tr class="even">
+<td>Put a decision into a mapping</td>
+<td><code>mapping_entry_insert_row()</code></td>
+</tr>
+</tbody>
+</table>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Option or variable</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>options(hsgen.decision_registry = ...)</code></td>
+<td>the default registry for <code>get_decision()</code></td>
+</tr>
+<tr class="even">
+<td><code>GITHUB_PAT</code></td>
+<td>an access token for a private registry repository</td>
+</tr>
+</tbody>
+</table>
+<p>The registry is a feature of the package’s functions. It has no tab
+of its own in the app yet.</p>
+</div>
+<div id="session-information" class="section level1">
+<h1>Session information</h1>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span>
+<span id="cb28-2"><a href="#cb28-2" tabindex="-1"></a><span class="co">#&gt; R version 4.6.0 (2026-04-24)</span></span>
+<span id="cb28-3"><a href="#cb28-3" tabindex="-1"></a><span class="co">#&gt; Platform: aarch64-apple-darwin23</span></span>
+<span id="cb28-4"><a href="#cb28-4" tabindex="-1"></a><span class="co">#&gt; Running under: macOS Tahoe 26.7.3</span></span>
+<span id="cb28-5"><a href="#cb28-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb28-6"><a href="#cb28-6" tabindex="-1"></a><span class="co">#&gt; Matrix products: default</span></span>
+<span id="cb28-7"><a href="#cb28-7" tabindex="-1"></a><span class="co">#&gt; BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib </span></span>
+<span id="cb28-8"><a href="#cb28-8" tabindex="-1"></a><span class="co">#&gt; LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1</span></span>
+<span id="cb28-9"><a href="#cb28-9" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb28-10"><a href="#cb28-10" tabindex="-1"></a><span class="co">#&gt; locale:</span></span>
+<span id="cb28-11"><a href="#cb28-11" tabindex="-1"></a><span class="co">#&gt; [1] en_US/en_US/en_US/C/en_US/en_US</span></span>
+<span id="cb28-12"><a href="#cb28-12" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb28-13"><a href="#cb28-13" tabindex="-1"></a><span class="co">#&gt; time zone: America/New_York</span></span>
+<span id="cb28-14"><a href="#cb28-14" tabindex="-1"></a><span class="co">#&gt; tzcode source: internal</span></span>
+<span id="cb28-15"><a href="#cb28-15" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb28-16"><a href="#cb28-16" tabindex="-1"></a><span class="co">#&gt; attached base packages:</span></span>
+<span id="cb28-17"><a href="#cb28-17" tabindex="-1"></a><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
+<span id="cb28-18"><a href="#cb28-18" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb28-19"><a href="#cb28-19" tabindex="-1"></a><span class="co">#&gt; other attached packages:</span></span>
+<span id="cb28-20"><a href="#cb28-20" tabindex="-1"></a><span class="co">#&gt; [1] hsgen_0.1.0    testthat_3.3.2</span></span>
+<span id="cb28-21"><a href="#cb28-21" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb28-22"><a href="#cb28-22" tabindex="-1"></a><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
+<span id="cb28-23"><a href="#cb28-23" tabindex="-1"></a><span class="co">#&gt;  [1] sass_0.4.10       generics_0.1.4    xml2_1.6.0        RSQLite_3.53.3   </span></span>
+<span id="cb28-24"><a href="#cb28-24" tabindex="-1"></a><span class="co">#&gt;  [5] stringi_1.8.7     hms_1.1.4         digest_0.6.39     magrittr_2.0.5   </span></span>
+<span id="cb28-25"><a href="#cb28-25" tabindex="-1"></a><span class="co">#&gt;  [9] evaluate_1.0.5    pkgload_1.5.3     fastmap_1.2.0     blob_1.3.0       </span></span>
+<span id="cb28-26"><a href="#cb28-26" tabindex="-1"></a><span class="co">#&gt; [13] rprojroot_2.1.1   jsonlite_2.0.0    zip_3.0.0         pkgbuild_1.4.8   </span></span>
+<span id="cb28-27"><a href="#cb28-27" tabindex="-1"></a><span class="co">#&gt; [17] whisker_0.4.1     brio_1.1.5        DBI_1.3.0         promises_1.5.0   </span></span>
+<span id="cb28-28"><a href="#cb28-28" tabindex="-1"></a><span class="co">#&gt; [21] purrr_1.2.2       jquerylib_0.1.4   cli_3.6.6         shiny_1.14.0     </span></span>
+<span id="cb28-29"><a href="#cb28-29" tabindex="-1"></a><span class="co">#&gt; [25] crayon_1.5.3      rlang_1.2.0       bit64_4.8.2       withr_3.0.2      </span></span>
+<span id="cb28-30"><a href="#cb28-30" tabindex="-1"></a><span class="co">#&gt; [29] cachem_1.1.0      yaml_2.3.12       otel_0.2.0        parallel_4.6.0   </span></span>
+<span id="cb28-31"><a href="#cb28-31" tabindex="-1"></a><span class="co">#&gt; [33] tools_4.6.0       tzdb_0.5.0        memoise_2.0.1     dplyr_1.2.1      </span></span>
+<span id="cb28-32"><a href="#cb28-32" tabindex="-1"></a><span class="co">#&gt; [37] DT_0.34.0         httpuv_1.6.17     vctrs_0.7.3       R6_2.6.1         </span></span>
+<span id="cb28-33"><a href="#cb28-33" tabindex="-1"></a><span class="co">#&gt; [41] mime_0.13         lifecycle_1.0.5   stringr_1.6.0     htmlwidgets_1.6.4</span></span>
+<span id="cb28-34"><a href="#cb28-34" tabindex="-1"></a><span class="co">#&gt; [45] bit_4.6.0         vroom_1.7.1       pkgconfig_2.0.3   desc_1.4.3       </span></span>
+<span id="cb28-35"><a href="#cb28-35" tabindex="-1"></a><span class="co">#&gt; [49] pillar_1.11.1     bslib_0.11.0      later_1.4.8       glue_1.8.1       </span></span>
+<span id="cb28-36"><a href="#cb28-36" tabindex="-1"></a><span class="co">#&gt; [53] Rcpp_1.1.1-1.1    xfun_0.58         tibble_3.3.1      tidyselect_1.2.1 </span></span>
+<span id="cb28-37"><a href="#cb28-37" tabindex="-1"></a><span class="co">#&gt; [57] knitr_1.51        xtable_1.8-8      htmltools_0.5.9   rmarkdown_2.31   </span></span>
+<span id="cb28-38"><a href="#cb28-38" tabindex="-1"></a><span class="co">#&gt; [61] readr_2.2.0       compiler_4.6.0</span></span></code></pre></div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

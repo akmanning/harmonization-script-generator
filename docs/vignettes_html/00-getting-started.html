@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>0. Getting started with hsgen</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">0. Getting started with hsgen</h1>
+<h3 class="subtitle">The workflow at a glance, and project
+configuration</h3>
+
+
+<div id="TOC">
+<ul>
+<li><a href="#installing-hsgen" id="toc-installing-hsgen">Installing
+<code>hsgen</code></a></li>
+<li><a href="#the-workflow-at-a-glance" id="toc-the-workflow-at-a-glance">The workflow at a glance</a></li>
+<li><a href="#project-configuration" id="toc-project-configuration">Project configuration</a>
+<ul>
+<li><a href="#read-and-inspect-the-shipped-aric-configuration" id="toc-read-and-inspect-the-shipped-aric-configuration">Read and
+inspect the shipped ARIC configuration</a></li>
+<li><a href="#validate-a-configuration" id="toc-validate-a-configuration">Validate a configuration</a></li>
+<li><a href="#build-a-configuration-from-scratch" id="toc-build-a-configuration-from-scratch">Build a configuration from
+scratch</a></li>
+<li><a href="#save-and-reload" id="toc-save-and-reload">Save and
+reload</a></li>
+<li><a href="#resolve-dbgap-file-locations" id="toc-resolve-dbgap-file-locations">Resolve dbGaP file locations</a>
+<ul>
+<li><a href="#other-cohorts-override-the-template" id="toc-other-cohorts-override-the-template">Other cohorts: override the
+template</a></li>
+</ul></li>
+<li><a href="#where-the-configuration-goes-next" id="toc-where-the-configuration-goes-next">Where the configuration goes
+next</a></li>
+</ul></li>
+<li><a href="#working-with-local-files-and-cloud-buckets" id="toc-working-with-local-files-and-cloud-buckets">Working with local
+files and cloud buckets</a>
+<ul>
+<li><a href="#stage-1-metadata-ingestion" id="toc-stage-1-metadata-ingestion">Stage 1: metadata ingestion</a></li>
+<li><a href="#stage-2-the-generated-scripts" id="toc-stage-2-the-generated-scripts">Stage 2: the generated
+scripts</a></li>
+<li><a href="#future-work-other-cloud-environments" id="toc-future-work-other-cloud-environments">Future work: other cloud
+environments</a></li>
+</ul></li>
+<li><a href="#quick-start-generate-scripts-for-one-aric-exam" id="toc-quick-start-generate-scripts-for-one-aric-exam">Quick start:
+generate scripts for one ARIC exam</a>
+<ul>
+<li><a href="#findings" id="toc-findings">Findings</a></li>
+<li><a href="#what-the-generated-cleaning-script-looks-like" id="toc-what-the-generated-cleaning-script-looks-like">What the
+generated cleaning script looks like</a></li>
+<li><a href="#running-the-generated-scripts" id="toc-running-the-generated-scripts">Running the generated
+scripts</a></li>
+</ul></li>
+<li><a href="#using-the-shiny-app" id="toc-using-the-shiny-app">Using
+the Shiny app</a></li>
+<li><a href="#where-to-go-next" id="toc-where-to-go-next">Where to go
+next</a></li>
+<li><a href="#session-information" id="toc-session-information">Session
+information</a></li>
+</ul>
+</div>
+
+<p><code>hsgen</code> generates the <strong>data extraction</strong> and
+<strong>data cleaning</strong> R Markdown scripts for a dbGaP phenotype
+harmonization (for example the TOPMed T2D Working Group). It works from
+metadata only (dbGaP data dictionaries, variable reports, and your
+mapping files) and never reads subject-level phenotype data. The
+generated scripts are what read the data, and they run on
+Terra/AnVIL.</p>
+<p>The same functions that back the Shiny app (<code>run_app()</code>)
+are available from R, so every step can also be scripted in an R
+Markdown or Jupyter (R kernel) notebook. This series of vignettes walks
+through each function family.</p>
+<div id="installing-hsgen" class="section level2">
+<h2>Installing <code>hsgen</code></h2>
+<p><code>hsgen</code> is not on CRAN, so install its dependencies first
+and then the package from the source folder. Skipping the first step
+fails with
+<code>ERROR: dependency &#39;zip&#39; is not available for package &#39;hsgen&#39;</code>.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># 1. Dependencies (the Imports in DESCRIPTION; testthat/knitr/rmarkdown are</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="co">#    only for the tests and vignettes, pkgload for running from a checkout)</span></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>  <span class="st">&quot;xml2&quot;</span>, <span class="st">&quot;DBI&quot;</span>, <span class="st">&quot;RSQLite&quot;</span>, <span class="st">&quot;dplyr&quot;</span>, <span class="st">&quot;purrr&quot;</span>, <span class="st">&quot;readr&quot;</span>, <span class="st">&quot;stringr&quot;</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>  <span class="st">&quot;glue&quot;</span>, <span class="st">&quot;yaml&quot;</span>, <span class="st">&quot;whisker&quot;</span>, <span class="st">&quot;shiny&quot;</span>, <span class="st">&quot;bslib&quot;</span>, <span class="st">&quot;DT&quot;</span>, <span class="st">&quot;zip&quot;</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>  <span class="st">&quot;testthat&quot;</span>, <span class="st">&quot;knitr&quot;</span>, <span class="st">&quot;rmarkdown&quot;</span>, <span class="st">&quot;pkgload&quot;</span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>))</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co"># 2. The package itself, from the folder that contains the checkout</span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;harmonization-script-generator&quot;</span>, <span class="at">repos =</span> <span class="cn">NULL</span>, <span class="at">type =</span> <span class="st">&quot;source&quot;</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="fu">library</span>(hsgen)</span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a><span class="co"># or, without installing, from inside the checkout:</span></span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a><span class="co"># pkgload::load_all(&quot;.&quot;)</span></span></code></pre></div>
+<p>On Terra, do this in the RStudio or Jupyter (R kernel) cloud
+environment. Packages are installed in your user library, which does not
+survive deleting the environment, so repeat step 1 after recreating it.
+The README’s <em>Setup</em> section has the same instructions.</p>
+<p>Four inputs drive generation:</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Input</th>
+<th>What it says</th>
+<th>Read with</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Project configuration</strong></td>
+<td>which study, consent groups, file locations, linkage and attendance
+policy</td>
+<td><code>read_project_config()</code></td>
+</tr>
+<tr class="even">
+<td><strong>Harmonization definition</strong></td>
+<td>the target variables, types, codings</td>
+<td><code>read_definition()</code></td>
+</tr>
+<tr class="odd">
+<td><strong>Mapping CSVs</strong> (one per exam)</td>
+<td>which source variables feed each target variable</td>
+<td><code>parse_mapping_csv()</code></td>
+</tr>
+<tr class="even">
+<td><strong>Cleaning rules</strong> (<code>rules.yaml</code>)</td>
+<td>how raw values become harmonized values</td>
+<td><code>read_rules()</code></td>
+</tr>
+</tbody>
+</table>
+<p>Everything below uses the ARIC reference project that ships in
+<code>inst/examples/ARIC/</code>. This vignette covers the project
+configuration in detail, explains how <code>hsgen</code> works with
+local files versus cloud buckets, and then runs the whole pipeline once,
+end to end. The other inputs have a vignette each.</p>
+</div>
+<div id="the-workflow-at-a-glance" class="section level1">
+<h1>The workflow at a glance</h1>
+<p>Harmonizing a cohort follows the same path every time. Each step is
+available as an R function and as a tab of the Shiny app, so you can
+work in either one (or mix them).</p>
+<table>
+<colgroup>
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Step</th>
+<th>App tab</th>
+<th>Main functions</th>
+<th>Vignette</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Ingest the study’s dbGaP metadata into a local catalog</td>
+<td>1. Study ingestion</td>
+<td><code>ingest_study()</code>, <code>local_fetch_and_ingest()</code>,
+<code>ncbi_fetch_and_ingest()</code>,
+<code>gcs_fetch_and_ingest()</code></td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Search the catalog for variables</td>
+<td>(used in tabs 3 to 5)</td>
+<td><code>search_variables()</code>,
+<code>get_variable_detail()</code></td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Describe the project</td>
+<td>2. Project setup</td>
+<td><code>read_project_config()</code>,
+<code>assemble_project_config()</code></td>
+<td><strong>0</strong> (below)</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Choose or edit the harmonization target</td>
+<td>3. Target editor</td>
+<td><code>read_definition()</code>,
+<code>compose_definitions()</code></td>
+<td>3, 4</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Map source variables to target variables, fill gaps, validate</td>
+<td>4. Mapping upload, 5. Gap filler, 6. Mapping review</td>
+<td><code>parse_mapping_csv()</code>,
+<code>validate_mapping()</code></td>
+<td>5</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Define the cleaning rules</td>
+<td>7. Rule editor</td>
+<td><code>read_rules()</code>, <code>compile_rule()</code></td>
+<td>5</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Generate the scripts</td>
+<td>8. Generate</td>
+<td><code>generate_scripts()</code></td>
+<td><strong>0</strong> (below), 6</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>Check coverage across exams</td>
+<td>9. Coverage report</td>
+<td><code>coverage_matrix()</code></td>
+<td>5</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>Knit the generated scripts on Terra: extraction, then cleaning</td>
+<td>(outside the app)</td>
+<td></td>
+<td><strong>0</strong> (below)</td>
+</tr>
+</tbody>
+</table>
+<p>Steps 1 to 8 use metadata only. The data is read in step 9, by
+scripts that you have already been able to inspect.</p>
+<p>For each exam, the generated scripts do two jobs:</p>
+<ul>
+<li>The <strong>extraction</strong> script pulls the mapped variables
+from each dbGaP consent-group file, merges them on the subject ID,
+attaches the dbGaP subject ID, runs QC checks, and writes a <em>raw
+dataframe</em> with its data dictionary.</li>
+<li>The <strong>cleaning</strong> script reads that raw dataframe,
+cleans each target variable in the order of the harmonization definition
+(before and after tables, with assertions), applies the blanking rules
+last, and writes the <em>cleaned per-exam file</em> with its data
+dictionary.</li>
+</ul>
+</div>
+<div id="project-configuration" class="section level1">
+<h1>Project configuration</h1>
+<p>The project configuration is a small YAML file
+(<code>config.yaml</code>) that holds everything about <em>your</em>
+project that is not part of the harmonization itself: the study
+accession, who is running it, how dbGaP files are laid out in your
+bucket, and how to link participants to their dbGaP subject IDs. Keeping
+this separate from the harmonization definition is what lets the same
+definition be reused across cohorts.</p>
+<p>The configuration values become the <strong>default
+<code>params</code></strong> in each generated Rmd. Nothing is frozen at
+generation time: you can override any of them when you knit, without
+regenerating the scripts.</p>
+<div id="read-and-inspect-the-shipped-aric-configuration" class="section level2">
+<h2>Read and inspect the shipped ARIC configuration</h2>
+<p><code>read_project_config()</code> parses the YAML and validates it
+in one step. It returns a plain nested list.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>config_path <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;examples&quot;</span>, <span class="st">&quot;ARIC&quot;</span>, <span class="st">&quot;config.yaml&quot;</span>, <span class="at">package =</span> <span class="st">&quot;hsgen&quot;</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">nzchar</span>(config_path)) config_path <span class="ot">&lt;-</span> <span class="st">&quot;../inst/examples/ARIC/config.yaml&quot;</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>config <span class="ot">&lt;-</span> <span class="fu">read_project_config</span>(config_path)</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co"># The shipped file points at the project&#39;s real Terra buckets. Swap in</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co"># placeholders so this vignette doesn&#39;t depend on, or display, them.</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>config<span class="sc">$</span>paths<span class="sc">$</span>dbgap_root   <span class="ot">&lt;-</span> <span class="st">&quot;gs://my-workspace-bucket/dbgap&quot;</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>config<span class="sc">$</span>paths<span class="sc">$</span>output_root  <span class="ot">&lt;-</span> <span class="st">&quot;gs://my-workspace-bucket/harmonization/ARIC&quot;</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="fu">names</span>(config)</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt; [1] &quot;project&quot;        &quot;consent_groups&quot; &quot;paths&quot;          &quot;linkage&quot;       </span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co">#&gt; [5] &quot;attendance&quot;     &quot;trait_source&quot;   &quot;picsure&quot;</span></span></code></pre></div>
+<p>The blocks and what each controls:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">str</span>(config<span class="sc">$</span>project)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co">#&gt; List of 5</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt;  $ cohort_label   : chr &quot;ARIC&quot;</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt;  $ phase_label    : chr &quot;N/A&quot;</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt;  $ study_accession: chr &quot;phs000280.v9.p3&quot;</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt;  $ analyst        : chr &quot;AMB&quot;</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt;  $ date_string    : chr &quot;AUG2026&quot;</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="fu">str</span>(config<span class="sc">$</span>consent_groups)</span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; List of 2</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt;  $ :List of 2</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt;   ..$ suffix: chr &quot;c1&quot;</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt;   ..$ tag   : chr &quot;HMB-IRB&quot;</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt;  $ :List of 2</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt;   ..$ suffix: chr &quot;c2&quot;</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt;   ..$ tag   : chr &quot;DS-CVD-IRB&quot;</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="fu">str</span>(config<span class="sc">$</span>attendance)</span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="co">#&gt; List of 2</span></span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a><span class="co">#&gt;  $ mode    : chr &quot;keep_all&quot;</span></span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a><span class="co">#&gt;  $ variable: chr &quot;Attended_exam_EX&quot;</span></span></code></pre></div>
+<ul>
+<li><strong><code>project</code></strong>: <code>cohort_label</code>,
+<code>study_accession</code> (a <em>full</em> accession such as
+<code>phs000280.v9.p3</code>), <code>analyst</code>, and
+<code>date_string</code> are required. <code>phase_label</code> is
+<code>&quot;N/A&quot;</code> for single-phase cohorts. These feed the output file
+names,
+e.g. <code>{COHORT}_{PHASE}_{EXAM}_{ANALYST}_{DATE}_{LABEL}</code>.</li>
+<li><strong><code>consent_groups</code></strong>: one
+<code>{suffix, tag}</code> pair per dbGaP consent group. dbGaP ships a
+separate file per consent group, and the generated extraction script
+reads every group and stacks them.</li>
+<li><strong><code>paths</code></strong>: <code>dbgap_root</code> (where
+dbGaP files live), <code>output_root</code> (where results are
+delivered), the <code>raw_data</code> / <code>transformed_data</code>
+subfolders, and <code>dbgap_file_template</code> (how to find a file;
+see below).</li>
+<li><strong><code>linkage</code></strong> (optional): the dataset that
+maps the study’s subject ID to the dbGaP subject ID. The extraction
+script merges it in so every output carries
+<code>dbGaP_Subject_ID</code>.</li>
+<li><strong><code>attendance</code></strong>: <code>keep_all</code>
+retains every participant, while <code>filter</code> keeps only those
+who attended the exam, using the named <code>variable</code>. Either
+way, the generated cleaning script reports the counts.</li>
+</ul>
+</div>
+<div id="validate-a-configuration" class="section level2">
+<h2>Validate a configuration</h2>
+<p><code>validate_project_config()</code> returns a list with
+<code>valid</code> and a vector of <code>errors</code>, and each error
+names the field at fault. <code>assert_valid_project_config()</code> is
+the stop-on-error form that <code>read_project_config()</code> and
+<code>write_project_config()</code> call for you.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">validate_project_config</span>(config)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co">#&gt; $valid</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; $errors</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt; character(0)</span></span></code></pre></div>
+<p>Here is what a few mistakes look like: an incomplete accession, a
+missing analyst, a consent group without a tag, and an unknown
+attendance mode.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>bad <span class="ot">&lt;-</span> config</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>bad<span class="sc">$</span>project<span class="sc">$</span>study_accession <span class="ot">&lt;-</span> <span class="st">&quot;phs000280&quot;</span>          <span class="co"># needs version + participant set</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>bad<span class="sc">$</span>project<span class="sc">$</span>analyst <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>bad<span class="sc">$</span>consent_groups[[<span class="dv">2</span>]]<span class="sc">$</span>tag <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>bad<span class="sc">$</span>attendance<span class="sc">$</span>mode <span class="ot">&lt;-</span> <span class="st">&quot;drop_everyone&quot;</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">validate_project_config</span>(bad)</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>result<span class="sc">$</span>valid</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt; [1] FALSE</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="fu">cat</span>(result<span class="sc">$</span>errors, <span class="at">sep =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt; project.analyst: required</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co">#&gt; project.study_accession: must be a full phs accession like &#39;phs000280.v9.p3&#39; (got &#39;phs000280&#39;)</span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt; consent_groups[2]: requires both &#39;suffix&#39; and &#39;tag&#39;</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co">#&gt; attendance.mode: must be &#39;keep_all&#39; or &#39;filter&#39; (got &#39;drop_everyone&#39;)</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">assert_valid_project_config</span>(bad)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="co">#&gt; Error:</span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt; ! Invalid project configuration:</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt;   - project.analyst: required</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt;   - project.study_accession: must be a full phs accession like &#39;phs000280.v9.p3&#39; (got &#39;phs000280&#39;)</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt;   - consent_groups[2]: requires both &#39;suffix&#39; and &#39;tag&#39;</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt;   - attendance.mode: must be &#39;keep_all&#39; or &#39;filter&#39; (got &#39;drop_everyone&#39;)</span></span></code></pre></div>
+</div>
+<div id="build-a-configuration-from-scratch" class="section level2">
+<h2>Build a configuration from scratch</h2>
+<p>You don’t need a YAML file to start.
+<code>assemble_project_config()</code> builds the same nested list from
+plain values (it is what the app’s <strong>Project</strong> tab calls
+when you press the button) and validates it before returning, so an
+invalid set of inputs can never become the active configuration.</p>
+<p>Consent groups can be given as <code>suffix = tag</code> lines, the
+format used by the form field, and
+<code>parse_consent_groups_text()</code> converts them.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>groups <span class="ot">&lt;-</span> <span class="fu">parse_consent_groups_text</span>(<span class="st">&quot;</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="st">  c1 = HMB-IRB</span></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="st">  c2 = DS-CVD-IRB</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="st">&quot;</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="fu">str</span>(groups)</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt; List of 2</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt;  $ :List of 2</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt;   ..$ suffix: chr &quot;c1&quot;</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt;   ..$ tag   : chr &quot;HMB-IRB&quot;</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co">#&gt;  $ :List of 2</span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="co">#&gt;   ..$ suffix: chr &quot;c2&quot;</span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co">#&gt;   ..$ tag   : chr &quot;DS-CVD-IRB&quot;</span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a></span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a>new_config <span class="ot">&lt;-</span> <span class="fu">assemble_project_config</span>(</span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a>  <span class="at">project =</span> <span class="fu">list</span>(</span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a>    <span class="at">cohort_label    =</span> <span class="st">&quot;ARIC&quot;</span>,</span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a>    <span class="at">phase_label     =</span> <span class="st">&quot;N/A&quot;</span>,</span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a>    <span class="at">study_accession =</span> <span class="st">&quot;phs000280.v9.p3&quot;</span>,</span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a>    <span class="at">analyst         =</span> <span class="st">&quot;XYZ&quot;</span>,</span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a>    <span class="at">date_string     =</span> <span class="st">&quot;DEC2026&quot;</span></span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a>  ),</span>
+<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a>  <span class="at">consent_groups =</span> groups,</span>
+<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a>  <span class="at">paths =</span> <span class="fu">list</span>(</span>
+<span id="cb7-24"><a href="#cb7-24" tabindex="-1"></a>    <span class="at">dbgap_root              =</span> <span class="st">&quot;gs://my-workspace-bucket/dbgap&quot;</span>,</span>
+<span id="cb7-25"><a href="#cb7-25" tabindex="-1"></a>    <span class="at">output_root             =</span> <span class="st">&quot;gs://my-workspace-bucket/harmonization/ARIC&quot;</span>,</span>
+<span id="cb7-26"><a href="#cb7-26" tabindex="-1"></a>    <span class="at">raw_data_subdir         =</span> <span class="st">&quot;raw_data&quot;</span>,</span>
+<span id="cb7-27"><a href="#cb7-27" tabindex="-1"></a>    <span class="at">transformed_data_subdir =</span> <span class="st">&quot;transformed_data&quot;</span>,</span>
+<span id="cb7-28"><a href="#cb7-28" tabindex="-1"></a>    <span class="at">dbgap_file_template     =</span> DEFAULT_DBGAP_FILE_TEMPLATE</span>
+<span id="cb7-29"><a href="#cb7-29" tabindex="-1"></a>  ),</span>
+<span id="cb7-30"><a href="#cb7-30" tabindex="-1"></a>  <span class="at">linkage =</span> <span class="fu">list</span>(</span>
+<span id="cb7-31"><a href="#cb7-31" tabindex="-1"></a>    <span class="at">dataset_accession =</span> <span class="st">&quot;pht001440.v7.p3&quot;</span>,</span>
+<span id="cb7-32"><a href="#cb7-32" tabindex="-1"></a>    <span class="at">dataset_name      =</span> <span class="st">&quot;ARIC_Subject&quot;</span>,</span>
+<span id="cb7-33"><a href="#cb7-33" tabindex="-1"></a>    <span class="at">file_template     =</span> DEFAULT_LINKAGE_FILE_TEMPLATE,</span>
+<span id="cb7-34"><a href="#cb7-34" tabindex="-1"></a>    <span class="at">subject_id_column =</span> <span class="st">&quot;SUBJECT_ID&quot;</span>,</span>
+<span id="cb7-35"><a href="#cb7-35" tabindex="-1"></a>    <span class="at">dbgap_id_column   =</span> <span class="st">&quot;dbGaP_Subject_ID&quot;</span></span>
+<span id="cb7-36"><a href="#cb7-36" tabindex="-1"></a>  ),</span>
+<span id="cb7-37"><a href="#cb7-37" tabindex="-1"></a>  <span class="at">attendance =</span> <span class="fu">list</span>(<span class="at">mode =</span> <span class="st">&quot;filter&quot;</span>, <span class="at">variable =</span> <span class="st">&quot;Attended_exam_EX&quot;</span>)</span>
+<span id="cb7-38"><a href="#cb7-38" tabindex="-1"></a>)</span>
+<span id="cb7-39"><a href="#cb7-39" tabindex="-1"></a></span>
+<span id="cb7-40"><a href="#cb7-40" tabindex="-1"></a>new_config<span class="sc">$</span>attendance</span>
+<span id="cb7-41"><a href="#cb7-41" tabindex="-1"></a><span class="co">#&gt; $mode</span></span>
+<span id="cb7-42"><a href="#cb7-42" tabindex="-1"></a><span class="co">#&gt; [1] &quot;filter&quot;</span></span>
+<span id="cb7-43"><a href="#cb7-43" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb7-44"><a href="#cb7-44" tabindex="-1"></a><span class="co">#&gt; $variable</span></span>
+<span id="cb7-45"><a href="#cb7-45" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Attended_exam_EX&quot;</span></span></code></pre></div>
+<p><code>format_consent_groups_text()</code> is the reverse of
+<code>parse_consent_groups_text()</code>.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">format_consent_groups_text</span>(new_config<span class="sc">$</span>consent_groups))</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="co">#&gt; c1 = HMB-IRB</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="co">#&gt; c2 = DS-CVD-IRB</span></span></code></pre></div>
+</div>
+<div id="save-and-reload" class="section level2">
+<h2>Save and reload</h2>
+<p><code>write_project_config()</code> validates and then writes YAML,
+creating the folder if needed. Reading it back gives an identical
+configuration.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;my_project&quot;</span>, <span class="st">&quot;config.yaml&quot;</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="fu">write_project_config</span>(new_config, out)</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="fu">identical</span>(<span class="fu">read_project_config</span>(out), new_config)</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+</div>
+<div id="resolve-dbgap-file-locations" class="section level2">
+<h2>Resolve dbGaP file locations</h2>
+<p>dbGaP file names follow a pattern that includes the study version,
+the dataset accession, the consent group and its tag. The configuration
+stores that pattern as a template, and <code>dbgap_file_relpath()</code>
+expands it for one dataset and one consent group.</p>
+<p>The default template matches the layout observed for ARIC:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>DEFAULT_DBGAP_FILE_TEMPLATE</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;{phs}.{v}.{p}.{cN}/{phs}.{v}.{pht}.{p}.{cN}.{DATASET}.{CONSENT_TAG}.txt.gz&quot;</span></span></code></pre></div>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Placeholder</th>
+<th>Meaning</th>
+<th>ARIC example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>{phs}</code>, <code>{v}</code>, <code>{p}</code></td>
+<td>study accession parts</td>
+<td><code>phs000280</code>, <code>v9</code>, <code>p3</code></td>
+</tr>
+<tr class="even">
+<td><code>{cN}</code></td>
+<td>consent-group suffix</td>
+<td><code>c1</code></td>
+</tr>
+<tr class="odd">
+<td><code>{pht}</code></td>
+<td>dataset accession, versioned</td>
+<td><code>pht012813.v2</code></td>
+</tr>
+<tr class="even">
+<td><code>{DATASET}</code></td>
+<td>dataset name</td>
+<td><code>DERIVE48</code></td>
+</tr>
+<tr class="odd">
+<td><code>{CONSENT_TAG}</code></td>
+<td>consent-group tag</td>
+<td><code>HMB-IRB</code></td>
+</tr>
+</tbody>
+</table>
+<p>The result is <em>relative</em> to <code>dbgap_root</code>. That is
+why the same path works whether the root is a Terra bucket or a local
+directory.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="co"># One dataset, across every consent group in the project</span></span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="cf">for</span> (cg <span class="cf">in</span> config<span class="sc">$</span>consent_groups) {</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>  <span class="fu">print</span>(<span class="fu">dbgap_file_relpath</span>(config, <span class="st">&quot;pht012813.v2.p3&quot;</span>, <span class="st">&quot;DERIVE48&quot;</span>, cg))</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>}</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co">#&gt; [1] &quot;phs000280.v9.p3.c1/phs000280.v9.pht012813.v2.p3.c1.DERIVE48.HMB-IRB.txt.gz&quot;</span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#&gt; [1] &quot;phs000280.v9.p3.c2/phs000280.v9.pht012813.v2.p3.c2.DERIVE48.DS-CVD-IRB.txt.gz&quot;</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="co"># Prepend the root to get the full location</span></span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="fu">file.path</span>(</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>  config<span class="sc">$</span>paths<span class="sc">$</span>dbgap_root,</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>  <span class="fu">dbgap_file_relpath</span>(config, <span class="st">&quot;pht012813.v2.p3&quot;</span>, <span class="st">&quot;DERIVE48&quot;</span>, config<span class="sc">$</span>consent_groups[[<span class="dv">1</span>]])</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>)</span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="co">#&gt; [1] &quot;gs://my-workspace-bucket/dbgap/phs000280.v9.p3.c1/phs000280.v9.pht012813.v2.p3.c1.DERIVE48.HMB-IRB.txt.gz&quot;</span></span></code></pre></div>
+<p>The Subject-ID linkage file is a “MULTI” file (all consent groups in
+one file), so it has its own template and helper:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">linkage_file_relpath</span>(config)</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;phs000280.v9.p3.c1/phs000280.v9.pht001440.v7.p3.ARIC_Subject.MULTI.txt.gz&quot;</span></span></code></pre></div>
+<p><code>linkage_file_relpath()</code> returns <code>NULL</code> when
+the configuration has no <code>linkage</code> block.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>no_linkage <span class="ot">&lt;-</span> config</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>no_linkage<span class="sc">$</span>linkage <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a><span class="fu">linkage_file_relpath</span>(no_linkage)</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a><span class="co">#&gt; NULL</span></span></code></pre></div>
+<div id="other-cohorts-override-the-template" class="section level3">
+<h3>Other cohorts: override the template</h3>
+<p>A cohort whose files are laid out differently only needs a different
+<code>dbgap_file_template</code>. The package contains no
+cohort-specific defaults beyond that one constant.
+<code>expand_path_template()</code> is the generic expander the helpers
+above use, and you can call it directly to test a template before
+putting it in the configuration:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>my_template <span class="ot">&lt;-</span> <span class="st">&quot;{phs}/{DATASET}_{cN}.txt.gz&quot;</span></span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="fu">expand_path_template</span>(</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>  my_template,</span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">phs =</span> <span class="st">&quot;phs000007&quot;</span>, <span class="at">DATASET =</span> <span class="st">&quot;ex1_20&quot;</span>, <span class="at">cN =</span> <span class="st">&quot;c1&quot;</span>)</span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a>)</span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a><span class="co">#&gt; phs000007/ex1_20_c1.txt.gz</span></span></code></pre></div>
+<p>A placeholder with no value is an error, not a silent blank:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="fu">expand_path_template</span>(<span class="st">&quot;{phs}/{DATASET}_{cN}.txt.gz&quot;</span>, <span class="fu">list</span>(<span class="at">phs =</span> <span class="st">&quot;phs000007&quot;</span>))</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="co">#&gt; Error:</span></span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a><span class="co">#&gt; ! Template is missing values for: DATASET, cN</span></span></code></pre></div>
+</div>
+</div>
+<div id="where-the-configuration-goes-next" class="section level2">
+<h2>Where the configuration goes next</h2>
+<p>Pass the configuration to <code>generate_scripts()</code> along with
+a harmonization definition, mapping CSVs, and rules (the later vignettes
+cover each). The configuration is validated again on entry, and its
+values are written into the generated Rmds as defaults:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="fu">generate_scripts</span>(</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>  <span class="at">mapping_paths =</span> mapping_csvs,   <span class="co"># one CSV per exam</span></span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>  <span class="at">definition    =</span> definition,     <span class="co"># a *study* definition</span></span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>  <span class="at">rules         =</span> rules,</span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a>  <span class="at">config        =</span> config,</span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a>  <span class="at">out_dir       =</span> <span class="st">&quot;generated_scripts&quot;</span></span>
+<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a>)</span></code></pre></div>
+<p>Two settings are deliberately <strong>not</strong> in the
+configuration, because they depend on where you run rather than on the
+project. They are <code>params</code> of the generated Rmds, so you set
+them when you knit:</p>
+<ul>
+<li><code>data_mode</code>: <code>&quot;gsutil&quot;</code> (the default; on
+Terra, files are copied from the workspace bucket) or
+<code>&quot;local&quot;</code> (<code>dbgap_root</code> is a local directory with
+the same relative layout).</li>
+<li>Any of the configuration-derived params, such as
+<code>dbgap_root</code>, <code>output_root</code>, <code>analyst</code>,
+or <code>date_string</code>, if you want a one-off run to differ from
+the saved configuration.</li>
+</ul>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>rmarkdown<span class="sc">::</span><span class="fu">render</span>(</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>  <span class="st">&quot;generated_scripts/ARIC_Exam1_extraction.Rmd&quot;</span>,</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>  <span class="at">params =</span> <span class="fu">list</span>(<span class="at">data_mode =</span> <span class="st">&quot;local&quot;</span>, <span class="at">dbgap_root =</span> <span class="st">&quot;~/dbgap_downloads&quot;</span>)</span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>)</span></code></pre></div>
+<p>On Terra, the configuration file lives in your workspace like any
+other file. You can keep it in the bucket and read it with
+<code>read_project_config(&quot;config.yaml&quot;)</code> after copying it to the
+notebook’s working directory with <code>gsutil cp</code>.</p>
+</div>
+</div>
+<div id="working-with-local-files-and-cloud-buckets" class="section level1">
+<h1>Working with local files and cloud buckets</h1>
+<p><code>hsgen</code> touches files in two separate places, and each one
+handles “local” and “bucket” differently. Keeping them apart is the key
+to understanding the design.</p>
+<table>
+<colgroup>
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Stage</th>
+<th>What it reads</th>
+<th>Where it runs</th>
+<th>Local</th>
+<th>GCP bucket</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>1. Metadata ingestion</strong> (the app / R functions)</td>
+<td>dbGaP <code>data_dict</code> and <code>var_report</code> XML</td>
+<td>wherever you run <code>hsgen</code></td>
+<td>a folder of XML files</td>
+<td><code>gsutil</code> copies the XML into a local staging folder
+first</td>
+</tr>
+<tr class="even">
+<td><strong>2. Generated scripts</strong> (the Rmds you knit)</td>
+<td>the dbGaP phenotype files themselves</td>
+<td>usually Terra</td>
+<td>a local directory laid out like the bucket</td>
+<td><code>gsutil</code> copies each file down, and results back up</td>
+</tr>
+</tbody>
+</table>
+<p>The package itself only ever works with metadata. The subject-level
+data is read by the <em>generated</em> scripts, in whichever environment
+you knit them.</p>
+<div id="stage-1-metadata-ingestion" class="section level2">
+<h2>Stage 1: metadata ingestion</h2>
+<p>There are three ways to get the XML metadata into the catalog. All
+three converge on one function, <code>ingest_study()</code>, so the
+catalog is built the same way regardless of where the files came
+from.</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>Source</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>local_fetch_and_ingest(dir, accession)</code></td>
+<td>a local folder of XML files</td>
+<td>nothing</td>
+</tr>
+<tr class="even">
+<td><code>ncbi_fetch_and_ingest(url, accession)</code></td>
+<td>NCBI’s public dbGaP mirror over HTTPS</td>
+<td>internet access, no credentials</td>
+</tr>
+<tr class="odd">
+<td><code>gcs_fetch_and_ingest(bucket_prefix, accession)</code></td>
+<td>a Google Cloud Storage bucket</td>
+<td>the <code>gsutil</code> command, authenticated</td>
+</tr>
+</tbody>
+</table>
+<p>The catalog itself is always a <strong>local</strong> SQLite file. A
+bucket is never queried in place: the GCS path lists the matching
+objects, copies them to a local staging directory
+(<code>study_staging_dir()</code>), and then ingests from there.</p>
+<p>By default these live in your per-user R data directory. The
+<code>HSGEN_APP_DATA</code> environment variable relocates them, and the
+chunk below uses it to point at a temporary folder so that knitting this
+vignette doesn’t create anything in your real catalog location.</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a>old_app_data <span class="ot">&lt;-</span> <span class="fu">Sys.getenv</span>(<span class="st">&quot;HSGEN_APP_DATA&quot;</span>, <span class="at">unset =</span> <span class="cn">NA</span>)</span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a><span class="fu">Sys.setenv</span>(<span class="at">HSGEN_APP_DATA =</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;hsgen_app_data&quot;</span>))</span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a></span>
+<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a><span class="fu">app_data_dir</span>()           <span class="co"># where the catalog and staging folders live</span></span>
+<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a><span class="co">#&gt; [1] &quot;/var/folders/_4/xhmmz8yn03b38y0gplhlf_400000gq/T//Rtmp3XhWau/hsgen_app_data&quot;</span></span>
+<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a><span class="fu">catalog_db_path</span>()</span>
+<span id="cb19-7"><a href="#cb19-7" tabindex="-1"></a><span class="co">#&gt; [1] &quot;/var/folders/_4/xhmmz8yn03b38y0gplhlf_400000gq/T//Rtmp3XhWau/hsgen_app_data/catalog.sqlite&quot;</span></span>
+<span id="cb19-8"><a href="#cb19-8" tabindex="-1"></a><span class="fu">study_staging_dir</span>(<span class="st">&quot;phs000280.v9.p3&quot;</span>)</span>
+<span id="cb19-9"><a href="#cb19-9" tabindex="-1"></a><span class="co">#&gt; [1] &quot;/var/folders/_4/xhmmz8yn03b38y0gplhlf_400000gq/T//Rtmp3XhWau/hsgen_app_data/studies/phs000280.v9.p3&quot;</span></span>
+<span id="cb19-10"><a href="#cb19-10" tabindex="-1"></a></span>
+<span id="cb19-11"><a href="#cb19-11" tabindex="-1"></a><span class="co"># Restore the previous setting</span></span>
+<span id="cb19-12"><a href="#cb19-12" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">is.na</span>(old_app_data)) <span class="fu">Sys.unsetenv</span>(<span class="st">&quot;HSGEN_APP_DATA&quot;</span>) <span class="cf">else</span> <span class="fu">Sys.setenv</span>(<span class="at">HSGEN_APP_DATA =</span> old_app_data)</span></code></pre></div>
+<p><code>gsutil_available()</code> tells you whether the GCS path can
+work in the current session. It is <code>FALSE</code> on a laptop
+without the Google Cloud SDK, and <code>TRUE</code> on Terra.</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a><span class="fu">gsutil_available</span>()</span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<p>The calls look like this (they aren’t run here, since they need data
+on disk or a bucket; the next vignette runs the local path on bundled
+files):</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a><span class="co"># Local folder</span></span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a><span class="fu">local_fetch_and_ingest</span>(<span class="st">&quot;~/dbgap_metadata/phs000280&quot;</span>, <span class="st">&quot;phs000280.v9.p3&quot;</span>)</span>
+<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a></span>
+<span id="cb21-4"><a href="#cb21-4" tabindex="-1"></a><span class="co"># GCS bucket: searches the consent-group subfolders under the prefix</span></span>
+<span id="cb21-5"><a href="#cb21-5" tabindex="-1"></a><span class="fu">gcs_list_files</span>(<span class="st">&quot;gs://my-workspace-bucket/dbgap&quot;</span>, <span class="st">&quot;phs000280&quot;</span>)   <span class="co"># preview matches</span></span>
+<span id="cb21-6"><a href="#cb21-6" tabindex="-1"></a><span class="fu">gcs_fetch_and_ingest</span>(<span class="st">&quot;gs://my-workspace-bucket/dbgap&quot;</span>, <span class="st">&quot;phs000280.v9.p3&quot;</span>)</span></code></pre></div>
+<p>If <code>gsutil</code> is missing or the account isn’t authenticated,
+the GCS functions stop with the underlying <code>gsutil</code> message
+rather than returning an empty result.</p>
+</div>
+<div id="stage-2-the-generated-scripts" class="section level2">
+<h2>Stage 2: the generated scripts</h2>
+<p>The generated extraction and cleaning Rmds make the same choice with
+a single <code>data_mode</code> param, and read and write through two
+small helpers in the <code>functions.R</code> file that
+<code>generate_scripts()</code> copies next to them:</p>
+<ul>
+<li><code>acquire_file(relpath, data_mode, root, workdir)</code> returns
+a local path to read.</li>
+<li><code>deliver_output(local_path, dest_root, subdir, data_mode)</code>
+puts a result where it belongs.</li>
+</ul>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><code>data_mode</code></th>
+<th><code>acquire_file()</code></th>
+<th><code>deliver_output()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>&quot;gsutil&quot;</code> (default)</td>
+<td><code>gsutil cp {root}/{relpath}</code> into the working
+directory</td>
+<td><code>gsutil cp</code> to <code>{output_root}/{subdir}/</code></td>
+</tr>
+<tr class="even">
+<td><code>&quot;local&quot;</code></td>
+<td>reads <code>{root}/{relpath}</code> in place (no copy)</td>
+<td><code>file.copy()</code> to
+<code>{output_root}/{subdir}/</code></td>
+</tr>
+</tbody>
+</table>
+<p>Both modes use the <strong>same relative path</strong>, the one that
+<code>dbgap_file_relpath()</code> computes from the project
+configuration. So a local directory only has to mirror the bucket’s
+layout, and the same generated script works in both places with no
+edits. If a file is missing or a copy fails, the helpers stop with an
+error instead of continuing with partial data.</p>
+<p>Here is the local mode end to end, using a throwaway directory that
+mimics a dbGaP bucket. (This stands in for real data. <code>hsgen</code>
+itself never reads these files.)</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a><span class="co"># Load the same helpers the generated scripts use</span></span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a>helpers <span class="ot">&lt;-</span> <span class="fu">new.env</span>()</span>
+<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a><span class="fu">source</span>(<span class="fu">system.file</span>(<span class="st">&quot;templates&quot;</span>, <span class="st">&quot;functions.R&quot;</span>, <span class="at">package =</span> <span class="st">&quot;hsgen&quot;</span>), <span class="at">local =</span> helpers)</span>
+<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">exists</span>(<span class="st">&quot;acquire_file&quot;</span>, <span class="at">envir =</span> helpers)) {</span>
+<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a>  <span class="fu">source</span>(<span class="st">&quot;../inst/templates/functions.R&quot;</span>, <span class="at">local =</span> helpers)</span>
+<span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a>}</span>
+<span id="cb22-7"><a href="#cb22-7" tabindex="-1"></a></span>
+<span id="cb22-8"><a href="#cb22-8" tabindex="-1"></a><span class="co"># A fake &quot;dbGaP root&quot; with one consent-group file at the configured relative path</span></span>
+<span id="cb22-9"><a href="#cb22-9" tabindex="-1"></a>dbgap_root <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;fake_dbgap&quot;</span>)</span>
+<span id="cb22-10"><a href="#cb22-10" tabindex="-1"></a>relpath <span class="ot">&lt;-</span> <span class="fu">dbgap_file_relpath</span>(config, <span class="st">&quot;pht012813.v2.p3&quot;</span>, <span class="st">&quot;DERIVE48&quot;</span>,</span>
+<span id="cb22-11"><a href="#cb22-11" tabindex="-1"></a>                              config<span class="sc">$</span>consent_groups[[<span class="dv">1</span>]])</span>
+<span id="cb22-12"><a href="#cb22-12" tabindex="-1"></a><span class="fu">dir.create</span>(<span class="fu">file.path</span>(dbgap_root, <span class="fu">dirname</span>(relpath)), <span class="at">recursive =</span> <span class="cn">TRUE</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb22-13"><a href="#cb22-13" tabindex="-1"></a><span class="fu">writeLines</span>(<span class="fu">c</span>(<span class="st">&quot;# dbGaP header comment&quot;</span>, <span class="st">&quot;SUBJECT_ID</span><span class="sc">\t</span><span class="st">VALUE&quot;</span>, <span class="st">&quot;1</span><span class="sc">\t</span><span class="st">10&quot;</span>, <span class="st">&quot;2</span><span class="sc">\t</span><span class="st">20&quot;</span>),</span>
+<span id="cb22-14"><a href="#cb22-14" tabindex="-1"></a>           <span class="fu">file.path</span>(dbgap_root, relpath))</span>
+<span id="cb22-15"><a href="#cb22-15" tabindex="-1"></a></span>
+<span id="cb22-16"><a href="#cb22-16" tabindex="-1"></a><span class="co"># Read it the way a generated script does</span></span>
+<span id="cb22-17"><a href="#cb22-17" tabindex="-1"></a>input_path <span class="ot">&lt;-</span> helpers<span class="sc">$</span><span class="fu">acquire_file</span>(relpath, <span class="at">data_mode =</span> <span class="st">&quot;local&quot;</span>, <span class="at">root =</span> dbgap_root)</span>
+<span id="cb22-18"><a href="#cb22-18" tabindex="-1"></a>helpers<span class="sc">$</span><span class="fu">read_dbgap_tsv</span>(input_path)</span>
+<span id="cb22-19"><a href="#cb22-19" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 × 2</span></span>
+<span id="cb22-20"><a href="#cb22-20" tabindex="-1"></a><span class="co">#&gt;   SUBJECT_ID VALUE</span></span>
+<span id="cb22-21"><a href="#cb22-21" tabindex="-1"></a><span class="co">#&gt;        &lt;dbl&gt; &lt;dbl&gt;</span></span>
+<span id="cb22-22"><a href="#cb22-22" tabindex="-1"></a><span class="co">#&gt; 1          1    10</span></span>
+<span id="cb22-23"><a href="#cb22-23" tabindex="-1"></a><span class="co">#&gt; 2          2    20</span></span></code></pre></div>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a><span class="co"># Deliver a result to &lt;output_root&gt;/transformed_data/</span></span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a>output_root <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;fake_outputs&quot;</span>)</span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a>result_file <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;ARIC_Exam1_example.csv&quot;</span>)</span>
+<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a><span class="fu">write.csv</span>(<span class="fu">data.frame</span>(<span class="at">x =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>), result_file, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb23-5"><a href="#cb23-5" tabindex="-1"></a></span>
+<span id="cb23-6"><a href="#cb23-6" tabindex="-1"></a>helpers<span class="sc">$</span><span class="fu">deliver_output</span>(result_file, output_root, <span class="st">&quot;transformed_data&quot;</span>, <span class="at">data_mode =</span> <span class="st">&quot;local&quot;</span>)</span>
+<span id="cb23-7"><a href="#cb23-7" tabindex="-1"></a><span class="fu">list.files</span>(output_root, <span class="at">recursive =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb23-8"><a href="#cb23-8" tabindex="-1"></a><span class="co">#&gt; [1] &quot;transformed_data/ARIC_Exam1_example.csv&quot;</span></span></code></pre></div>
+<p>A missing input is an error, not an empty result:</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a>helpers<span class="sc">$</span><span class="fu">acquire_file</span>(<span class="st">&quot;no/such/file.txt.gz&quot;</span>, <span class="at">data_mode =</span> <span class="st">&quot;local&quot;</span>, <span class="at">root =</span> dbgap_root)</span>
+<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a><span class="co">#&gt; Error:</span></span>
+<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a><span class="co">#&gt; ! Input file not found (data_mode = &#39;local&#39;): /var/folders/_4/xhmmz8yn03b38y0gplhlf_400000gq/T//Rtmp3XhWau/fake_dbgap/no/such/file.txt.gz</span></span></code></pre></div>
+<p>For a real Terra run, switch to the bucket by changing only the root
+and the mode, either in the project configuration (the roots) or at knit
+time (the mode):</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a>rmarkdown<span class="sc">::</span><span class="fu">render</span>(</span>
+<span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a>  <span class="st">&quot;generated_scripts/ARIC_Exam1_extraction.Rmd&quot;</span>,</span>
+<span id="cb25-3"><a href="#cb25-3" tabindex="-1"></a>  <span class="at">params =</span> <span class="fu">list</span>(</span>
+<span id="cb25-4"><a href="#cb25-4" tabindex="-1"></a>    <span class="at">data_mode  =</span> <span class="st">&quot;gsutil&quot;</span>,</span>
+<span id="cb25-5"><a href="#cb25-5" tabindex="-1"></a>    <span class="at">dbgap_root =</span> <span class="st">&quot;gs://my-workspace-bucket/dbgap&quot;</span>,</span>
+<span id="cb25-6"><a href="#cb25-6" tabindex="-1"></a>    <span class="at">output_root =</span> <span class="st">&quot;gs://my-workspace-bucket/harmonization/ARIC&quot;</span></span>
+<span id="cb25-7"><a href="#cb25-7" tabindex="-1"></a>  )</span>
+<span id="cb25-8"><a href="#cb25-8" tabindex="-1"></a>)</span></code></pre></div>
+<p><code>generate_synthetic_fixtures()</code> builds a small synthetic
+local directory in exactly this layout from a mapping file and the
+catalog, so the generated scripts can be tested end to end in
+<code>&quot;local&quot;</code> mode without touching real data or a bucket.</p>
+</div>
+<div id="future-work-other-cloud-environments" class="section level2">
+<h2>Future work: other cloud environments</h2>
+<p>Google Cloud (through <code>gsutil</code>) is currently the only
+supported cloud backend. That matches the target platform, Terra/AnVIL,
+but it is hard-wired in a few places:</p>
+<ul>
+<li><code>gcs_list_files()</code> and
+<code>gcs_fetch_and_ingest()</code> for metadata ingestion;</li>
+<li><code>acquire_file()</code> and <code>deliver_output()</code> in
+<code>functions.R</code>, which only know the <code>&quot;gsutil&quot;</code> and
+<code>&quot;local&quot;</code> modes;</li>
+<li>the default <code>data_mode = &quot;gsutil&quot;</code> baked into the
+generated params, and the Google-specific “Google workspace bucket” card
+on the app’s Ingest tab.</li>
+</ul>
+<p>Roots such as <code>dbgap_root</code> and <code>output_root</code>
+are plain strings. The <code>&quot;gsutil&quot;</code> mode passes them to
+<code>gsutil</code> as they are, so nothing checks or interprets the
+<code>gs://</code> scheme today.</p>
+<p>A planned task is to make storage pluggable so the same projects can
+run on other platforms (for example Amazon S3 for Seven Bridges or other
+AWS-based workspaces, Azure Blob Storage, or DNAnexus). Because every
+file already goes through <code>acquire_file()</code> and
+<code>deliver_output()</code> using a relative path, the extension
+should be contained:</p>
+<ol style="list-style-type: decimal">
+<li>Add new <code>data_mode</code> values for each backend, such as
+<code>&quot;s3&quot;</code> and <code>&quot;azure&quot;</code>, each using that platform’s
+command-line or R client.</li>
+<li>Add matching list/fetch functions for the metadata ingestion path,
+next to <code>gcs_fetch_and_ingest()</code>, feeding the same
+<code>ingest_study()</code>.</li>
+<li>Validate that each root’s URL scheme (<code>gs://</code>,
+<code>s3://</code>, and so on) matches the chosen mode, so a mismatch
+fails early with a clear message.</li>
+<li>Pull the backend-specific code behind one internal interface (list,
+copy in, copy out) so each backend is a single small file, tested the
+same way as <code>&quot;local&quot;</code> mode.</li>
+<li>Update the generated README, the app’s Project and Ingest tabs, and
+the specification to describe the new options.</li>
+</ol>
+<p>This is also recorded in <code>docs/SPEC.md</code> (section 9).</p>
+</div>
+</div>
+<div id="quick-start-generate-scripts-for-one-aric-exam" class="section level1">
+<h1>Quick start: generate scripts for one ARIC exam</h1>
+<p>With a configuration in hand, the other three inputs for ARIC are
+already in the package, so you can generate a complete set of scripts in
+a few lines. This is the scripted equivalent of the app’s
+<strong>Generate</strong> tab.</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a><span class="co"># Find a file shipped with the package (or in the source checkout)</span></span>
+<span id="cb26-2"><a href="#cb26-2" tabindex="-1"></a>hsgen_file <span class="ot">&lt;-</span> <span class="cf">function</span>(...) {</span>
+<span id="cb26-3"><a href="#cb26-3" tabindex="-1"></a>  p <span class="ot">&lt;-</span> <span class="fu">system.file</span>(..., <span class="at">package =</span> <span class="st">&quot;hsgen&quot;</span>)</span>
+<span id="cb26-4"><a href="#cb26-4" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">nzchar</span>(p)) p <span class="cf">else</span> <span class="fu">file.path</span>(<span class="st">&quot;../inst&quot;</span>, ...)</span>
+<span id="cb26-5"><a href="#cb26-5" tabindex="-1"></a>}</span>
+<span id="cb26-6"><a href="#cb26-6" tabindex="-1"></a></span>
+<span id="cb26-7"><a href="#cb26-7" tabindex="-1"></a>definition <span class="ot">&lt;-</span> <span class="fu">read_definition</span>(<span class="fu">hsgen_file</span>(<span class="st">&quot;harmonizations&quot;</span>, <span class="st">&quot;topmed_prediabetes_v1.7.yaml&quot;</span>))</span>
+<span id="cb26-8"><a href="#cb26-8" tabindex="-1"></a>rules      <span class="ot">&lt;-</span> <span class="fu">read_rules</span>(<span class="fu">hsgen_file</span>(<span class="st">&quot;examples&quot;</span>, <span class="st">&quot;ARIC&quot;</span>, <span class="st">&quot;rules.yaml&quot;</span>))</span>
+<span id="cb26-9"><a href="#cb26-9" tabindex="-1"></a>mapping    <span class="ot">&lt;-</span> <span class="fu">hsgen_file</span>(<span class="st">&quot;examples&quot;</span>, <span class="st">&quot;ARIC&quot;</span>, <span class="st">&quot;ARIC_Exam_4_dbGaP_variables_revised_AUG2026.csv&quot;</span>)</span>
+<span id="cb26-10"><a href="#cb26-10" tabindex="-1"></a></span>
+<span id="cb26-11"><a href="#cb26-11" tabindex="-1"></a>definition<span class="sc">$</span>harmonization<span class="sc">$</span>name</span>
+<span id="cb26-12"><a href="#cb26-12" tabindex="-1"></a><span class="co">#&gt; [1] &quot;TOPMed_Prediabetes&quot;</span></span>
+<span id="cb26-13"><a href="#cb26-13" tabindex="-1"></a><span class="fu">length</span>(definition<span class="sc">$</span>variables)         <span class="co"># target variables in the definition</span></span>
+<span id="cb26-14"><a href="#cb26-14" tabindex="-1"></a><span class="co">#&gt; [1] 41</span></span></code></pre></div>
+<p><code>generate_scripts()</code> takes the mapping file(s), the
+definition, the rules and the configuration, and writes everything into
+<code>out_dir</code>. It needs a <em>study-level</em> definition (see
+the vignette on the category library), and it validates the
+configuration before it starts. The exam number is read from each
+mapping file’s name.</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a>out_dir <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;generated_scripts&quot;</span>)</span>
+<span id="cb27-2"><a href="#cb27-2" tabindex="-1"></a></span>
+<span id="cb27-3"><a href="#cb27-3" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">generate_scripts</span>(</span>
+<span id="cb27-4"><a href="#cb27-4" tabindex="-1"></a>  <span class="at">mapping_paths =</span> mapping,</span>
+<span id="cb27-5"><a href="#cb27-5" tabindex="-1"></a>  <span class="at">definition    =</span> definition,</span>
+<span id="cb27-6"><a href="#cb27-6" tabindex="-1"></a>  <span class="at">rules         =</span> rules,</span>
+<span id="cb27-7"><a href="#cb27-7" tabindex="-1"></a>  <span class="at">config        =</span> config,       <span class="co"># the ARIC configuration read earlier</span></span>
+<span id="cb27-8"><a href="#cb27-8" tabindex="-1"></a>  <span class="at">out_dir       =</span> out_dir,</span>
+<span id="cb27-9"><a href="#cb27-9" tabindex="-1"></a>  <span class="at">exams         =</span> <span class="dv">4</span></span>
+<span id="cb27-10"><a href="#cb27-10" tabindex="-1"></a>)</span>
+<span id="cb27-11"><a href="#cb27-11" tabindex="-1"></a></span>
+<span id="cb27-12"><a href="#cb27-12" tabindex="-1"></a><span class="fu">basename</span>(result<span class="sc">$</span>files)</span>
+<span id="cb27-13"><a href="#cb27-13" tabindex="-1"></a><span class="co">#&gt; [1] &quot;functions.R&quot;                                     </span></span>
+<span id="cb27-14"><a href="#cb27-14" tabindex="-1"></a><span class="co">#&gt; [2] &quot;ARIC_Exam4_extraction.Rmd&quot;                       </span></span>
+<span id="cb27-15"><a href="#cb27-15" tabindex="-1"></a><span class="co">#&gt; [3] &quot;ARIC_Exam4_cleaning.Rmd&quot;                         </span></span>
+<span id="cb27-16"><a href="#cb27-16" tabindex="-1"></a><span class="co">#&gt; [4] &quot;ARIC_Exam4_raw_datadictionary_AMB_AUG2026.csv&quot;   </span></span>
+<span id="cb27-17"><a href="#cb27-17" tabindex="-1"></a><span class="co">#&gt; [5] &quot;ARIC_Exam4_output_datadictionary_AMB_AUG2026.csv&quot;</span></span>
+<span id="cb27-18"><a href="#cb27-18" tabindex="-1"></a><span class="co">#&gt; [6] &quot;README.md&quot;</span></span></code></pre></div>
+<p>For each exam you get an extraction Rmd, a cleaning Rmd and two data
+dictionaries. The shared <code>functions.R</code> (the helpers from the
+previous section) and a <code>README.md</code> with the run order are
+written once.</p>
+<div id="findings" class="section level3">
+<h3>Findings</h3>
+<p>Generation never hides a problem. Anything it could not fully resolve
+comes back as a <em>finding</em>, a data frame with a severity, the
+check that raised it, and a message, rather than being dropped
+silently.</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" tabindex="-1"></a><span class="fu">summarize_findings</span>(result<span class="sc">$</span>findings)</span>
+<span id="cb28-2"><a href="#cb28-2" tabindex="-1"></a><span class="co">#&gt;   error warning    info </span></span>
+<span id="cb28-3"><a href="#cb28-3" tabindex="-1"></a><span class="co">#&gt;       0       3       1</span></span>
+<span id="cb28-4"><a href="#cb28-4" tabindex="-1"></a>result<span class="sc">$</span>findings[, <span class="fu">c</span>(<span class="st">&quot;severity&quot;</span>, <span class="st">&quot;check_id&quot;</span>, <span class="st">&quot;column&quot;</span>)]</span>
+<span id="cb28-5"><a href="#cb28-5" tabindex="-1"></a><span class="co">#&gt;   severity               check_id                            column</span></span>
+<span id="cb28-6"><a href="#cb28-6" tabindex="-1"></a><span class="co">#&gt; 1     info      parse_no_category                              &lt;NA&gt;</span></span>
+<span id="cb28-7"><a href="#cb28-7" tabindex="-1"></a><span class="co">#&gt; 2  warning helper_name_unresolved                     variable_name</span></span>
+<span id="cb28-8"><a href="#cb28-8" tabindex="-1"></a><span class="co">#&gt; 3  warning helper_name_unresolved                     variable_name</span></span>
+<span id="cb28-9"><a href="#cb28-9" tabindex="-1"></a><span class="co">#&gt; 4  warning     rule_input_unknown Prior_exam_diabetes_diagnosis_gly</span></span></code></pre></div>
+<p>Here the warnings point at helper columns whose target names could
+not be inferred (they keep their dbGaP variable names), and at one rule
+whose inputs belong to a later derivation step. Generation still
+completes. Read the warnings before you run the scripts, and decide
+whether each one needs a fix in the mapping or the rules.</p>
+</div>
+<div id="what-the-generated-cleaning-script-looks-like" class="section level3">
+<h3>What the generated cleaning script looks like</h3>
+<p>Every configuration value ends up in the <code>params</code> block,
+so the script can be re-run with different settings without regenerating
+it. The output location below is the placeholder bucket from the
+configuration read earlier in this vignette.</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" tabindex="-1"></a>cleaning <span class="ot">&lt;-</span> <span class="fu">readLines</span>(<span class="fu">file.path</span>(out_dir, <span class="st">&quot;ARIC_Exam4_cleaning.Rmd&quot;</span>))</span>
+<span id="cb29-2"><a href="#cb29-2" tabindex="-1"></a><span class="fu">cat</span>(cleaning[<span class="dv">1</span><span class="sc">:</span><span class="dv">16</span>], <span class="at">sep =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb29-3"><a href="#cb29-3" tabindex="-1"></a><span class="co">#&gt; ---</span></span>
+<span id="cb29-4"><a href="#cb29-4" tabindex="-1"></a><span class="co">#&gt; title: &quot;ARIC Exam 4 data cleaning - TOPMed_Prediabetes v1.7 (generated)&quot;</span></span>
+<span id="cb29-5"><a href="#cb29-5" tabindex="-1"></a><span class="co">#&gt; output: html_document</span></span>
+<span id="cb29-6"><a href="#cb29-6" tabindex="-1"></a><span class="co">#&gt; params:</span></span>
+<span id="cb29-7"><a href="#cb29-7" tabindex="-1"></a><span class="co">#&gt;   exam: &#39;4&#39;</span></span>
+<span id="cb29-8"><a href="#cb29-8" tabindex="-1"></a><span class="co">#&gt;   cohort: ARIC</span></span>
+<span id="cb29-9"><a href="#cb29-9" tabindex="-1"></a><span class="co">#&gt;   phase: N/A</span></span>
+<span id="cb29-10"><a href="#cb29-10" tabindex="-1"></a><span class="co">#&gt;   analyst: AMB</span></span>
+<span id="cb29-11"><a href="#cb29-11" tabindex="-1"></a><span class="co">#&gt;   date_string: AUG2026</span></span>
+<span id="cb29-12"><a href="#cb29-12" tabindex="-1"></a><span class="co">#&gt;   data_mode: gsutil</span></span>
+<span id="cb29-13"><a href="#cb29-13" tabindex="-1"></a><span class="co">#&gt;   output_root: gs://my-workspace-bucket/harmonization/ARIC</span></span>
+<span id="cb29-14"><a href="#cb29-14" tabindex="-1"></a><span class="co">#&gt;   workdir: &#39;.&#39;</span></span>
+<span id="cb29-15"><a href="#cb29-15" tabindex="-1"></a><span class="co">#&gt;   functions_path: functions.R</span></span>
+<span id="cb29-16"><a href="#cb29-16" tabindex="-1"></a><span class="co">#&gt;   attendance_mode: keep_all</span></span>
+<span id="cb29-17"><a href="#cb29-17" tabindex="-1"></a><span class="co">#&gt;   raw_dd_file: ARIC_Exam4_raw_datadictionary_AMB_AUG2026.csv</span></span>
+<span id="cb29-18"><a href="#cb29-18" tabindex="-1"></a><span class="co">#&gt;   output_dd_file: ARIC_Exam4_output_datadictionary_AMB_AUG2026.csv</span></span></code></pre></div>
+<p>The README that came with the scripts spells out the run order:</p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" tabindex="-1"></a>readme <span class="ot">&lt;-</span> <span class="fu">readLines</span>(<span class="fu">file.path</span>(out_dir, <span class="st">&quot;README.md&quot;</span>))</span>
+<span id="cb30-2"><a href="#cb30-2" tabindex="-1"></a>start <span class="ot">&lt;-</span> <span class="fu">grep</span>(<span class="st">&quot;^## Run order&quot;</span>, readme)</span>
+<span id="cb30-3"><a href="#cb30-3" tabindex="-1"></a><span class="fu">cat</span>(readme[start<span class="sc">:</span>(start <span class="sc">+</span> <span class="dv">3</span>)], <span class="at">sep =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb30-4"><a href="#cb30-4" tabindex="-1"></a><span class="co">#&gt; ## Run order</span></span>
+<span id="cb30-5"><a href="#cb30-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb30-6"><a href="#cb30-6" tabindex="-1"></a><span class="co">#&gt; For each exam, knit the **extraction** Rmd first, then the **cleaning** Rmd</span></span>
+<span id="cb30-7"><a href="#cb30-7" tabindex="-1"></a><span class="co">#&gt; (the cleaning script reads the extraction script&#39;s `raw_data/` outputs).</span></span></code></pre></div>
+<p>If you have a catalog (see the next vignette), pass an open
+connection and the raw data dictionary is enriched with each variable’s
+type and units from the catalog:</p>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" tabindex="-1"></a>con <span class="ot">&lt;-</span> <span class="fu">open_catalog_db</span>()</span>
+<span id="cb31-2"><a href="#cb31-2" tabindex="-1"></a><span class="fu">generate_scripts</span>(mapping, definition, rules, config, out_dir, <span class="at">exams =</span> <span class="dv">4</span>, <span class="at">con =</span> con)</span>
+<span id="cb31-3"><a href="#cb31-3" tabindex="-1"></a>DBI<span class="sc">::</span><span class="fu">dbDisconnect</span>(con)</span></code></pre></div>
+</div>
+<div id="running-the-generated-scripts" class="section level3">
+<h3>Running the generated scripts</h3>
+<p>The scripts are run outside <code>hsgen</code>, normally on Terra.
+Copy the output folder into the workspace (keeping
+<code>functions.R</code> next to the Rmds) and, for each exam, knit the
+extraction script first and then the cleaning script. In a notebook:</p>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" tabindex="-1"></a>rmarkdown<span class="sc">::</span><span class="fu">render</span>(<span class="st">&quot;ARIC_Exam4_extraction.Rmd&quot;</span>)   <span class="co"># reads dbGaP files, writes raw_data/</span></span>
+<span id="cb32-2"><a href="#cb32-2" tabindex="-1"></a>rmarkdown<span class="sc">::</span><span class="fu">render</span>(<span class="st">&quot;ARIC_Exam4_cleaning.Rmd&quot;</span>)     <span class="co"># reads raw_data/, writes transformed_data/</span></span></code></pre></div>
+<p>To test the scripts without Terra, use
+<code>data_mode = &quot;local&quot;</code> with a local directory laid out like
+the bucket (see the previous section), and
+<code>generate_synthetic_fixtures()</code> to build one with synthetic
+values.</p>
+</div>
+</div>
+<div id="using-the-shiny-app" class="section level1">
+<h1>Using the Shiny app</h1>
+<p>Everything above is also available interactively. The app shares its
+state across the tabs: what you ingest, load and edit in one tab is what
+the next one works with.</p>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" tabindex="-1"></a>hsgen<span class="sc">::</span><span class="fu">run_app</span>()</span>
+<span id="cb33-2"><a href="#cb33-2" tabindex="-1"></a></span>
+<span id="cb33-3"><a href="#cb33-3" tabindex="-1"></a><span class="co"># or, from a source checkout (loads the package from &quot;.&quot; if it isn&#39;t installed)</span></span>
+<span id="cb33-4"><a href="#cb33-4" tabindex="-1"></a>shiny<span class="sc">::</span><span class="fu">runApp</span>()</span></code></pre></div>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Tab</th>
+<th>What you do there</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>1. Study ingestion</strong></td>
+<td>Fetch the dbGaP metadata from a local folder, NCBI or a GCS bucket,
+and build the catalog</td>
+</tr>
+<tr class="even">
+<td><strong>2. Project setup</strong></td>
+<td>Fill in the project configuration (the form behind
+<code>assemble_project_config()</code>)</td>
+</tr>
+<tr class="odd">
+<td><strong>3. Target editor</strong></td>
+<td>Load, edit and save the harmonization definition, with a variable
+search panel</td>
+</tr>
+<tr class="even">
+<td><strong>4. Mapping upload</strong></td>
+<td>Upload the per-exam mapping CSVs and see the validation
+findings</td>
+</tr>
+<tr class="odd">
+<td><strong>5. Gap filler</strong></td>
+<td>Pick unmapped target variables and fill them from the catalog</td>
+</tr>
+<tr class="even">
+<td><strong>6. Mapping review</strong></td>
+<td>Review the mappings against the catalog and the definition</td>
+</tr>
+<tr class="odd">
+<td><strong>7. Rule editor</strong></td>
+<td>Add and preview cleaning rules</td>
+</tr>
+<tr class="even">
+<td><strong>8. Generate</strong></td>
+<td>Write the scripts into a folder you choose</td>
+</tr>
+<tr class="odd">
+<td><strong>9. Coverage report</strong></td>
+<td>See which target variables are covered for each exam</td>
+</tr>
+</tbody>
+</table>
+<p>The <strong>Generate</strong> button stays disabled while any mapping
+validation error remains, and tells you why. The app is metadata-only,
+so it never opens a phenotype data file.</p>
+</div>
+<div id="where-to-go-next" class="section level1">
+<h1>Where to go next</h1>
+<p>The remaining vignettes take one function family each. They all work
+offline on the bundled ARIC metadata, and each ends with a note on
+pointing the same code at your own files or bucket.</p>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Vignette</th>
+<th>You will learn how to</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>1. Ingesting dbGaP metadata and building the
+catalog</strong></td>
+<td>parse the XML files and fill the local catalog from a folder, NCBI
+or GCS</td>
+</tr>
+<tr class="even">
+<td><strong>2. Searching variables and inspecting detail</strong></td>
+<td>search the catalog and read a variable’s codings and statistics</td>
+</tr>
+<tr class="odd">
+<td><strong>3. Harmonization definitions</strong></td>
+<td>read, validate, edit and write definitions, and convert to and from
+CSV</td>
+</tr>
+<tr class="even">
+<td><strong>4. The category library and study definitions</strong></td>
+<td>compose category definitions into a study definition</td>
+</tr>
+<tr class="odd">
+<td><strong>5. Mapping, gap filling and cleaning rules</strong></td>
+<td>parse, template and validate mapping files, find and fill gaps,
+check coverage, and write and compile the cleaning rules</td>
+</tr>
+<tr class="even">
+<td><strong>6. Generating the Rmd scripts</strong></td>
+<td>build the extraction and cleaning scripts, data dictionaries and
+fixtures behind <code>generate_scripts()</code></td>
+</tr>
+<tr class="odd">
+<td><strong>7. Sharing mapping decisions through a git
+registry</strong></td>
+<td>record mapping decisions once, review them as pull requests, and
+reuse them across projects with <code>register_decision()</code> and
+<code>get_decision()</code></td>
+</tr>
+</tbody>
+</table>
+<p>Vignette 6 is still being written. The walkthroughs in the
+repository’s <code>docs/</code> folder
+(<code>MILESTONE_1_INGESTION.md</code> through
+<code>MILESTONE_5_GENERATION.md</code>, and
+<code>MILESTONE_13_PICSURE.md</code> for the PIC-SURE source) cover the
+same ground in more detail, and <code>docs/SPEC.md</code> is the
+authoritative specification.</p>
+</div>
+<div id="session-information" class="section level1">
+<h1>Session information</h1>
+<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span>
+<span id="cb34-2"><a href="#cb34-2" tabindex="-1"></a><span class="co">#&gt; R version 4.6.0 (2026-04-24)</span></span>
+<span id="cb34-3"><a href="#cb34-3" tabindex="-1"></a><span class="co">#&gt; Platform: aarch64-apple-darwin23</span></span>
+<span id="cb34-4"><a href="#cb34-4" tabindex="-1"></a><span class="co">#&gt; Running under: macOS Tahoe 26.7.3</span></span>
+<span id="cb34-5"><a href="#cb34-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb34-6"><a href="#cb34-6" tabindex="-1"></a><span class="co">#&gt; Matrix products: default</span></span>
+<span id="cb34-7"><a href="#cb34-7" tabindex="-1"></a><span class="co">#&gt; BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib </span></span>
+<span id="cb34-8"><a href="#cb34-8" tabindex="-1"></a><span class="co">#&gt; LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1</span></span>
+<span id="cb34-9"><a href="#cb34-9" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb34-10"><a href="#cb34-10" tabindex="-1"></a><span class="co">#&gt; locale:</span></span>
+<span id="cb34-11"><a href="#cb34-11" tabindex="-1"></a><span class="co">#&gt; [1] en_US/en_US/en_US/C/en_US/en_US</span></span>
+<span id="cb34-12"><a href="#cb34-12" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb34-13"><a href="#cb34-13" tabindex="-1"></a><span class="co">#&gt; time zone: America/New_York</span></span>
+<span id="cb34-14"><a href="#cb34-14" tabindex="-1"></a><span class="co">#&gt; tzcode source: internal</span></span>
+<span id="cb34-15"><a href="#cb34-15" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb34-16"><a href="#cb34-16" tabindex="-1"></a><span class="co">#&gt; attached base packages:</span></span>
+<span id="cb34-17"><a href="#cb34-17" tabindex="-1"></a><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
+<span id="cb34-18"><a href="#cb34-18" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb34-19"><a href="#cb34-19" tabindex="-1"></a><span class="co">#&gt; other attached packages:</span></span>
+<span id="cb34-20"><a href="#cb34-20" tabindex="-1"></a><span class="co">#&gt; [1] hsgen_0.1.0    testthat_3.3.2</span></span>
+<span id="cb34-21"><a href="#cb34-21" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb34-22"><a href="#cb34-22" tabindex="-1"></a><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
+<span id="cb34-23"><a href="#cb34-23" tabindex="-1"></a><span class="co">#&gt;  [1] sass_0.4.10       generics_0.1.4    xml2_1.6.0        RSQLite_3.53.3   </span></span>
+<span id="cb34-24"><a href="#cb34-24" tabindex="-1"></a><span class="co">#&gt;  [5] stringi_1.8.7     hms_1.1.4         digest_0.6.39     magrittr_2.0.5   </span></span>
+<span id="cb34-25"><a href="#cb34-25" tabindex="-1"></a><span class="co">#&gt;  [9] evaluate_1.0.5    pkgload_1.5.3     fastmap_1.2.0     blob_1.3.0       </span></span>
+<span id="cb34-26"><a href="#cb34-26" tabindex="-1"></a><span class="co">#&gt; [13] rprojroot_2.1.1   jsonlite_2.0.0    zip_3.0.0         pkgbuild_1.4.8   </span></span>
+<span id="cb34-27"><a href="#cb34-27" tabindex="-1"></a><span class="co">#&gt; [17] whisker_0.4.1     brio_1.1.5        DBI_1.3.0         promises_1.5.0   </span></span>
+<span id="cb34-28"><a href="#cb34-28" tabindex="-1"></a><span class="co">#&gt; [21] purrr_1.2.2       jquerylib_0.1.4   cli_3.6.6         shiny_1.14.0     </span></span>
+<span id="cb34-29"><a href="#cb34-29" tabindex="-1"></a><span class="co">#&gt; [25] crayon_1.5.3      rlang_1.2.0       bit64_4.8.2       withr_3.0.2      </span></span>
+<span id="cb34-30"><a href="#cb34-30" tabindex="-1"></a><span class="co">#&gt; [29] cachem_1.1.0      yaml_2.3.12       otel_0.2.0        parallel_4.6.0   </span></span>
+<span id="cb34-31"><a href="#cb34-31" tabindex="-1"></a><span class="co">#&gt; [33] tools_4.6.0       tzdb_0.5.0        memoise_2.0.1     dplyr_1.2.1      </span></span>
+<span id="cb34-32"><a href="#cb34-32" tabindex="-1"></a><span class="co">#&gt; [37] DT_0.34.0         httpuv_1.6.17     vctrs_0.7.3       R6_2.6.1         </span></span>
+<span id="cb34-33"><a href="#cb34-33" tabindex="-1"></a><span class="co">#&gt; [41] mime_0.13         lifecycle_1.0.5   stringr_1.6.0     htmlwidgets_1.6.4</span></span>
+<span id="cb34-34"><a href="#cb34-34" tabindex="-1"></a><span class="co">#&gt; [45] bit_4.6.0         vroom_1.7.1       pkgconfig_2.0.3   desc_1.4.3       </span></span>
+<span id="cb34-35"><a href="#cb34-35" tabindex="-1"></a><span class="co">#&gt; [49] pillar_1.11.1     bslib_0.11.0      later_1.4.8       glue_1.8.1       </span></span>
+<span id="cb34-36"><a href="#cb34-36" tabindex="-1"></a><span class="co">#&gt; [53] Rcpp_1.1.1-1.1    xfun_0.58         tibble_3.3.1      tidyselect_1.2.1 </span></span>
+<span id="cb34-37"><a href="#cb34-37" tabindex="-1"></a><span class="co">#&gt; [57] knitr_1.51        xtable_1.8-8      htmltools_0.5.9   rmarkdown_2.31   </span></span>
+<span id="cb34-38"><a href="#cb34-38" tabindex="-1"></a><span class="co">#&gt; [61] readr_2.2.0       compiler_4.6.0</span></span></code></pre></div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

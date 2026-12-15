@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>3. Harmonization definitions</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">3. Harmonization definitions</h1>
+<h3 class="subtitle">The target format: reading, validating, building,
+and converting to and from CSV</h3>
+
+
+<div id="TOC">
+<ul>
+<li><a href="#the-shape-of-a-definition" id="toc-the-shape-of-a-definition">The shape of a definition</a>
+<ul>
+<li><a href="#the-header" id="toc-the-header">The header</a></li>
+<li><a href="#the-variables" id="toc-the-variables">The
+variables</a></li>
+<li><a href="#derivations-tags-and-blanking-rules" id="toc-derivations-tags-and-blanking-rules">Derivations, tags and
+blanking rules</a></li>
+</ul></li>
+<li><a href="#validating" id="toc-validating">Validating</a></li>
+<li><a href="#building-a-definition-by-hand" id="toc-building-a-definition-by-hand">Building a definition by hand</a>
+<ul>
+<li><a href="#adding-replacing-moving-and-removing-variables" id="toc-adding-replacing-moving-and-removing-variables">Adding,
+replacing, moving and removing variables</a></li>
+<li><a href="#writing-codings-as-text" id="toc-writing-codings-as-text">Writing codings as text</a></li>
+<li><a href="#file-names" id="toc-file-names">File names</a></li>
+</ul></li>
+<li><a href="#starting-a-variable-from-the-catalog" id="toc-starting-a-variable-from-the-catalog">Starting a variable from
+the catalog</a></li>
+<li><a href="#writing-and-reading-yaml" id="toc-writing-and-reading-yaml">Writing and reading YAML</a></li>
+<li><a href="#converting-to-and-from-csv" id="toc-converting-to-and-from-csv">Converting to and from CSV</a>
+<ul>
+<li><a href="#import" id="toc-import">Import</a></li>
+<li><a href="#export" id="toc-export">Export</a></li>
+<li><a href="#a-full-round-trip" id="toc-a-full-round-trip">A full round
+trip</a></li>
+</ul></li>
+<li><a href="#summary" id="toc-summary">Summary</a></li>
+<li><a href="#session-information" id="toc-session-information">Session
+information</a></li>
+</ul>
+</div>
+
+<p>Vignettes 1 and 2 were about the <em>source</em> side of a
+harmonization: the variables a study has. This one is about the
+<em>target</em> side: the variables you are mapping to, and what each of
+them must look like. In <code>hsgen</code> that target is a
+<strong>harmonization definition</strong>.</p>
+<p>A definition describes target variable names, types, codings and
+derivation rules. It holds no data. The same definition can be reused
+across cohorts, and it is what the generated cleaning script is built
+around.</p>
+<div id="the-shape-of-a-definition" class="section level1">
+<h1>The shape of a definition</h1>
+<p>A definition is a plain nested R list with three parts. On disk it is
+a YAML file.</p>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>harmonization</code></td>
+<td>the header: name, version, date, contacts, how files are named, how
+missing values are coded</td>
+</tr>
+<tr class="even">
+<td><code>variables</code></td>
+<td>the ordered list of target variables. <strong>The order is the
+column order of the output file</strong></td>
+</tr>
+<tr class="odd">
+<td><code>blanking_rules</code></td>
+<td>optional rules that set groups of variables to missing under some
+condition</td>
+</tr>
+</tbody>
+</table>
+<p>The package ships a real one: the 41-variable TOPMed Prediabetes v1.7
+definition, used throughout this series.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>hsgen_file <span class="ot">&lt;-</span> <span class="cf">function</span>(...) {</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>  p <span class="ot">&lt;-</span> <span class="fu">system.file</span>(..., <span class="at">package =</span> <span class="st">&quot;hsgen&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">nzchar</span>(p)) p <span class="cf">else</span> <span class="fu">file.path</span>(<span class="st">&quot;../inst&quot;</span>, ...)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>}</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>def <span class="ot">&lt;-</span> <span class="fu">read_definition</span>(<span class="fu">hsgen_file</span>(<span class="st">&quot;harmonizations&quot;</span>, <span class="st">&quot;topmed_prediabetes_v1.7.yaml&quot;</span>))</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="fu">length</span>(def<span class="sc">$</span>variables)</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co">#&gt; [1] 41</span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="fu">str</span>(def<span class="sc">$</span>harmonization)</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="co">#&gt; List of 8</span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a><span class="co">#&gt;  $ name               : chr &quot;TOPMed_Prediabetes&quot;</span></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a><span class="co">#&gt;  $ version            : chr &quot;1.7&quot;</span></span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a><span class="co">#&gt;  $ date               : chr &quot;2026-08-19&quot;</span></span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a><span class="co">#&gt;  $ contacts           : chr &quot;amanning@broadinstitute.org&quot;</span></span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a><span class="co">#&gt;  $ label              : chr &quot;Prediabetes&quot;</span></span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a><span class="co">#&gt;  $ output_file_pattern: chr &quot;{COHORT}_{PHASE}_{EXAM}_{ANALYST}_{DATE}_{LABEL}&quot;</span></span>
+<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a><span class="co">#&gt;  $ visit_placeholder  : chr &quot;_EX&quot;</span></span>
+<span id="cb1-19"><a href="#cb1-19" tabindex="-1"></a><span class="co">#&gt;  $ missing_codes      :List of 2</span></span>
+<span id="cb1-20"><a href="#cb1-20" tabindex="-1"></a><span class="co">#&gt;   ..$ categorical: chr &quot;-9&quot;</span></span>
+<span id="cb1-21"><a href="#cb1-21" tabindex="-1"></a><span class="co">#&gt;   ..$ continuous : logi NA</span></span></code></pre></div>
+<p><code>read_definition()</code> checks the file as it reads it, so a
+malformed definition fails immediately and tells you why (see
+“Validating” below).</p>
+<div id="the-header" class="section level2">
+<h2>The header</h2>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>name</code>, <code>version</code></td>
+<td>the identity of this harmonization (both required)</td>
+</tr>
+<tr class="even">
+<td><code>date</code>, <code>contacts</code>, <code>label</code></td>
+<td>bookkeeping, and a short label used in output file names</td>
+</tr>
+<tr class="odd">
+<td><code>output_file_pattern</code></td>
+<td>how the cleaned file is named, built from the project
+configuration</td>
+</tr>
+<tr class="even">
+<td><code>visit_placeholder</code></td>
+<td>the text in a variable name that stands for the exam (here
+<code>_EX</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>missing_codes</code></td>
+<td>the value that means “missing” for each kind of variable</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>visit_placeholder</code> is how one definition covers every
+exam. A variable such as <code>Attended_exam_EX</code> is the pattern,
+and for exam 4 it becomes <code>Attended_exam_E4</code>.</p>
+</div>
+<div id="the-variables" class="section level2">
+<h2>The variables</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>nm <span class="ot">&lt;-</span> <span class="fu">vapply</span>(def<span class="sc">$</span>variables, <span class="st">`</span><span class="at">[[</span><span class="st">`</span>, <span class="fu">character</span>(<span class="dv">1</span>), <span class="st">&quot;name&quot;</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">head</span>(nm, <span class="dv">12</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co">#&gt;  [1] &quot;Cohort&quot;                     &quot;Cohort_Phase&quot;              </span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt;  [3] &quot;Study_Site&quot;                 &quot;dbGaP_Subject_ID&quot;          </span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt;  [5] &quot;Subject_ID&quot;                 &quot;Cohort_ID&quot;                 </span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt;  [7] &quot;Attended_exam_EX&quot;           &quot;T2D_self_report_EX&quot;        </span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt;  [9] &quot;T2D_physician_diagnosis_EX&quot; &quot;T2D_treatment_EX&quot;          </span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt; [11] &quot;Reported_T2D_EX&quot;            &quot;CAD_EX&quot;</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="fu">table</span>(<span class="at">type =</span> <span class="fu">vapply</span>(def<span class="sc">$</span>variables, <span class="st">`</span><span class="at">[[</span><span class="st">`</span>, <span class="fu">character</span>(<span class="dv">1</span>), <span class="st">&quot;type&quot;</span>))</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#&gt; type</span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt; categorical   character  continuous      string </span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co">#&gt;          21           2          17           1</span></span></code></pre></div>
+<p>Variables that repeat per exam have <code>exam_specific: yes</code>.
+The others, such as the participant identifiers, appear once:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">table</span>(<span class="at">exam_specific =</span> <span class="fu">vapply</span>(def<span class="sc">$</span>variables, <span class="cf">function</span>(v) <span class="fu">isTRUE</span>(v<span class="sc">$</span>exam_specific), <span class="fu">logical</span>(<span class="dv">1</span>)))</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co">#&gt; exam_specific</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt; FALSE  TRUE </span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt;     9    32</span></span></code></pre></div>
+<p>Each variable is a list. Most have these fields:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">str</span>(def<span class="sc">$</span>variables[[<span class="dv">8</span>]])</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co">#&gt; List of 8</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt;  $ name              : chr &quot;T2D_self_report_EX&quot;</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt;  $ exam_specific     : logi TRUE</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt;  $ type              : chr &quot;categorical&quot;</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt;  $ description       : chr &quot;Self-reported T2D at exam&quot;</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt;  $ coding            :List of 2</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt;   ..$ 0: chr &quot;No T2D&quot;</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt;   ..$ 1: chr &quot;T2D&quot;</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt;  $ missing_convention: chr &quot;-9 = Missing&quot;</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt;  $ conditional_rules : chr &quot;Set to NA if T1D_EX=1, SDM_EX=1, AGE_lt_25_EX=1, or PRG_EX=1&quot;</span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt;  $ tags              : chr &quot;t2d_glycemic&quot;</span></span></code></pre></div>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>name</code>, <code>type</code></td>
+<td>required. The type must come from the vocabulary below</td>
+</tr>
+<tr class="even">
+<td><code>exam_specific</code></td>
+<td>whether the name carries the exam placeholder</td>
+</tr>
+<tr class="odd">
+<td><code>description</code>, <code>units</code></td>
+<td>documentation, carried into the data dictionary</td>
+</tr>
+<tr class="even">
+<td><code>coding</code></td>
+<td>for a coded variable, a map of code to label (or free text where
+there is no fixed coding)</td>
+</tr>
+<tr class="odd">
+<td><code>missing_convention</code>, <code>conditional_rules</code></td>
+<td>free-text notes on missing values and on when the variable is
+blanked</td>
+</tr>
+<tr class="even">
+<td><code>tags</code></td>
+<td>labels used to group variables, for example in blanking rules</td>
+</tr>
+<tr class="odd">
+<td><code>derivation</code></td>
+<td>a structured rule for computing the variable (see below)</td>
+</tr>
+<tr class="even">
+<td><code>category</code></td>
+<td>the category the variable belongs to (Vignette 4)</td>
+</tr>
+</tbody>
+</table>
+<p>The allowed variable types are a fixed list:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>DEFINITION_VARIABLE_TYPES</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;categorical&quot; &quot;continuous&quot;  &quot;character&quot;   &quot;string&quot;</span></span></code></pre></div>
+</div>
+<div id="derivations-tags-and-blanking-rules" class="section level2">
+<h2>Derivations, tags and blanking rules</h2>
+<p>Three fields turn a description into something the generator can act
+on.</p>
+<p>A <strong>derivation</strong> names one of the rule types in the
+cleaning rule library (Vignette 5) and gives its parameters. This one
+keeps fasting glucose only when the participant fasted:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>fg <span class="ot">&lt;-</span> def<span class="sc">$</span>variables[[<span class="fu">which</span>(nm <span class="sc">==</span> <span class="st">&quot;FG_EX&quot;</span>)]]</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>fg<span class="sc">$</span>derivation</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt; $rule</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;conditional_value&quot;</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt; $value_from</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt; [1] &quot;GLU_EX&quot;</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt; $conditions</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Fast_EX == 1&quot;</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co">#&gt; $`else`</span></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co">#&gt; [1] &quot;NA&quot;</span></span></code></pre></div>
+<p>The rule types a definition may use are a fixed list too:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>DEFINITION_RULE_TYPES</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="co">#&gt;  [1] &quot;map_values&quot;               &quot;recode_sex&quot;              </span></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">#&gt;  [3] &quot;unit_convert&quot;             &quot;any_of&quot;                  </span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt;  [5] &quot;case_when_generic&quot;        &quot;flag_with_exclusion_list&quot;</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt;  [7] &quot;conditional_value&quot;        &quot;threshold_flag&quot;          </span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt;  [9] &quot;prior_exam_composite&quot;     &quot;constant&quot;                </span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt; [11] &quot;not_available_fill&quot;</span></span></code></pre></div>
+<p><strong>Tags</strong> group variables. These four share one tag
+because they are all about type 2 diabetes status:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>tagged <span class="ot">&lt;-</span> <span class="fu">Filter</span>(<span class="cf">function</span>(v) <span class="sc">!</span><span class="fu">is.null</span>(v<span class="sc">$</span>tags), def<span class="sc">$</span>variables)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">variable =</span> <span class="fu">vapply</span>(tagged, <span class="st">`</span><span class="at">[[</span><span class="st">`</span>, <span class="st">&quot;&quot;</span>, <span class="st">&quot;name&quot;</span>),</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>           <span class="at">tag      =</span> <span class="fu">vapply</span>(tagged, <span class="cf">function</span>(v) <span class="fu">paste</span>(<span class="fu">unlist</span>(v<span class="sc">$</span>tags), <span class="at">collapse =</span> <span class="st">&quot;, &quot;</span>), <span class="st">&quot;&quot;</span>))</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#&gt;                     variable               tag</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt; 1         T2D_self_report_EX      t2d_glycemic</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt; 2 T2D_physician_diagnosis_EX      t2d_glycemic</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt; 3           T2D_treatment_EX      t2d_glycemic</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt; 4            Reported_T2D_EX      t2d_glycemic</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt; 5                      FG_EX fasting_dependent</span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt; 6                     INS_EX fasting_dependent</span></span></code></pre></div>
+<p><strong>Blanking rules</strong> set whole groups to missing under a
+condition. The <code>when</code> is an R expression, and each
+<code>set_na</code> target is either a variable name or a
+<code>{group: &lt;tag&gt;}</code> reference to every variable carrying
+that tag:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">str</span>(def<span class="sc">$</span>blanking_rules, <span class="at">max.level =</span> <span class="dv">3</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="co">#&gt; List of 2</span></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="co">#&gt;  $ :List of 2</span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co">#&gt;   ..$ when  : chr &quot;T1D_EX == 1 | SDM_EX == 1 | AGE_lt_25_EX == 1 | PRG_EX == 1&quot;</span></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co">#&gt;   ..$ set_na:List of 1</span></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="co">#&gt;   .. ..$ :List of 1</span></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="co">#&gt;  $ :List of 2</span></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="co">#&gt;   ..$ when  : chr &quot;Fast_EX == 0&quot;</span></span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="co">#&gt;   ..$ set_na:List of 1</span></span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="co">#&gt;   .. ..$ :List of 1</span></span></code></pre></div>
+<p>The cleaning script applies these last, after every variable has been
+cleaned.</p>
+</div>
+</div>
+<div id="validating" class="section level1">
+<h1>Validating</h1>
+<p><code>validate_definition()</code> returns whether a definition is
+valid and a located message for each problem, rather than stopping. It
+checks the format itself, not any particular trait list, so the same
+checks apply to every definition.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">validate_definition</span>(def)</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="co">#&gt; $valid</span></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="co">#&gt; $errors</span></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="co">#&gt; character(0)</span></span></code></pre></div>
+<p>Here are two mistakes at once, an unknown type and a duplicated
+name:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>bad <span class="ot">&lt;-</span> def</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>bad<span class="sc">$</span>variables[[<span class="dv">1</span>]]<span class="sc">$</span>type <span class="ot">&lt;-</span> <span class="st">&quot;float&quot;</span></span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>bad<span class="sc">$</span>variables[[<span class="dv">2</span>]]<span class="sc">$</span>name <span class="ot">&lt;-</span> bad<span class="sc">$</span>variables[[<span class="dv">1</span>]]<span class="sc">$</span>name</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">validate_definition</span>(bad)<span class="sc">$</span>errors, <span class="at">sep =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#&gt; variables[1] (Cohort): invalid type &#39;float&#39; (must be one of: categorical, continuous, character, string)</span></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#&gt; variables[2] (Cohort): duplicate variable name &#39;Cohort&#39;</span></span></code></pre></div>
+<p>The validator also reports a missing name or version, an empty
+variable list, an unknown derivation rule, tags that are not a list of
+strings, a blanking rule without a <code>when</code> or a
+<code>set_na</code>, and a blanking target that refers to a variable or
+tag that does not exist:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>bad2 <span class="ot">&lt;-</span> def</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>bad2<span class="sc">$</span>blanking_rules[[<span class="dv">1</span>]]<span class="sc">$</span>set_na <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="fu">list</span>(<span class="at">group =</span> <span class="st">&quot;no_such_tag&quot;</span>), <span class="st">&quot;No_Such_Variable&quot;</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">validate_definition</span>(bad2)<span class="sc">$</span>errors, <span class="at">sep =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="co">#&gt; blanking_rules[1].set_na[1]: unknown rule reference - no variable is tagged &#39;no_such_tag&#39;</span></span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="co">#&gt; blanking_rules[1].set_na[2]: unknown rule reference - no variable named &#39;No_Such_Variable&#39;</span></span></code></pre></div>
+<p><code>assert_valid_definition()</code> is the stop-on-error version.
+It is what <code>read_definition()</code> and
+<code>write_definition()</code> call for you, and it reports all the
+problems in one message:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">assert_valid_definition</span>(bad)</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="co">#&gt; Error:</span></span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="co">#&gt; ! Invalid harmonization definition:</span></span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="co">#&gt;   - variables[1] (Cohort): invalid type &#39;float&#39; (must be one of: categorical, continuous, character, string)</span></span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a><span class="co">#&gt;   - variables[2] (Cohort): duplicate variable name &#39;Cohort&#39;</span></span></code></pre></div>
+</div>
+<div id="building-a-definition-by-hand" class="section level1">
+<h1>Building a definition by hand</h1>
+<p>You can start from nothing. <code>definition_new()</code> makes a
+header with sensible defaults (<code>_EX</code> placeholder,
+<code>-9</code> for missing categorical values) and an empty variable
+list.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>mine <span class="ot">&lt;-</span> <span class="fu">definition_new</span>(<span class="at">name =</span> <span class="st">&quot;Example_Traits&quot;</span>, <span class="at">version =</span> <span class="st">&quot;0.1&quot;</span>,</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>                       <span class="at">contacts =</span> <span class="st">&quot;analyst@example.org&quot;</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a><span class="fu">names</span>(mine<span class="sc">$</span>harmonization)</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;name&quot;              &quot;version&quot;           &quot;date&quot;             </span></span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a><span class="co">#&gt; [4] &quot;contacts&quot;          &quot;visit_placeholder&quot; &quot;missing_codes&quot;</span></span></code></pre></div>
+<p>An empty definition is not valid yet. A definition needs at least one
+variable, and this is the first thing the Target editor tells you
+too:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="fu">validate_definition</span>(mine)<span class="sc">$</span>errors</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;variables: must be a non-empty list&quot;</span></span></code></pre></div>
+<div id="adding-replacing-moving-and-removing-variables" class="section level2">
+<h2>Adding, replacing, moving and removing variables</h2>
+<p><code>definition_upsert_variable()</code> appends a variable, or
+replaces one when you give it an <code>index</code>. A variable needs at
+least a <code>name</code> and a <code>type</code>.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>mine <span class="ot">&lt;-</span> <span class="fu">definition_upsert_variable</span>(mine, <span class="fu">list</span>(</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>  <span class="at">name =</span> <span class="st">&quot;Age_EX&quot;</span>, <span class="at">exam_specific =</span> <span class="cn">TRUE</span>, <span class="at">type =</span> <span class="st">&quot;continuous&quot;</span>,</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>  <span class="at">description =</span> <span class="st">&quot;Age at exam&quot;</span>, <span class="at">units =</span> <span class="st">&quot;years&quot;</span></span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>))</span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a>mine <span class="ot">&lt;-</span> <span class="fu">definition_upsert_variable</span>(mine, <span class="fu">list</span>(</span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a>  <span class="at">name =</span> <span class="st">&quot;Sex&quot;</span>, <span class="at">exam_specific =</span> <span class="cn">FALSE</span>, <span class="at">type =</span> <span class="st">&quot;categorical&quot;</span>,</span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a>  <span class="at">description =</span> <span class="st">&quot;Participant sex&quot;</span>, <span class="at">coding =</span> <span class="fu">list</span>(<span class="st">`</span><span class="at">1</span><span class="st">`</span> <span class="ot">=</span> <span class="st">&quot;Male&quot;</span>, <span class="st">`</span><span class="at">2</span><span class="st">`</span> <span class="ot">=</span> <span class="st">&quot;Female&quot;</span>)</span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a>))</span>
+<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a>mine <span class="ot">&lt;-</span> <span class="fu">definition_upsert_variable</span>(mine, <span class="fu">list</span>(</span>
+<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a>  <span class="at">name =</span> <span class="st">&quot;Smoker_EX&quot;</span>, <span class="at">exam_specific =</span> <span class="cn">TRUE</span>, <span class="at">type =</span> <span class="st">&quot;categorical&quot;</span>,</span>
+<span id="cb16-11"><a href="#cb16-11" tabindex="-1"></a>  <span class="at">description =</span> <span class="st">&quot;Current smoker&quot;</span>, <span class="at">coding =</span> <span class="fu">list</span>(<span class="st">`</span><span class="at">0</span><span class="st">`</span> <span class="ot">=</span> <span class="st">&quot;No&quot;</span>, <span class="st">`</span><span class="at">1</span><span class="st">`</span> <span class="ot">=</span> <span class="st">&quot;Yes&quot;</span>)</span>
+<span id="cb16-12"><a href="#cb16-12" tabindex="-1"></a>))</span>
+<span id="cb16-13"><a href="#cb16-13" tabindex="-1"></a></span>
+<span id="cb16-14"><a href="#cb16-14" tabindex="-1"></a><span class="fu">vapply</span>(mine<span class="sc">$</span>variables, <span class="st">`</span><span class="at">[[</span><span class="st">`</span>, <span class="st">&quot;&quot;</span>, <span class="st">&quot;name&quot;</span>)</span>
+<span id="cb16-15"><a href="#cb16-15" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Age_EX&quot;    &quot;Sex&quot;       &quot;Smoker_EX&quot;</span></span>
+<span id="cb16-16"><a href="#cb16-16" tabindex="-1"></a><span class="fu">validate_definition</span>(mine)<span class="sc">$</span>valid</span>
+<span id="cb16-17"><a href="#cb16-17" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<p>Names must stay unique, so adding a duplicate is an error. Give an
+<code>index</code> to replace a variable on purpose:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="fu">definition_upsert_variable</span>(mine, <span class="fu">list</span>(<span class="at">name =</span> <span class="st">&quot;Sex&quot;</span>, <span class="at">type =</span> <span class="st">&quot;categorical&quot;</span>))</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a><span class="co">#&gt; Error:</span></span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a><span class="co">#&gt; ! definition already has a variable named &#39;Sex&#39;</span></span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>mine <span class="ot">&lt;-</span> <span class="fu">definition_upsert_variable</span>(</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>  mine,</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">name =</span> <span class="st">&quot;Sex&quot;</span>, <span class="at">exam_specific =</span> <span class="cn">FALSE</span>, <span class="at">type =</span> <span class="st">&quot;categorical&quot;</span>,</span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>       <span class="at">description =</span> <span class="st">&quot;Participant sex (1 = male, 2 = female)&quot;</span>,</span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a>       <span class="at">coding =</span> <span class="fu">list</span>(<span class="st">`</span><span class="at">1</span><span class="st">`</span> <span class="ot">=</span> <span class="st">&quot;Male&quot;</span>, <span class="st">`</span><span class="at">2</span><span class="st">`</span> <span class="ot">=</span> <span class="st">&quot;Female&quot;</span>)),</span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a>  <span class="at">index =</span> <span class="dv">2</span></span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a>)</span>
+<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a>mine<span class="sc">$</span>variables[[<span class="dv">2</span>]]<span class="sc">$</span>description</span>
+<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Participant sex (1 = male, 2 = female)&quot;</span></span></code></pre></div>
+<p>Because the order is the column order of the output file, there are
+helpers to reorder. A negative offset moves a variable up, and a
+positive one moves it down (it stops at the ends):</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a>mine <span class="ot">&lt;-</span> <span class="fu">definition_move_variable</span>(mine, <span class="at">index =</span> <span class="dv">2</span>, <span class="at">offset =</span> <span class="sc">-</span><span class="dv">1</span>)   <span class="co"># Sex to the top</span></span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a><span class="fu">vapply</span>(mine<span class="sc">$</span>variables, <span class="st">`</span><span class="at">[[</span><span class="st">`</span>, <span class="st">&quot;&quot;</span>, <span class="st">&quot;name&quot;</span>)</span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Sex&quot;       &quot;Age_EX&quot;    &quot;Smoker_EX&quot;</span></span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>mine <span class="ot">&lt;-</span> <span class="fu">definition_remove_variable</span>(mine, <span class="at">index =</span> <span class="dv">3</span>)</span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a><span class="fu">vapply</span>(mine<span class="sc">$</span>variables, <span class="st">`</span><span class="at">[[</span><span class="st">`</span>, <span class="st">&quot;&quot;</span>, <span class="st">&quot;name&quot;</span>)</span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Sex&quot;    &quot;Age_EX&quot;</span></span></code></pre></div>
+</div>
+<div id="writing-codings-as-text" class="section level2">
+<h2>Writing codings as text</h2>
+<p>A <code>coding</code> is a map of code to label. When you are typing
+one, it is easier as one <code>code = label</code> pair per line, and
+<code>coding_text_to_list()</code> and
+<code>coding_list_to_text()</code> convert between the two (this is what
+the Target editor’s coding field does):</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a>coding <span class="ot">&lt;-</span> <span class="fu">coding_text_to_list</span>(<span class="st">&quot;0 = No</span><span class="sc">\n</span><span class="st">1 = Yes</span><span class="sc">\n</span><span class="st">2 = Former&quot;</span>)</span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a><span class="fu">str</span>(coding)</span>
+<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a><span class="co">#&gt; List of 3</span></span>
+<span id="cb21-4"><a href="#cb21-4" tabindex="-1"></a><span class="co">#&gt;  $ 0: chr &quot;No&quot;</span></span>
+<span id="cb21-5"><a href="#cb21-5" tabindex="-1"></a><span class="co">#&gt;  $ 1: chr &quot;Yes&quot;</span></span>
+<span id="cb21-6"><a href="#cb21-6" tabindex="-1"></a><span class="co">#&gt;  $ 2: chr &quot;Former&quot;</span></span>
+<span id="cb21-7"><a href="#cb21-7" tabindex="-1"></a></span>
+<span id="cb21-8"><a href="#cb21-8" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">coding_list_to_text</span>(coding))</span>
+<span id="cb21-9"><a href="#cb21-9" tabindex="-1"></a><span class="co">#&gt; 0 = No</span></span>
+<span id="cb21-10"><a href="#cb21-10" tabindex="-1"></a><span class="co">#&gt; 1 = Yes</span></span>
+<span id="cb21-11"><a href="#cb21-11" tabindex="-1"></a><span class="co">#&gt; 2 = Former</span></span></code></pre></div>
+<p>Text that is not cleanly <code>code = label</code> throughout is kept
+as it is, because some variables have no fixed coding and just carry a
+note:</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a><span class="fu">coding_text_to_list</span>(<span class="st">&quot;Site codes, as assigned by the study&quot;</span>)</span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Site codes, as assigned by the study&quot;</span></span></code></pre></div>
+</div>
+<div id="file-names" class="section level2">
+<h2>File names</h2>
+<p><code>definition_filename()</code> gives the conventional file name
+for saving a definition:</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a><span class="fu">definition_filename</span>(mine)</span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Example_Traits_v0.1.yaml&quot;</span></span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a><span class="fu">definition_filename</span>(mine, <span class="at">ext =</span> <span class="st">&quot;csv&quot;</span>)</span>
+<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Example_Traits_v0.1.csv&quot;</span></span></code></pre></div>
+</div>
+</div>
+<div id="starting-a-variable-from-the-catalog" class="section level1">
+<h1>Starting a variable from the catalog</h1>
+<p>You do not have to type a target variable from scratch if a good
+model already exists in your study’s data.
+<code>seed_variable_from_detail()</code> takes a catalog variable (from
+<code>get_variable_detail()</code>, Vignette 2) and pre-fills a
+definition variable from it: the name, a type, units, the description,
+and, for a coded variable, the coding from the observed values.</p>
+<p>Load the sample catalog from Vignette 1 and find a measured variable
+and a coded one:</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a><span class="fu">invisible</span>(<span class="fu">local_fetch_and_ingest</span>(</span>
+<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a>  <span class="fu">hsgen_file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;phs000280_sample&quot;</span>), <span class="st">&quot;phs000280.v9.p3&quot;</span></span>
+<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a>))</span>
+<span id="cb24-4"><a href="#cb24-4" tabindex="-1"></a></span>
+<span id="cb24-5"><a href="#cb24-5" tabindex="-1"></a>detail_of <span class="ot">&lt;-</span> <span class="cf">function</span>(name) {</span>
+<span id="cb24-6"><a href="#cb24-6" tabindex="-1"></a>  hit <span class="ot">&lt;-</span> <span class="fu">search_variables</span>(name)</span>
+<span id="cb24-7"><a href="#cb24-7" tabindex="-1"></a>  hit <span class="ot">&lt;-</span> hit[hit<span class="sc">$</span>var_name <span class="sc">==</span> name <span class="sc">&amp;</span> hit<span class="sc">$</span>has_report <span class="sc">==</span> <span class="dv">1</span>, ]</span>
+<span id="cb24-8"><a href="#cb24-8" tabindex="-1"></a>  <span class="fu">get_variable_detail</span>(hit<span class="sc">$</span>phv_id[<span class="dv">1</span>])</span>
+<span id="cb24-9"><a href="#cb24-9" tabindex="-1"></a>}</span>
+<span id="cb24-10"><a href="#cb24-10" tabindex="-1"></a></span>
+<span id="cb24-11"><a href="#cb24-11" tabindex="-1"></a>bmi  <span class="ot">&lt;-</span> <span class="fu">seed_variable_from_detail</span>(<span class="fu">detail_of</span>(<span class="st">&quot;BMI01&quot;</span>))</span>
+<span id="cb24-12"><a href="#cb24-12" tabindex="-1"></a>fast <span class="ot">&lt;-</span> <span class="fu">seed_variable_from_detail</span>(<span class="fu">detail_of</span>(<span class="st">&quot;FAST0802&quot;</span>))</span></code></pre></div>
+<p>The measured variable becomes a <code>continuous</code> one, with its
+units:</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a><span class="fu">str</span>(bmi)</span>
+<span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a><span class="co">#&gt; List of 5</span></span>
+<span id="cb25-3"><a href="#cb25-3" tabindex="-1"></a><span class="co">#&gt;  $ name         : chr &quot;BMI01&quot;</span></span>
+<span id="cb25-4"><a href="#cb25-4" tabindex="-1"></a><span class="co">#&gt;  $ exam_specific: logi FALSE</span></span>
+<span id="cb25-5"><a href="#cb25-5" tabindex="-1"></a><span class="co">#&gt;  $ type         : chr &quot;continuous&quot;</span></span>
+<span id="cb25-6"><a href="#cb25-6" tabindex="-1"></a><span class="co">#&gt;  $ units        : chr &quot;Kg/(m2)&quot;</span></span>
+<span id="cb25-7"><a href="#cb25-7" tabindex="-1"></a><span class="co">#&gt;  $ description  : chr &quot;Body Mass Index in Kg/(m2) [Cohort Visit Derived Variables. Visit 1]&quot;</span></span></code></pre></div>
+<p>The coded variable becomes <code>categorical</code>, with one coding
+entry per code that was observed:</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a><span class="fu">str</span>(fast<span class="sc">$</span>coding)</span>
+<span id="cb26-2"><a href="#cb26-2" tabindex="-1"></a><span class="co">#&gt; List of 3</span></span>
+<span id="cb26-3"><a href="#cb26-3" tabindex="-1"></a><span class="co">#&gt;  $ 1: chr &quot;Fasting 8 hours or more&quot;</span></span>
+<span id="cb26-4"><a href="#cb26-4" tabindex="-1"></a><span class="co">#&gt;  $ 0: chr &quot;Not fasting 8 hours or more&quot;</span></span>
+<span id="cb26-5"><a href="#cb26-5" tabindex="-1"></a><span class="co">#&gt;  $ T: chr &quot;Missing (fasting status cannot be determined)&quot;</span></span>
+<span id="cb26-6"><a href="#cb26-6" tabindex="-1"></a>fast<span class="sc">$</span>type</span>
+<span id="cb26-7"><a href="#cb26-7" tabindex="-1"></a><span class="co">#&gt; [1] &quot;categorical&quot;</span></span></code></pre></div>
+<p>A seed is a starting point to edit, not a finished target. The names
+here are the study’s own, and the coding keeps the study’s codes,
+including <code>T</code> for “missing”. Rename it to your harmonized
+name, make the coding match your target, and then add it:</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a>bmi<span class="sc">$</span>name <span class="ot">&lt;-</span> <span class="st">&quot;BMI_EX&quot;</span></span>
+<span id="cb27-2"><a href="#cb27-2" tabindex="-1"></a>bmi<span class="sc">$</span>exam_specific <span class="ot">&lt;-</span> <span class="cn">TRUE</span></span>
+<span id="cb27-3"><a href="#cb27-3" tabindex="-1"></a></span>
+<span id="cb27-4"><a href="#cb27-4" tabindex="-1"></a>mine <span class="ot">&lt;-</span> <span class="fu">definition_upsert_variable</span>(mine, bmi)</span>
+<span id="cb27-5"><a href="#cb27-5" tabindex="-1"></a><span class="fu">vapply</span>(mine<span class="sc">$</span>variables, <span class="st">`</span><span class="at">[[</span><span class="st">`</span>, <span class="st">&quot;&quot;</span>, <span class="st">&quot;name&quot;</span>)</span>
+<span id="cb27-6"><a href="#cb27-6" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Sex&quot;    &quot;Age_EX&quot; &quot;BMI_EX&quot;</span></span>
+<span id="cb27-7"><a href="#cb27-7" tabindex="-1"></a><span class="fu">validate_definition</span>(mine)<span class="sc">$</span>valid</span>
+<span id="cb27-8"><a href="#cb27-8" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+</div>
+<div id="writing-and-reading-yaml" class="section level1">
+<h1>Writing and reading YAML</h1>
+<p><code>write_definition()</code> validates a definition (by default)
+and writes it as YAML, keeping the order of variables and blanking
+rules. <code>read_definition()</code> reads it back.</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" tabindex="-1"></a>yaml_path <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;Example_Traits_v0.1.yaml&quot;</span>)</span>
+<span id="cb28-2"><a href="#cb28-2" tabindex="-1"></a><span class="fu">write_definition</span>(mine, yaml_path)</span>
+<span id="cb28-3"><a href="#cb28-3" tabindex="-1"></a></span>
+<span id="cb28-4"><a href="#cb28-4" tabindex="-1"></a>back <span class="ot">&lt;-</span> <span class="fu">read_definition</span>(yaml_path)</span>
+<span id="cb28-5"><a href="#cb28-5" tabindex="-1"></a></span>
+<span id="cb28-6"><a href="#cb28-6" tabindex="-1"></a><span class="fu">identical</span>(back<span class="sc">$</span>variables, mine<span class="sc">$</span>variables)   <span class="co"># every variable comes back unchanged</span></span>
+<span id="cb28-7"><a href="#cb28-7" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
+<span id="cb28-8"><a href="#cb28-8" tabindex="-1"></a><span class="fu">all.equal</span>(back, mine)                        <span class="co"># what differs, if anything</span></span>
+<span id="cb28-9"><a href="#cb28-9" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Component \&quot;harmonization\&quot;: Component \&quot;contacts\&quot;: Modes: character, list&quot;              </span></span>
+<span id="cb28-10"><a href="#cb28-10" tabindex="-1"></a><span class="co">#&gt; [2] &quot;Component \&quot;harmonization\&quot;: Component \&quot;contacts\&quot;: target is character, current is list&quot;</span></span></code></pre></div>
+<p>The variables, their order and their codings all come back unchanged.
+The one difference is cosmetic: a single contact is held as a one-item
+list in memory, and YAML reads a one-item list back as a plain string.
+It is the same information.</p>
+<p>The file is ordinary, readable YAML:</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">readLines</span>(yaml_path, <span class="at">n =</span> <span class="dv">22</span>), <span class="at">sep =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb29-2"><a href="#cb29-2" tabindex="-1"></a><span class="co">#&gt; harmonization:</span></span>
+<span id="cb29-3"><a href="#cb29-3" tabindex="-1"></a><span class="co">#&gt;   name: Example_Traits</span></span>
+<span id="cb29-4"><a href="#cb29-4" tabindex="-1"></a><span class="co">#&gt;   version: &#39;0.1&#39;</span></span>
+<span id="cb29-5"><a href="#cb29-5" tabindex="-1"></a><span class="co">#&gt;   date: &#39;2026-12-15&#39;</span></span>
+<span id="cb29-6"><a href="#cb29-6" tabindex="-1"></a><span class="co">#&gt;   contacts:</span></span>
+<span id="cb29-7"><a href="#cb29-7" tabindex="-1"></a><span class="co">#&gt;   - analyst@example.org</span></span>
+<span id="cb29-8"><a href="#cb29-8" tabindex="-1"></a><span class="co">#&gt;   visit_placeholder: _EX</span></span>
+<span id="cb29-9"><a href="#cb29-9" tabindex="-1"></a><span class="co">#&gt;   missing_codes:</span></span>
+<span id="cb29-10"><a href="#cb29-10" tabindex="-1"></a><span class="co">#&gt;     categorical: &#39;-9&#39;</span></span>
+<span id="cb29-11"><a href="#cb29-11" tabindex="-1"></a><span class="co">#&gt;     continuous: .na</span></span>
+<span id="cb29-12"><a href="#cb29-12" tabindex="-1"></a><span class="co">#&gt; variables:</span></span>
+<span id="cb29-13"><a href="#cb29-13" tabindex="-1"></a><span class="co">#&gt; - name: Sex</span></span>
+<span id="cb29-14"><a href="#cb29-14" tabindex="-1"></a><span class="co">#&gt;   exam_specific: no</span></span>
+<span id="cb29-15"><a href="#cb29-15" tabindex="-1"></a><span class="co">#&gt;   type: categorical</span></span>
+<span id="cb29-16"><a href="#cb29-16" tabindex="-1"></a><span class="co">#&gt;   description: Participant sex (1 = male, 2 = female)</span></span>
+<span id="cb29-17"><a href="#cb29-17" tabindex="-1"></a><span class="co">#&gt;   coding:</span></span>
+<span id="cb29-18"><a href="#cb29-18" tabindex="-1"></a><span class="co">#&gt;     &#39;1&#39;: Male</span></span>
+<span id="cb29-19"><a href="#cb29-19" tabindex="-1"></a><span class="co">#&gt;     &#39;2&#39;: Female</span></span>
+<span id="cb29-20"><a href="#cb29-20" tabindex="-1"></a><span class="co">#&gt; - name: Age_EX</span></span>
+<span id="cb29-21"><a href="#cb29-21" tabindex="-1"></a><span class="co">#&gt;   exam_specific: yes</span></span>
+<span id="cb29-22"><a href="#cb29-22" tabindex="-1"></a><span class="co">#&gt;   type: continuous</span></span>
+<span id="cb29-23"><a href="#cb29-23" tabindex="-1"></a><span class="co">#&gt;   description: Age at exam</span></span></code></pre></div>
+<p>An invalid definition is refused when you write it, so you cannot
+save a broken definition by accident:</p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" tabindex="-1"></a><span class="fu">write_definition</span>(<span class="fu">definition_new</span>(<span class="st">&quot;Empty&quot;</span>, <span class="st">&quot;0.1&quot;</span>), <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;empty.yaml&quot;</span>))</span>
+<span id="cb30-2"><a href="#cb30-2" tabindex="-1"></a><span class="co">#&gt; Error:</span></span>
+<span id="cb30-3"><a href="#cb30-3" tabindex="-1"></a><span class="co">#&gt; ! Invalid harmonization definition:</span></span>
+<span id="cb30-4"><a href="#cb30-4" tabindex="-1"></a><span class="co">#&gt;   - variables: must be a non-empty list</span></span></code></pre></div>
+<p>Pass <code>validate = FALSE</code> to <code>read_definition()</code>
+or <code>write_definition()</code> only when you need to save or inspect
+a definition that is still being worked on.</p>
+</div>
+<div id="converting-to-and-from-csv" class="section level1">
+<h1>Converting to and from CSV</h1>
+<p>Working groups usually share a harmonization as a spreadsheet, not as
+YAML. A flat CSV with one row per variable is the exchange format, and
+<code>hsgen</code> converts in both directions. The package ships the
+v1.7 CSV that the YAML above was built from:</p>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" tabindex="-1"></a>csv_path <span class="ot">&lt;-</span> <span class="fu">hsgen_file</span>(<span class="st">&quot;harmonizations&quot;</span>, <span class="st">&quot;TOPMed_Prediabetes_data_dictionary_v1.7.csv&quot;</span>)</span>
+<span id="cb31-2"><a href="#cb31-2" tabindex="-1"></a><span class="fu">names</span>(<span class="fu">read.csv</span>(csv_path, <span class="at">nrows =</span> <span class="dv">1</span>))</span>
+<span id="cb31-3"><a href="#cb31-3" tabindex="-1"></a><span class="co">#&gt; [1] &quot;variable_pattern&quot;   &quot;example_exam1&quot;      &quot;exam_specific&quot;     </span></span>
+<span id="cb31-4"><a href="#cb31-4" tabindex="-1"></a><span class="co">#&gt; [4] &quot;type&quot;               &quot;description&quot;        &quot;units&quot;             </span></span>
+<span id="cb31-5"><a href="#cb31-5" tabindex="-1"></a><span class="co">#&gt; [7] &quot;coding&quot;             &quot;missing_convention&quot; &quot;conditional_rules&quot;</span></span></code></pre></div>
+<div id="import" class="section level2">
+<h2>Import</h2>
+<p><code>import_definition_csv()</code> turns the CSV into a definition.
+The header values are not in the CSV, so you give them:</p>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" tabindex="-1"></a>from_csv <span class="ot">&lt;-</span> <span class="fu">import_definition_csv</span>(</span>
+<span id="cb32-2"><a href="#cb32-2" tabindex="-1"></a>  csv_path,</span>
+<span id="cb32-3"><a href="#cb32-3" tabindex="-1"></a>  <span class="at">name =</span> <span class="st">&quot;TOPMed_Prediabetes&quot;</span>, <span class="at">version =</span> <span class="st">&quot;1.7&quot;</span>,</span>
+<span id="cb32-4"><a href="#cb32-4" tabindex="-1"></a>  <span class="at">contacts =</span> <span class="fu">list</span>(<span class="st">&quot;analyst@example.org&quot;</span>), <span class="at">label =</span> <span class="st">&quot;Prediabetes&quot;</span></span>
+<span id="cb32-5"><a href="#cb32-5" tabindex="-1"></a>)</span>
+<span id="cb32-6"><a href="#cb32-6" tabindex="-1"></a></span>
+<span id="cb32-7"><a href="#cb32-7" tabindex="-1"></a><span class="fu">length</span>(from_csv<span class="sc">$</span>variables)</span>
+<span id="cb32-8"><a href="#cb32-8" tabindex="-1"></a><span class="co">#&gt; [1] 41</span></span>
+<span id="cb32-9"><a href="#cb32-9" tabindex="-1"></a><span class="fu">validate_definition</span>(from_csv)<span class="sc">$</span>valid</span>
+<span id="cb32-10"><a href="#cb32-10" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<p>A coding written in a cell as <code>0 = No T2D; 1 = T2D</code>
+becomes the ordered map you saw above. A cell that is not cleanly
+<code>code = label</code> throughout is kept as text:</p>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" tabindex="-1"></a><span class="fu">parse_coding_cell</span>(<span class="st">&quot;0 = No T2D; 1 = T2D&quot;</span>)</span>
+<span id="cb33-2"><a href="#cb33-2" tabindex="-1"></a><span class="co">#&gt; $`0`</span></span>
+<span id="cb33-3"><a href="#cb33-3" tabindex="-1"></a><span class="co">#&gt; [1] &quot;No T2D&quot;</span></span>
+<span id="cb33-4"><a href="#cb33-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb33-5"><a href="#cb33-5" tabindex="-1"></a><span class="co">#&gt; $`1`</span></span>
+<span id="cb33-6"><a href="#cb33-6" tabindex="-1"></a><span class="co">#&gt; [1] &quot;T2D&quot;</span></span>
+<span id="cb33-7"><a href="#cb33-7" tabindex="-1"></a><span class="fu">parse_coding_cell</span>(<span class="st">&#39;e.g. &quot;ARIC&quot;, &quot;FHS&quot;&#39;</span>)</span>
+<span id="cb33-8"><a href="#cb33-8" tabindex="-1"></a><span class="co">#&gt; [1] &quot;e.g. \&quot;ARIC\&quot;, \&quot;FHS\&quot;&quot;</span></span></code></pre></div>
+<p>The conversion is deliberately generic. It maps the CSV columns
+across and nothing more. It does <strong>not</strong> work out
+<code>tags</code>, <code>derivation</code> or
+<code>blanking_rules</code> from the free-text description columns,
+because that takes knowledge of the particular trait list. So an
+imported definition has none of them:</p>
+<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">vapply</span>(from_csv<span class="sc">$</span>variables, <span class="cf">function</span>(v) <span class="sc">!</span><span class="fu">is.null</span>(v<span class="sc">$</span>derivation), <span class="fu">logical</span>(<span class="dv">1</span>)))</span>
+<span id="cb34-2"><a href="#cb34-2" tabindex="-1"></a><span class="co">#&gt; [1] 0</span></span>
+<span id="cb34-3"><a href="#cb34-3" tabindex="-1"></a><span class="fu">is.null</span>(from_csv<span class="sc">$</span>blanking_rules)</span>
+<span id="cb34-4"><a href="#cb34-4" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
+<span id="cb34-5"><a href="#cb34-5" tabindex="-1"></a></span>
+<span id="cb34-6"><a href="#cb34-6" tabindex="-1"></a><span class="co"># the shipped YAML has them, added by hand on top of the same CSV</span></span>
+<span id="cb34-7"><a href="#cb34-7" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">vapply</span>(def<span class="sc">$</span>variables, <span class="cf">function</span>(v) <span class="sc">!</span><span class="fu">is.null</span>(v<span class="sc">$</span>derivation), <span class="fu">logical</span>(<span class="dv">1</span>)))</span>
+<span id="cb34-8"><a href="#cb34-8" tabindex="-1"></a><span class="co">#&gt; [1] 4</span></span>
+<span id="cb34-9"><a href="#cb34-9" tabindex="-1"></a><span class="fu">length</span>(def<span class="sc">$</span>blanking_rules)</span>
+<span id="cb34-10"><a href="#cb34-10" tabindex="-1"></a><span class="co">#&gt; [1] 2</span></span></code></pre></div>
+<p>The shipped YAML was produced from this CSV and then enriched once,
+by an authoring script
+(<code>data-raw/convert_topmed_prediabetes_v1.7.R</code>) that documents
+each decision. That is the intended route for a new trait: import the
+CSV, then add the structured parts you need.</p>
+</div>
+<div id="export" class="section level2">
+<h2>Export</h2>
+<p><code>export_definition_csv()</code> goes the other way. It writes
+the same flat layout, so you can hand a definition to colleagues who
+work in a spreadsheet:</p>
+<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" tabindex="-1"></a>out_csv <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;definition.csv&quot;</span>)</span>
+<span id="cb35-2"><a href="#cb35-2" tabindex="-1"></a><span class="fu">export_definition_csv</span>(def, out_csv)</span>
+<span id="cb35-3"><a href="#cb35-3" tabindex="-1"></a></span>
+<span id="cb35-4"><a href="#cb35-4" tabindex="-1"></a>exported <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(out_csv)</span>
+<span id="cb35-5"><a href="#cb35-5" tabindex="-1"></a><span class="fu">dim</span>(exported)</span>
+<span id="cb35-6"><a href="#cb35-6" tabindex="-1"></a><span class="co">#&gt; [1] 41  9</span></span>
+<span id="cb35-7"><a href="#cb35-7" tabindex="-1"></a>exported[<span class="dv">8</span>, <span class="fu">c</span>(<span class="st">&quot;variable_pattern&quot;</span>, <span class="st">&quot;type&quot;</span>, <span class="st">&quot;coding&quot;</span>, <span class="st">&quot;missing_convention&quot;</span>)]</span>
+<span id="cb35-8"><a href="#cb35-8" tabindex="-1"></a><span class="co">#&gt;     variable_pattern        type              coding missing_convention</span></span>
+<span id="cb35-9"><a href="#cb35-9" tabindex="-1"></a><span class="co">#&gt; 8 T2D_self_report_EX Categorical 0 = No T2D; 1 = T2D       -9 = Missing</span></span></code></pre></div>
+<p>The CSV has no columns for <code>tags</code>, <code>derivation</code>
+or <code>blanking_rules</code>, so exporting drops them. <strong>Keep
+the YAML as the master copy,</strong> and treat the CSV as a readable
+export of it.</p>
+</div>
+<div id="a-full-round-trip" class="section level2">
+<h2>A full round trip</h2>
+<p>Import, write YAML, read it back, then export, and check each
+step:</p>
+<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" tabindex="-1"></a>tmp_yaml <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;roundtrip.yaml&quot;</span>)</span>
+<span id="cb36-2"><a href="#cb36-2" tabindex="-1"></a>tmp_csv  <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;roundtrip.csv&quot;</span>)</span>
+<span id="cb36-3"><a href="#cb36-3" tabindex="-1"></a></span>
+<span id="cb36-4"><a href="#cb36-4" tabindex="-1"></a>step1 <span class="ot">&lt;-</span> <span class="fu">import_definition_csv</span>(csv_path, <span class="at">name =</span> <span class="st">&quot;TOPMed_Prediabetes&quot;</span>, <span class="at">version =</span> <span class="st">&quot;1.7&quot;</span>)</span>
+<span id="cb36-5"><a href="#cb36-5" tabindex="-1"></a><span class="fu">write_definition</span>(step1, tmp_yaml)</span>
+<span id="cb36-6"><a href="#cb36-6" tabindex="-1"></a>step2 <span class="ot">&lt;-</span> <span class="fu">read_definition</span>(tmp_yaml)</span>
+<span id="cb36-7"><a href="#cb36-7" tabindex="-1"></a><span class="fu">export_definition_csv</span>(step2, tmp_csv)</span>
+<span id="cb36-8"><a href="#cb36-8" tabindex="-1"></a></span>
+<span id="cb36-9"><a href="#cb36-9" tabindex="-1"></a><span class="fu">c</span>(<span class="at">valid =</span> <span class="fu">validate_definition</span>(step1)<span class="sc">$</span>valid,</span>
+<span id="cb36-10"><a href="#cb36-10" tabindex="-1"></a>  <span class="at">yaml_roundtrip_identical =</span> <span class="fu">identical</span>(step1, step2),</span>
+<span id="cb36-11"><a href="#cb36-11" tabindex="-1"></a>  <span class="at">csv_written =</span> <span class="fu">file.exists</span>(tmp_csv),</span>
+<span id="cb36-12"><a href="#cb36-12" tabindex="-1"></a>  <span class="at">same_variable_count =</span> <span class="fu">nrow</span>(<span class="fu">read.csv</span>(tmp_csv)) <span class="sc">==</span> <span class="fu">length</span>(step2<span class="sc">$</span>variables))</span>
+<span id="cb36-13"><a href="#cb36-13" tabindex="-1"></a><span class="co">#&gt;                    valid yaml_roundtrip_identical              csv_written </span></span>
+<span id="cb36-14"><a href="#cb36-14" tabindex="-1"></a><span class="co">#&gt;                     TRUE                     TRUE                     TRUE </span></span>
+<span id="cb36-15"><a href="#cb36-15" tabindex="-1"></a><span class="co">#&gt;      same_variable_count </span></span>
+<span id="cb36-16"><a href="#cb36-16" tabindex="-1"></a><span class="co">#&gt;                     TRUE</span></span></code></pre></div>
+</div>
+</div>
+<div id="summary" class="section level1">
+<h1>Summary</h1>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Task</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Read or write a definition</td>
+<td><code>read_definition()</code>, <code>write_definition()</code></td>
+</tr>
+<tr class="even">
+<td>Check a definition</td>
+<td><code>validate_definition()</code>,
+<code>assert_valid_definition()</code></td>
+</tr>
+<tr class="odd">
+<td>Start a new one</td>
+<td><code>definition_new()</code></td>
+</tr>
+<tr class="even">
+<td>Add, replace, move, remove variables</td>
+<td><code>definition_upsert_variable()</code>,
+<code>definition_move_variable()</code>,
+<code>definition_remove_variable()</code></td>
+</tr>
+<tr class="odd">
+<td>Edit codings as text</td>
+<td><code>coding_text_to_list()</code>,
+<code>coding_list_to_text()</code></td>
+</tr>
+<tr class="even">
+<td>Start a variable from the catalog</td>
+<td><code>seed_variable_from_detail()</code></td>
+</tr>
+<tr class="odd">
+<td>Name the saved file</td>
+<td><code>definition_filename()</code></td>
+</tr>
+<tr class="even">
+<td>Convert to and from the CSV exchange format</td>
+<td><code>import_definition_csv()</code>,
+<code>export_definition_csv()</code></td>
+</tr>
+</tbody>
+</table>
+<p>The next vignette, <em>The category library and study
+definitions</em>, shows how large definitions are split into reusable
+categories and composed back together.</p>
+</div>
+<div id="session-information" class="section level1">
+<h1>Session information</h1>
+<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span>
+<span id="cb37-2"><a href="#cb37-2" tabindex="-1"></a><span class="co">#&gt; R version 4.6.0 (2026-04-24)</span></span>
+<span id="cb37-3"><a href="#cb37-3" tabindex="-1"></a><span class="co">#&gt; Platform: aarch64-apple-darwin23</span></span>
+<span id="cb37-4"><a href="#cb37-4" tabindex="-1"></a><span class="co">#&gt; Running under: macOS Tahoe 26.7.3</span></span>
+<span id="cb37-5"><a href="#cb37-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb37-6"><a href="#cb37-6" tabindex="-1"></a><span class="co">#&gt; Matrix products: default</span></span>
+<span id="cb37-7"><a href="#cb37-7" tabindex="-1"></a><span class="co">#&gt; BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib </span></span>
+<span id="cb37-8"><a href="#cb37-8" tabindex="-1"></a><span class="co">#&gt; LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1</span></span>
+<span id="cb37-9"><a href="#cb37-9" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb37-10"><a href="#cb37-10" tabindex="-1"></a><span class="co">#&gt; locale:</span></span>
+<span id="cb37-11"><a href="#cb37-11" tabindex="-1"></a><span class="co">#&gt; [1] en_US/en_US/en_US/C/en_US/en_US</span></span>
+<span id="cb37-12"><a href="#cb37-12" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb37-13"><a href="#cb37-13" tabindex="-1"></a><span class="co">#&gt; time zone: America/New_York</span></span>
+<span id="cb37-14"><a href="#cb37-14" tabindex="-1"></a><span class="co">#&gt; tzcode source: internal</span></span>
+<span id="cb37-15"><a href="#cb37-15" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb37-16"><a href="#cb37-16" tabindex="-1"></a><span class="co">#&gt; attached base packages:</span></span>
+<span id="cb37-17"><a href="#cb37-17" tabindex="-1"></a><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
+<span id="cb37-18"><a href="#cb37-18" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb37-19"><a href="#cb37-19" tabindex="-1"></a><span class="co">#&gt; other attached packages:</span></span>
+<span id="cb37-20"><a href="#cb37-20" tabindex="-1"></a><span class="co">#&gt; [1] hsgen_0.1.0    testthat_3.3.2</span></span>
+<span id="cb37-21"><a href="#cb37-21" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb37-22"><a href="#cb37-22" tabindex="-1"></a><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
+<span id="cb37-23"><a href="#cb37-23" tabindex="-1"></a><span class="co">#&gt;  [1] sass_0.4.10       generics_0.1.4    xml2_1.6.0        RSQLite_3.53.3   </span></span>
+<span id="cb37-24"><a href="#cb37-24" tabindex="-1"></a><span class="co">#&gt;  [5] stringi_1.8.7     hms_1.1.4         digest_0.6.39     magrittr_2.0.5   </span></span>
+<span id="cb37-25"><a href="#cb37-25" tabindex="-1"></a><span class="co">#&gt;  [9] evaluate_1.0.5    pkgload_1.5.3     fastmap_1.2.0     blob_1.3.0       </span></span>
+<span id="cb37-26"><a href="#cb37-26" tabindex="-1"></a><span class="co">#&gt; [13] rprojroot_2.1.1   jsonlite_2.0.0    zip_3.0.0         pkgbuild_1.4.8   </span></span>
+<span id="cb37-27"><a href="#cb37-27" tabindex="-1"></a><span class="co">#&gt; [17] whisker_0.4.1     brio_1.1.5        DBI_1.3.0         promises_1.5.0   </span></span>
+<span id="cb37-28"><a href="#cb37-28" tabindex="-1"></a><span class="co">#&gt; [21] purrr_1.2.2       jquerylib_0.1.4   cli_3.6.6         shiny_1.14.0     </span></span>
+<span id="cb37-29"><a href="#cb37-29" tabindex="-1"></a><span class="co">#&gt; [25] crayon_1.5.3      rlang_1.2.0       bit64_4.8.2       withr_3.0.2      </span></span>
+<span id="cb37-30"><a href="#cb37-30" tabindex="-1"></a><span class="co">#&gt; [29] cachem_1.1.0      yaml_2.3.12       otel_0.2.0        parallel_4.6.0   </span></span>
+<span id="cb37-31"><a href="#cb37-31" tabindex="-1"></a><span class="co">#&gt; [33] tools_4.6.0       tzdb_0.5.0        memoise_2.0.1     dplyr_1.2.1      </span></span>
+<span id="cb37-32"><a href="#cb37-32" tabindex="-1"></a><span class="co">#&gt; [37] DT_0.34.0         httpuv_1.6.17     vctrs_0.7.3       R6_2.6.1         </span></span>
+<span id="cb37-33"><a href="#cb37-33" tabindex="-1"></a><span class="co">#&gt; [41] mime_0.13         lifecycle_1.0.5   stringr_1.6.0     htmlwidgets_1.6.4</span></span>
+<span id="cb37-34"><a href="#cb37-34" tabindex="-1"></a><span class="co">#&gt; [45] bit_4.6.0         vroom_1.7.1       pkgconfig_2.0.3   desc_1.4.3       </span></span>
+<span id="cb37-35"><a href="#cb37-35" tabindex="-1"></a><span class="co">#&gt; [49] pillar_1.11.1     bslib_0.11.0      later_1.4.8       glue_1.8.1       </span></span>
+<span id="cb37-36"><a href="#cb37-36" tabindex="-1"></a><span class="co">#&gt; [53] Rcpp_1.1.1-1.1    xfun_0.58         tibble_3.3.1      tidyselect_1.2.1 </span></span>
+<span id="cb37-37"><a href="#cb37-37" tabindex="-1"></a><span class="co">#&gt; [57] knitr_1.51        xtable_1.8-8      htmltools_0.5.9   rmarkdown_2.31   </span></span>
+<span id="cb37-38"><a href="#cb37-38" tabindex="-1"></a><span class="co">#&gt; [61] readr_2.2.0       compiler_4.6.0</span></span></code></pre></div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

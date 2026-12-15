@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>4. The category library and study definitions</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">4. The category library and study
+definitions</h1>
+<h3 class="subtitle">Splitting a harmonization into reusable categories,
+and composing them back together</h3>
+
+
+<div id="TOC">
+<ul>
+<li><a href="#two-kinds-of-definition" id="toc-two-kinds-of-definition">Two kinds of definition</a></li>
+<li><a href="#the-bundled-library" id="toc-the-bundled-library">The
+bundled library</a></li>
+<li><a href="#composing-a-study-definition" id="toc-composing-a-study-definition">Composing a study definition</a>
+<ul>
+<li><a href="#the-order-of-the-variables" id="toc-the-order-of-the-variables">The order of the variables</a></li>
+</ul></li>
+<li><a href="#what-composition-refuses-to-do" id="toc-what-composition-refuses-to-do">What composition refuses to
+do</a></li>
+<li><a href="#adding-your-own-category" id="toc-adding-your-own-category">Adding your own category</a></li>
+<li><a href="#taking-a-study-definition-apart" id="toc-taking-a-study-definition-apart">Taking a study definition
+apart</a></li>
+<li><a href="#summary" id="toc-summary">Summary</a></li>
+<li><a href="#session-information" id="toc-session-information">Session
+information</a></li>
+</ul>
+</div>
+
+<p>Vignette 3 treated a harmonization definition as one file. A real
+harmonization can have dozens of variables, and many of them
+(demographics, blood pressure, lipids) turn up in project after project.
+So <code>hsgen</code> lets you keep them in <strong>category</strong>
+definitions: small, reusable files, each covering one topic. A
+<strong>study</strong> definition is then composed from the categories a
+project needs.</p>
+<p>This vignette covers the bundled category library, how to compose a
+study definition from it, the rules that keep composition safe, and how
+to take a study definition apart again so a single category can be
+edited.</p>
+<div id="two-kinds-of-definition" class="section level1">
+<h1>Two kinds of definition</h1>
+<p>Both kinds have the same layout (header, variables, blanking rules),
+and they differ in one header key. A <strong>study</strong> definition
+has <code>harmonization.name</code>. A <strong>category</strong>
+definition has <code>harmonization.category_name</code> instead. Exactly
+one of the two must be present, and which one it is decides the kind.
+There is no separate “kind” field.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>hsgen_file <span class="ot">&lt;-</span> <span class="cf">function</span>(...) {</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>  p <span class="ot">&lt;-</span> <span class="fu">system.file</span>(..., <span class="at">package =</span> <span class="st">&quot;hsgen&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">nzchar</span>(p)) p <span class="cf">else</span> <span class="fu">file.path</span>(<span class="st">&quot;../inst&quot;</span>, ...)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>}</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>study    <span class="ot">&lt;-</span> <span class="fu">read_definition</span>(<span class="fu">hsgen_file</span>(<span class="st">&quot;harmonizations&quot;</span>, <span class="st">&quot;topmed_prediabetes_v1.7.yaml&quot;</span>))</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>category <span class="ot">&lt;-</span> <span class="fu">read_definition</span>(<span class="fu">hsgen_file</span>(<span class="st">&quot;harmonizations&quot;</span>, <span class="st">&quot;categories&quot;</span>,</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>                                       <span class="st">&quot;variable_category_Lipid_variables.yaml&quot;</span>))</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="fu">definition_kind</span>(study)</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="co">#&gt; [1] &quot;study&quot;</span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a><span class="fu">definition_kind</span>(category)</span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a><span class="co">#&gt; [1] &quot;category&quot;</span></span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a><span class="fu">names</span>(study<span class="sc">$</span>harmonization)</span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a><span class="co">#&gt; [1] &quot;name&quot;                &quot;version&quot;             &quot;date&quot;               </span></span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a><span class="co">#&gt; [4] &quot;contacts&quot;            &quot;label&quot;               &quot;output_file_pattern&quot;</span></span>
+<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a><span class="co">#&gt; [7] &quot;visit_placeholder&quot;   &quot;missing_codes&quot;</span></span>
+<span id="cb1-19"><a href="#cb1-19" tabindex="-1"></a><span class="fu">names</span>(category<span class="sc">$</span>harmonization)</span>
+<span id="cb1-20"><a href="#cb1-20" tabindex="-1"></a><span class="co">#&gt; [1] &quot;category_name&quot;     &quot;version&quot;           &quot;date&quot;             </span></span>
+<span id="cb1-21"><a href="#cb1-21" tabindex="-1"></a><span class="co">#&gt; [4] &quot;contacts&quot;          &quot;label&quot;             &quot;visit_placeholder&quot;</span></span>
+<span id="cb1-22"><a href="#cb1-22" tabindex="-1"></a><span class="co">#&gt; [7] &quot;missing_codes&quot;</span></span></code></pre></div>
+<p>A few fields only make sense on one level.
+<code>output_file_pattern</code> (how the final file is named) and
+<code>sources</code> (where a study came from) belong to a study, so the
+validator rejects them on a category:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>bad <span class="ot">&lt;-</span> category</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>bad<span class="sc">$</span>harmonization<span class="sc">$</span>output_file_pattern <span class="ot">&lt;-</span> <span class="st">&quot;{COHORT}_{LABEL}&quot;</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">validate_definition</span>(bad)<span class="sc">$</span>errors, <span class="at">sep =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt; harmonization.output_file_pattern: not allowed on a category-level definition (study-level only)</span></span></code></pre></div>
+<p>Each variable in a category may also carry a <code>category</code>
+field naming its category. It is added for you when categories are
+composed, as shown below.</p>
+</div>
+<div id="the-bundled-library" class="section level1">
+<h1>The bundled library</h1>
+<p>The package ships a library of categories, one file per category,
+named <code>variable_category_&lt;category_name&gt;.yaml</code>. They
+were made by splitting the 41 variables of the TOPMed Prediabetes v1.7
+definition by topic.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>library_dir <span class="ot">&lt;-</span> <span class="fu">hsgen_file</span>(<span class="st">&quot;harmonizations&quot;</span>, <span class="st">&quot;categories&quot;</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>files <span class="ot">&lt;-</span> <span class="fu">list.files</span>(library_dir, <span class="at">pattern =</span> <span class="st">&quot;</span><span class="sc">\\</span><span class="st">.yaml$&quot;</span>, <span class="at">full.names =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>lib <span class="ot">&lt;-</span> <span class="fu">lapply</span>(files, read_definition)</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>  <span class="at">file      =</span> <span class="fu">sub</span>(<span class="st">&quot;^variable_category_&quot;</span>, <span class="st">&quot;&quot;</span>, <span class="fu">basename</span>(files)),</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>  <span class="at">category  =</span> <span class="fu">vapply</span>(lib, <span class="cf">function</span>(d) d<span class="sc">$</span>harmonization<span class="sc">$</span>category_name, <span class="st">&quot;&quot;</span>),</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>  <span class="at">label     =</span> <span class="fu">vapply</span>(lib, <span class="cf">function</span>(d) d<span class="sc">$</span>harmonization<span class="sc">$</span>label, <span class="st">&quot;&quot;</span>),</span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>  <span class="at">version   =</span> <span class="fu">vapply</span>(lib, <span class="cf">function</span>(d) d<span class="sc">$</span>harmonization<span class="sc">$</span>version, <span class="st">&quot;&quot;</span>),</span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">vapply</span>(lib, <span class="cf">function</span>(d) <span class="fu">length</span>(d<span class="sc">$</span>variables), <span class="dv">1</span><span class="dt">L</span>)</span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a>)</span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt;                              file                  category             label</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt; 1    Anthropometry_variables.yaml   Anthropometry_variables     Anthropometry</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt; 2   Blood_pressure_variables.yaml  Blood_pressure_variables    Blood pressure</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt; 3           Cancer_variables.yaml          Cancer_variables            Cancer</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co">#&gt; 4   Cardiovascular_variables.yaml  Cardiovascular_variables    Cardiovascular</span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="co">#&gt; 5            dbGAP_variables.yaml           dbGAP_variables   dbGAP variables</span></span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a><span class="co">#&gt; 6   Demographic_variables_v2.yaml     Demographic_variables      Demographics</span></span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a><span class="co">#&gt; 7      Demographic_variables.yaml     Demographic_variables      Demographics</span></span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a><span class="co">#&gt; 8  Diabetes_status_variables.yaml Diabetes_status_variables   Diabetes status</span></span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a><span class="co">#&gt; 9         Glycemic_variables.yaml        Glycemic_variables Glycemic measures</span></span>
+<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a><span class="co">#&gt; 10           Lipid_variables.yaml           Lipid_variables            Lipids</span></span>
+<span id="cb3-23"><a href="#cb3-23" tabindex="-1"></a><span class="co">#&gt; 11      Medication_variables.yaml      Medication_variables       Medications</span></span>
+<span id="cb3-24"><a href="#cb3-24" tabindex="-1"></a><span class="co">#&gt;    version variables</span></span>
+<span id="cb3-25"><a href="#cb3-25" tabindex="-1"></a><span class="co">#&gt; 1        1         5</span></span>
+<span id="cb3-26"><a href="#cb3-26" tabindex="-1"></a><span class="co">#&gt; 2        1         2</span></span>
+<span id="cb3-27"><a href="#cb3-27" tabindex="-1"></a><span class="co">#&gt; 3        1         1</span></span>
+<span id="cb3-28"><a href="#cb3-28" tabindex="-1"></a><span class="co">#&gt; 4        1         2</span></span>
+<span id="cb3-29"><a href="#cb3-29" tabindex="-1"></a><span class="co">#&gt; 5        1         5</span></span>
+<span id="cb3-30"><a href="#cb3-30" tabindex="-1"></a><span class="co">#&gt; 6        1         6</span></span>
+<span id="cb3-31"><a href="#cb3-31" tabindex="-1"></a><span class="co">#&gt; 7        1         4</span></span>
+<span id="cb3-32"><a href="#cb3-32" tabindex="-1"></a><span class="co">#&gt; 8        1        10</span></span>
+<span id="cb3-33"><a href="#cb3-33" tabindex="-1"></a><span class="co">#&gt; 9        1         7</span></span>
+<span id="cb3-34"><a href="#cb3-34" tabindex="-1"></a><span class="co">#&gt; 10       1         3</span></span>
+<span id="cb3-35"><a href="#cb3-35" tabindex="-1"></a><span class="co">#&gt; 11       1         2</span></span></code></pre></div>
+<p>Two of these files, <code>Demographic_variables</code> and
+<code>Demographic_variables_v2</code>, have the same
+<code>category_name</code>. The second adds <code>Race</code> and
+<code>Ethnicity</code> to the first four variables:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>demo_v1 <span class="ot">&lt;-</span> <span class="fu">read_definition</span>(<span class="fu">file.path</span>(library_dir, <span class="st">&quot;variable_category_Demographic_variables.yaml&quot;</span>))</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>demo_v2 <span class="ot">&lt;-</span> <span class="fu">read_definition</span>(<span class="fu">file.path</span>(library_dir, <span class="st">&quot;variable_category_Demographic_variables_v2.yaml&quot;</span>))</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="fu">vapply</span>(demo_v1<span class="sc">$</span>variables, <span class="st">`</span><span class="at">[[</span><span class="st">`</span>, <span class="st">&quot;&quot;</span>, <span class="st">&quot;name&quot;</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Study_Site&quot;       &quot;Attended_exam_EX&quot; &quot;Age_EX&quot;           &quot;Sex&quot;</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="fu">vapply</span>(demo_v2<span class="sc">$</span>variables, <span class="st">`</span><span class="at">[[</span><span class="st">`</span>, <span class="st">&quot;&quot;</span>, <span class="st">&quot;name&quot;</span>)</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Study_Site&quot;       &quot;Attended_exam_EX&quot; &quot;Age_EX&quot;           &quot;Sex&quot;             </span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt; [5] &quot;Race&quot;             &quot;Ethnicity&quot;</span></span></code></pre></div>
+<p>They are two alternatives for the same category, so a study uses one
+or the other, never both (composition would refuse, as shown later).</p>
+<p>One category is special. <code>dbGAP_variables</code> holds the
+identifiers that every output file needs: <code>Cohort</code>,
+<code>Cohort_Phase</code>, <code>dbGaP_Subject_ID</code>,
+<code>Subject_ID</code> and <code>Cohort_ID</code>. The merge-key and
+linkage steps are the same for every study, so this <strong>core
+category</strong> is always part of a study.
+<code>is_core_category()</code> identifies it:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>CORE_CATEGORY_NAME</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;dbGAP_variables&quot;</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="fu">vapply</span>(lib, is_core_category, <span class="fu">logical</span>(<span class="dv">1</span>))</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt;  [1] FALSE FALSE FALSE FALSE  TRUE FALSE FALSE FALSE FALSE FALSE FALSE</span></span></code></pre></div>
+</div>
+<div id="composing-a-study-definition" class="section level1">
+<h1>Composing a study definition</h1>
+<p><code>compose_definitions()</code> takes a list of category
+definitions, or paths to their files, and returns one study definition.
+You give the study a name and a version:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>cat_path <span class="ot">&lt;-</span> <span class="cf">function</span>(name) {</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  <span class="fu">file.path</span>(library_dir, <span class="fu">sprintf</span>(<span class="st">&quot;variable_category_%s.yaml&quot;</span>, name))</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>}</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>mini <span class="ot">&lt;-</span> <span class="fu">compose_definitions</span>(</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>  <span class="fu">list</span>(<span class="fu">cat_path</span>(<span class="st">&quot;Demographic_variables&quot;</span>), <span class="fu">cat_path</span>(<span class="st">&quot;Glycemic_variables&quot;</span>)),</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>  <span class="at">name =</span> <span class="st">&quot;Mini_Study&quot;</span>, <span class="at">version =</span> <span class="st">&quot;1&quot;</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>)</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="fu">definition_kind</span>(mini)</span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt; [1] &quot;study&quot;</span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="fu">length</span>(mini<span class="sc">$</span>variables)</span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co">#&gt; [1] 16</span></span></code></pre></div>
+<p>Three things happened that you did not ask for.</p>
+<p><strong>The core category was added.</strong> You listed two
+categories, but the result has three:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">definition_categories</span>(mini)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;dbGAP_variables&quot;       &quot;Demographic_variables&quot; &quot;Glycemic_variables&quot;</span></span></code></pre></div>
+<p><strong>Every variable was stamped with its category,</strong> so you
+can always tell where it came from:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  <span class="at">variable =</span> <span class="fu">vapply</span>(mini<span class="sc">$</span>variables, <span class="st">`</span><span class="at">[[</span><span class="st">`</span>, <span class="st">&quot;&quot;</span>, <span class="st">&quot;name&quot;</span>),</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>  <span class="at">category =</span> <span class="fu">vapply</span>(mini<span class="sc">$</span>variables, <span class="st">`</span><span class="at">[[</span><span class="st">`</span>, <span class="st">&quot;&quot;</span>, <span class="st">&quot;category&quot;</span>)</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>)</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt;            variable              category</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt; 1            Cohort       dbGAP_variables</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt; 2      Cohort_Phase       dbGAP_variables</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt; 3  dbGaP_Subject_ID       dbGAP_variables</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt; 4        Subject_ID       dbGAP_variables</span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt; 5         Cohort_ID       dbGAP_variables</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt; 6        Study_Site Demographic_variables</span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="co">#&gt; 7  Attended_exam_EX Demographic_variables</span></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="co">#&gt; 8            Age_EX Demographic_variables</span></span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="co">#&gt; 9               Sex Demographic_variables</span></span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a><span class="co">#&gt; 10          Fast_EX    Glycemic_variables</span></span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a><span class="co">#&gt; 11           GLU_EX    Glycemic_variables</span></span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a><span class="co">#&gt; 12            FG_EX    Glycemic_variables</span></span>
+<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a><span class="co">#&gt; 13         RNDGL_EX    Glycemic_variables</span></span>
+<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a><span class="co">#&gt; 14           INS_EX    Glycemic_variables</span></span>
+<span id="cb8-20"><a href="#cb8-20" tabindex="-1"></a><span class="co">#&gt; 15         HbA1c_EX    Glycemic_variables</span></span>
+<span id="cb8-21"><a href="#cb8-21" tabindex="-1"></a><span class="co">#&gt; 16        TwohrG_EX    Glycemic_variables</span></span></code></pre></div>
+<p><strong>Provenance was recorded.</strong>
+<code>harmonization.sources</code> lists every input with its file,
+category and version:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(mini<span class="sc">$</span>harmonization<span class="sc">$</span>sources, as.data.frame))</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="co">#&gt;                                           file         category_name version</span></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="co">#&gt; 1       variable_category_dbGAP_variables.yaml       dbGAP_variables       1</span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co">#&gt; 2 variable_category_Demographic_variables.yaml Demographic_variables       1</span></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co">#&gt; 3    variable_category_Glycemic_variables.yaml    Glycemic_variables       1</span></span></code></pre></div>
+<p>The composed definition is an ordinary study definition: it
+validates, it can be written with <code>write_definition()</code>, and
+it can be used to generate scripts.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">validate_definition</span>(mini)<span class="sc">$</span>valid</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="fu">definition_filename</span>(mini)</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Mini_Study_v1.yaml&quot;</span></span></code></pre></div>
+<p>The result is only as dated as you make it: pass <code>date =</code>
+to record one, and <code>contacts =</code> and <code>label =</code> to
+override the defaults (the union of the inputs’ contacts, and the study
+name).</p>
+<div id="the-order-of-the-variables" class="section level2">
+<h2>The order of the variables</h2>
+<p>Variable order is the column order of the output file (Vignette 3). A
+composed definition lists the categories in the order you gave them,
+with each category’s variables kept in their own order. The core
+category goes first when you leave it out, as in <code>mini</code>
+above, and stays where you put it when you list it yourself. The result
+is not necessarily the order of the original definition.</p>
+<p>Composing every category except the second demographics file
+recreates the 41 variables of v1.7:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>all_files <span class="ot">&lt;-</span> files[<span class="sc">!</span><span class="fu">grepl</span>(<span class="st">&quot;_v2&quot;</span>, files)]</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>full <span class="ot">&lt;-</span> <span class="fu">compose_definitions</span>(<span class="fu">as.list</span>(all_files),</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>                            <span class="at">name =</span> <span class="st">&quot;TOPMed_Prediabetes_composed&quot;</span>, <span class="at">version =</span> <span class="st">&quot;1.7&quot;</span>)</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="fu">length</span>(full<span class="sc">$</span>variables)</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#&gt; [1] 41</span></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="fu">definition_categories</span>(full)</span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a><span class="co">#&gt;  [1] &quot;Anthropometry_variables&quot;   &quot;Blood_pressure_variables&quot; </span></span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a><span class="co">#&gt;  [3] &quot;Cancer_variables&quot;          &quot;Cardiovascular_variables&quot; </span></span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a><span class="co">#&gt;  [5] &quot;dbGAP_variables&quot;           &quot;Demographic_variables&quot;    </span></span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a><span class="co">#&gt;  [7] &quot;Diabetes_status_variables&quot; &quot;Glycemic_variables&quot;       </span></span>
+<span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a><span class="co">#&gt;  [9] &quot;Lipid_variables&quot;           &quot;Medication_variables&quot;</span></span></code></pre></div>
+<p>It has the same variables as the original, and the same blanking
+rules:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>orig_names <span class="ot">&lt;-</span> <span class="fu">vapply</span>(study<span class="sc">$</span>variables, <span class="st">`</span><span class="at">[[</span><span class="st">`</span>, <span class="st">&quot;&quot;</span>, <span class="st">&quot;name&quot;</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>full_names <span class="ot">&lt;-</span> <span class="fu">vapply</span>(full<span class="sc">$</span>variables, <span class="st">`</span><span class="at">[[</span><span class="st">`</span>, <span class="st">&quot;&quot;</span>, <span class="st">&quot;name&quot;</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="fu">setequal</span>(orig_names, full_names)</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="fu">identical</span>(orig_names, full_names)</span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="co">#&gt; [1] FALSE</span></span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a><span class="fu">c</span>(<span class="at">original =</span> <span class="fu">length</span>(study<span class="sc">$</span>blanking_rules), <span class="at">composed =</span> <span class="fu">length</span>(full<span class="sc">$</span>blanking_rules))</span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a><span class="co">#&gt; original composed </span></span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a><span class="co">#&gt;        2        2</span></span></code></pre></div>
+<p>The order differs, because the categories were composed in
+alphabetical file order. If the column order matters to you, order the
+list of inputs the way you want, or reorder the result with
+<code>definition_move_variable()</code>.</p>
+</div>
+</div>
+<div id="what-composition-refuses-to-do" class="section level1">
+<h1>What composition refuses to do</h1>
+<p>Composition stops with a clear message rather than guess. These rules
+mean a composed definition always means what its parts meant.</p>
+<p><strong>The same category twice.</strong> The two demographics files
+share a category name, so they cannot both be used:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">compose_definitions</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>  <span class="fu">list</span>(<span class="fu">cat_path</span>(<span class="st">&quot;Demographic_variables&quot;</span>), <span class="fu">cat_path</span>(<span class="st">&quot;Demographic_variables_v2&quot;</span>)),</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>  <span class="at">name =</span> <span class="st">&quot;x&quot;</span>, <span class="at">version =</span> <span class="st">&quot;1&quot;</span></span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>)</span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a><span class="co">#&gt; Error:</span></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a><span class="co">#&gt; ! Duplicate category input(s): Demographic_variables</span></span></code></pre></div>
+<p><strong>The same variable in two categories.</strong> There is no
+“last one wins”. Here a second category redefines
+<code>Study_Site</code>:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>clash <span class="ot">&lt;-</span> <span class="fu">definition_new_category</span>(<span class="st">&quot;Other_variables&quot;</span>, <span class="at">version =</span> <span class="st">&quot;1&quot;</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>clash <span class="ot">&lt;-</span> <span class="fu">definition_upsert_variable</span>(clash, <span class="fu">list</span>(<span class="at">name =</span> <span class="st">&quot;Study_Site&quot;</span>, <span class="at">type =</span> <span class="st">&quot;categorical&quot;</span>))</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a><span class="fu">compose_definitions</span>(<span class="fu">list</span>(demo_v1, clash), <span class="at">name =</span> <span class="st">&quot;x&quot;</span>, <span class="at">version =</span> <span class="st">&quot;1&quot;</span>)</span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a><span class="co">#&gt; Error:</span></span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a><span class="co">#&gt; ! Cannot compose: variable name(s) defined in more than one category: &#39;Study_Site&#39; (in Demographic_variables and Other_variables)</span></span></code></pre></div>
+<p><strong>Categories that disagree on how variables are built.</strong>
+The placeholder for the exam, and the codes for missing values, must be
+the same everywhere:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>odd <span class="ot">&lt;-</span> demo_v1</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>odd<span class="sc">$</span>harmonization<span class="sc">$</span>visit_placeholder <span class="ot">&lt;-</span> <span class="st">&quot;_VX&quot;</span></span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a><span class="fu">compose_definitions</span>(<span class="fu">list</span>(odd, <span class="fu">read_definition</span>(<span class="fu">cat_path</span>(<span class="st">&quot;Glycemic_variables&quot;</span>))),</span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>                    <span class="at">name =</span> <span class="st">&quot;x&quot;</span>, <span class="at">version =</span> <span class="st">&quot;1&quot;</span>)</span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a><span class="co">#&gt; Error:</span></span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a><span class="co">#&gt; ! Cannot compose: &#39;visit_placeholder&#39; differs between categories dbGAP_variables and Demographic_variables</span></span></code></pre></div>
+<p><strong>A study as an input.</strong> Only category definitions can
+be composed:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="fu">compose_definitions</span>(<span class="fu">list</span>(study), <span class="at">name =</span> <span class="st">&quot;x&quot;</span>, <span class="at">version =</span> <span class="st">&quot;1&quot;</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="co">#&gt; Error:</span></span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a><span class="co">#&gt; ! compose_definitions() takes category-level definitions only; &#39;TOPMed_Prediabetes&#39; is a study-level definition</span></span></code></pre></div>
+</div>
+<div id="adding-your-own-category" class="section level1">
+<h1>Adding your own category</h1>
+<p>A category does not have to come from the library. Build one as in
+Vignette 3, but with <code>definition_new_category()</code>, and compose
+it alongside library categories. Definitions can be passed as lists as
+well as paths:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>smoking <span class="ot">&lt;-</span> <span class="fu">definition_new_category</span>(<span class="st">&quot;Smoking_variables&quot;</span>, <span class="at">version =</span> <span class="st">&quot;1&quot;</span>, <span class="at">label =</span> <span class="st">&quot;Smoking&quot;</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>smoking <span class="ot">&lt;-</span> <span class="fu">definition_upsert_variable</span>(smoking, <span class="fu">list</span>(</span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>  <span class="at">name =</span> <span class="st">&quot;Smoker_EX&quot;</span>, <span class="at">exam_specific =</span> <span class="cn">TRUE</span>, <span class="at">type =</span> <span class="st">&quot;categorical&quot;</span>,</span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>  <span class="at">description =</span> <span class="st">&quot;Current smoker&quot;</span>, <span class="at">coding =</span> <span class="fu">list</span>(<span class="st">`</span><span class="at">0</span><span class="st">`</span> <span class="ot">=</span> <span class="st">&quot;No&quot;</span>, <span class="st">`</span><span class="at">1</span><span class="st">`</span> <span class="ot">=</span> <span class="st">&quot;Yes&quot;</span>)</span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a>))</span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a>smoking <span class="ot">&lt;-</span> <span class="fu">definition_upsert_variable</span>(smoking, <span class="fu">list</span>(</span>
+<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a>  <span class="at">name =</span> <span class="st">&quot;Cigs_per_day_EX&quot;</span>, <span class="at">exam_specific =</span> <span class="cn">TRUE</span>, <span class="at">type =</span> <span class="st">&quot;continuous&quot;</span>,</span>
+<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a>  <span class="at">description =</span> <span class="st">&quot;Cigarettes per day&quot;</span>, <span class="at">units =</span> <span class="st">&quot;cigarettes/day&quot;</span></span>
+<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a>))</span>
+<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a></span>
+<span id="cb17-11"><a href="#cb17-11" tabindex="-1"></a><span class="fu">definition_kind</span>(smoking)</span>
+<span id="cb17-12"><a href="#cb17-12" tabindex="-1"></a><span class="co">#&gt; [1] &quot;category&quot;</span></span>
+<span id="cb17-13"><a href="#cb17-13" tabindex="-1"></a><span class="fu">definition_filename</span>(smoking)      <span class="co"># the library naming convention</span></span>
+<span id="cb17-14"><a href="#cb17-14" tabindex="-1"></a><span class="co">#&gt; [1] &quot;variable_category_Smoking_variables.yaml&quot;</span></span>
+<span id="cb17-15"><a href="#cb17-15" tabindex="-1"></a><span class="fu">validate_definition</span>(smoking)<span class="sc">$</span>valid</span>
+<span id="cb17-16"><a href="#cb17-16" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>my_study <span class="ot">&lt;-</span> <span class="fu">compose_definitions</span>(<span class="fu">list</span>(demo_v2, smoking), <span class="at">name =</span> <span class="st">&quot;My_Study&quot;</span>, <span class="at">version =</span> <span class="st">&quot;0.1&quot;</span>)</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a></span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a><span class="fu">definition_categories</span>(my_study)</span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;dbGAP_variables&quot;       &quot;Demographic_variables&quot; &quot;Smoking_variables&quot;</span></span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a><span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(my_study<span class="sc">$</span>harmonization<span class="sc">$</span>sources, as.data.frame))</span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a><span class="co">#&gt;                                           file         category_name version</span></span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a><span class="co">#&gt; 1       variable_category_dbGAP_variables.yaml       dbGAP_variables       1</span></span>
+<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a><span class="co">#&gt; 2 variable_category_Demographic_variables.yaml Demographic_variables       1</span></span>
+<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a><span class="co">#&gt; 3     variable_category_Smoking_variables.yaml     Smoking_variables       1</span></span></code></pre></div>
+<p>Look closely at the <code>file</code> column. For a definition passed
+as a list, <code>sources</code> records the <em>conventional</em>
+library file name for its category, not the file it actually came from.
+Here <code>demo_v2</code> was read from the <code>_v2</code> file, but
+its row shows <code>variable_category_Demographic_variables.yaml</code>.
+When you pass file paths, as in the earlier compositions, the real file
+names are recorded. Pass paths whenever the provenance matters.</p>
+<p>Save your category in the library folder under that name, and it can
+be composed in the same way as the bundled ones:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a>lib_copy <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;my_library&quot;</span>)</span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a><span class="fu">write_definition</span>(smoking, <span class="fu">file.path</span>(lib_copy, <span class="fu">definition_filename</span>(smoking)))</span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a><span class="fu">list.files</span>(lib_copy)</span>
+<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;variable_category_Smoking_variables.yaml&quot;</span></span></code></pre></div>
+</div>
+<div id="taking-a-study-definition-apart" class="section level1">
+<h1>Taking a study definition apart</h1>
+<p>The reverse of composing is <code>decompose_definition()</code>. It
+groups a study definition’s variables by their <code>category</code>
+stamp and rebuilds one category definition for each, so you can edit a
+single category and save it back to the library.</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>parts <span class="ot">&lt;-</span> <span class="fu">decompose_definition</span>(mini)</span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a></span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a><span class="fu">names</span>(parts)</span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;dbGAP_variables&quot;       &quot;Demographic_variables&quot; &quot;Glycemic_variables&quot;</span></span>
+<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a><span class="fu">vapply</span>(parts, <span class="cf">function</span>(p) <span class="fu">length</span>(p<span class="sc">$</span>variables), <span class="dv">1</span><span class="dt">L</span>)</span>
+<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a><span class="co">#&gt;       dbGAP_variables Demographic_variables    Glycemic_variables </span></span>
+<span id="cb20-7"><a href="#cb20-7" tabindex="-1"></a><span class="co">#&gt;                     5                     4                     7</span></span>
+<span id="cb20-8"><a href="#cb20-8" tabindex="-1"></a><span class="fu">vapply</span>(parts, definition_kind, <span class="st">&quot;&quot;</span>)</span>
+<span id="cb20-9"><a href="#cb20-9" tabindex="-1"></a><span class="co">#&gt;       dbGAP_variables Demographic_variables    Glycemic_variables </span></span>
+<span id="cb20-10"><a href="#cb20-10" tabindex="-1"></a><span class="co">#&gt;            &quot;category&quot;            &quot;category&quot;            &quot;category&quot;</span></span></code></pre></div>
+<p>The variables come back as they went in, with the
+<code>category</code> stamp removed:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a>glycemic_in_library <span class="ot">&lt;-</span> <span class="fu">read_definition</span>(<span class="fu">cat_path</span>(<span class="st">&quot;Glycemic_variables&quot;</span>))</span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a><span class="fu">all.equal</span>(parts<span class="sc">$</span>Glycemic_variables<span class="sc">$</span>variables, glycemic_in_library<span class="sc">$</span>variables)</span>
+<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<p>A typical use is to change one category and then re-compose. This
+sets a new description on one glycemic variable and rebuilds the
+study:</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a>gly <span class="ot">&lt;-</span> parts<span class="sc">$</span>Glycemic_variables</span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a>idx <span class="ot">&lt;-</span> <span class="fu">which</span>(<span class="fu">vapply</span>(gly<span class="sc">$</span>variables, <span class="st">`</span><span class="at">[[</span><span class="st">`</span>, <span class="st">&quot;&quot;</span>, <span class="st">&quot;name&quot;</span>) <span class="sc">==</span> <span class="st">&quot;GLU_EX&quot;</span>)</span>
+<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a>gly<span class="sc">$</span>variables[[idx]]<span class="sc">$</span>description <span class="ot">&lt;-</span> <span class="st">&quot;Glucose (edited)&quot;</span></span>
+<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a></span>
+<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a>rebuilt <span class="ot">&lt;-</span> <span class="fu">compose_definitions</span>(<span class="fu">list</span>(parts<span class="sc">$</span>Demographic_variables, gly),</span>
+<span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a>                               <span class="at">name =</span> <span class="st">&quot;Mini_Study&quot;</span>, <span class="at">version =</span> <span class="st">&quot;2&quot;</span>)</span>
+<span id="cb22-7"><a href="#cb22-7" tabindex="-1"></a>rebuilt<span class="sc">$</span>variables[[<span class="fu">which</span>(<span class="fu">vapply</span>(rebuilt<span class="sc">$</span>variables, <span class="st">`</span><span class="at">[[</span><span class="st">`</span>, <span class="st">&quot;&quot;</span>, <span class="st">&quot;name&quot;</span>) <span class="sc">==</span> <span class="st">&quot;GLU_EX&quot;</span>)]]<span class="sc">$</span>description</span>
+<span id="cb22-8"><a href="#cb22-8" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Glucose (edited)&quot;</span></span></code></pre></div>
+<p>Two limits are worth knowing:</p>
+<ul>
+<li>Every variable must have a <code>category</code>. A study that was
+not composed from categories, such as the plain v1.7 file, cannot be
+decomposed:</li>
+</ul>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a><span class="fu">decompose_definition</span>(study)</span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a><span class="co">#&gt; Error:</span></span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a><span class="co">#&gt; ! Cannot decompose: variable(s) without a &#39;category&#39; field: Cohort, Cohort_Phase, Study_Site, dbGaP_Subject_ID, Subject_ID, Cohort_ID, Attended_exam_EX, T2D_self_report_EX, T2D_physician_diagnosis_EX, T2D_treatment_EX, Reported_T2D_EX, CAD_EX, CVD_EX, CA_EX, T1D_EX, SDM_EX, AGE_lt_25_EX, PRG_EX, Age_EX, Sex, Fast_EX, BMI_EX, PBF_EX, HC_EX, WC_EX, WHR_EX, GLU_EX, FG_EX, RNDGL_EX, INS_EX, HbA1c_EX, TwohrG_EX, Lipid_med_EX, HT_med_EX, SBP_EX, DBP_EX, HDL_EX, LDL_EX, TG_EX, Prior_exam_diabetes_diagnosis, Prior_exam_diabetes_diagnosis_gly</span></span></code></pre></div>
+<ul>
+<li>A category’s human-readable <code>label</code> is not stored in the
+study’s <code>sources</code>, so decomposed categories do not get their
+labels back. Blanking rules go to the one category that holds all the
+variables they refer to, and a rule that spans several categories makes
+decomposition stop with an error.</li>
+</ul>
+</div>
+<div id="summary" class="section level1">
+<h1>Summary</h1>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Task</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Tell a study from a category</td>
+<td><code>definition_kind()</code></td>
+</tr>
+<tr class="even">
+<td>Start a new category</td>
+<td><code>definition_new_category()</code></td>
+</tr>
+<tr class="odd">
+<td>Name a file by the library convention</td>
+<td><code>definition_filename()</code></td>
+</tr>
+<tr class="even">
+<td>Combine categories into a study</td>
+<td><code>compose_definitions()</code></td>
+</tr>
+<tr class="odd">
+<td>See which categories a definition has</td>
+<td><code>definition_categories()</code></td>
+</tr>
+<tr class="even">
+<td>Recognize the always-included category</td>
+<td><code>is_core_category()</code>,
+<code>CORE_CATEGORY_NAME</code></td>
+</tr>
+<tr class="odd">
+<td>Split a study back into categories</td>
+<td><code>decompose_definition()</code></td>
+</tr>
+</tbody>
+</table>
+<p>In the app, the Target editor does the same: you tick the categories
+you want, the core category is always on, and saving a single loaded
+category writes a category file while saving several writes a study file
+with its <code>sources</code>.</p>
+<p>The next vignette, <em>Mapping, gap filling and cleaning rules</em>,
+connects a study definition to the variables in your cohort’s data.</p>
+</div>
+<div id="session-information" class="section level1">
+<h1>Session information</h1>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span>
+<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a><span class="co">#&gt; R version 4.6.0 (2026-04-24)</span></span>
+<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a><span class="co">#&gt; Platform: aarch64-apple-darwin23</span></span>
+<span id="cb24-4"><a href="#cb24-4" tabindex="-1"></a><span class="co">#&gt; Running under: macOS Tahoe 26.7.3</span></span>
+<span id="cb24-5"><a href="#cb24-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb24-6"><a href="#cb24-6" tabindex="-1"></a><span class="co">#&gt; Matrix products: default</span></span>
+<span id="cb24-7"><a href="#cb24-7" tabindex="-1"></a><span class="co">#&gt; BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib </span></span>
+<span id="cb24-8"><a href="#cb24-8" tabindex="-1"></a><span class="co">#&gt; LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1</span></span>
+<span id="cb24-9"><a href="#cb24-9" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb24-10"><a href="#cb24-10" tabindex="-1"></a><span class="co">#&gt; locale:</span></span>
+<span id="cb24-11"><a href="#cb24-11" tabindex="-1"></a><span class="co">#&gt; [1] en_US/en_US/en_US/C/en_US/en_US</span></span>
+<span id="cb24-12"><a href="#cb24-12" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb24-13"><a href="#cb24-13" tabindex="-1"></a><span class="co">#&gt; time zone: America/New_York</span></span>
+<span id="cb24-14"><a href="#cb24-14" tabindex="-1"></a><span class="co">#&gt; tzcode source: internal</span></span>
+<span id="cb24-15"><a href="#cb24-15" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb24-16"><a href="#cb24-16" tabindex="-1"></a><span class="co">#&gt; attached base packages:</span></span>
+<span id="cb24-17"><a href="#cb24-17" tabindex="-1"></a><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
+<span id="cb24-18"><a href="#cb24-18" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb24-19"><a href="#cb24-19" tabindex="-1"></a><span class="co">#&gt; other attached packages:</span></span>
+<span id="cb24-20"><a href="#cb24-20" tabindex="-1"></a><span class="co">#&gt; [1] hsgen_0.1.0    testthat_3.3.2</span></span>
+<span id="cb24-21"><a href="#cb24-21" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb24-22"><a href="#cb24-22" tabindex="-1"></a><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
+<span id="cb24-23"><a href="#cb24-23" tabindex="-1"></a><span class="co">#&gt;  [1] sass_0.4.10       generics_0.1.4    xml2_1.6.0        RSQLite_3.53.3   </span></span>
+<span id="cb24-24"><a href="#cb24-24" tabindex="-1"></a><span class="co">#&gt;  [5] stringi_1.8.7     hms_1.1.4         digest_0.6.39     magrittr_2.0.5   </span></span>
+<span id="cb24-25"><a href="#cb24-25" tabindex="-1"></a><span class="co">#&gt;  [9] evaluate_1.0.5    pkgload_1.5.3     fastmap_1.2.0     blob_1.3.0       </span></span>
+<span id="cb24-26"><a href="#cb24-26" tabindex="-1"></a><span class="co">#&gt; [13] rprojroot_2.1.1   jsonlite_2.0.0    zip_3.0.0         pkgbuild_1.4.8   </span></span>
+<span id="cb24-27"><a href="#cb24-27" tabindex="-1"></a><span class="co">#&gt; [17] whisker_0.4.1     brio_1.1.5        DBI_1.3.0         promises_1.5.0   </span></span>
+<span id="cb24-28"><a href="#cb24-28" tabindex="-1"></a><span class="co">#&gt; [21] purrr_1.2.2       jquerylib_0.1.4   cli_3.6.6         shiny_1.14.0     </span></span>
+<span id="cb24-29"><a href="#cb24-29" tabindex="-1"></a><span class="co">#&gt; [25] rlang_1.2.0       bit64_4.8.2       withr_3.0.2       cachem_1.1.0     </span></span>
+<span id="cb24-30"><a href="#cb24-30" tabindex="-1"></a><span class="co">#&gt; [29] yaml_2.3.12       otel_0.2.0        tools_4.6.0       tzdb_0.5.0       </span></span>
+<span id="cb24-31"><a href="#cb24-31" tabindex="-1"></a><span class="co">#&gt; [33] memoise_2.0.1     dplyr_1.2.1       DT_0.34.0         httpuv_1.6.17    </span></span>
+<span id="cb24-32"><a href="#cb24-32" tabindex="-1"></a><span class="co">#&gt; [37] vctrs_0.7.3       R6_2.6.1          mime_0.13         lifecycle_1.0.5  </span></span>
+<span id="cb24-33"><a href="#cb24-33" tabindex="-1"></a><span class="co">#&gt; [41] stringr_1.6.0     htmlwidgets_1.6.4 bit_4.6.0         pkgconfig_2.0.3  </span></span>
+<span id="cb24-34"><a href="#cb24-34" tabindex="-1"></a><span class="co">#&gt; [45] desc_1.4.3        pillar_1.11.1     bslib_0.11.0      later_1.4.8      </span></span>
+<span id="cb24-35"><a href="#cb24-35" tabindex="-1"></a><span class="co">#&gt; [49] glue_1.8.1        Rcpp_1.1.1-1.1    xfun_0.58         tibble_3.3.1     </span></span>
+<span id="cb24-36"><a href="#cb24-36" tabindex="-1"></a><span class="co">#&gt; [53] tidyselect_1.2.1  knitr_1.51        xtable_1.8-8      htmltools_0.5.9  </span></span>
+<span id="cb24-37"><a href="#cb24-37" tabindex="-1"></a><span class="co">#&gt; [57] rmarkdown_2.31    readr_2.2.0       compiler_4.6.0</span></span></code></pre></div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

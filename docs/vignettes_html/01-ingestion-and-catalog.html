@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>1. Ingesting dbGaP metadata and building the catalog</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">1. Ingesting dbGaP metadata and building
+the catalog</h1>
+<h3 class="subtitle">Parsing the XML, filling the local catalog, and the
+three ways to fetch files</h3>
+
+
+<div id="TOC">
+<ul>
+<li><a href="#what-dbgap-metadata-looks-like" id="toc-what-dbgap-metadata-looks-like">What dbGaP metadata looks
+like</a></li>
+<li><a href="#parsing-a-single-file" id="toc-parsing-a-single-file">Parsing a single file</a>
+<ul>
+<li><a href="#the-data-dictionary" id="toc-the-data-dictionary">The data
+dictionary</a></li>
+<li><a href="#the-variable-report" id="toc-the-variable-report">The
+variable report</a></li>
+</ul></li>
+<li><a href="#building-the-catalog-from-a-local-folder" id="toc-building-the-catalog-from-a-local-folder">Building the catalog
+from a local folder</a></li>
+<li><a href="#looking-at-what-is-in-the-catalog" id="toc-looking-at-what-is-in-the-catalog">Looking at what is in the
+catalog</a>
+<ul>
+<li><a href="#removing-a-study" id="toc-removing-a-study">Removing a
+study</a></li>
+</ul></li>
+<li><a href="#where-the-catalog-lives" id="toc-where-the-catalog-lives">Where the catalog lives</a></li>
+<li><a href="#fetching-the-files-local-ncbi-or-a-bucket" id="toc-fetching-the-files-local-ncbi-or-a-bucket">Fetching the files:
+local, NCBI or a bucket</a>
+<ul>
+<li><a href="#from-the-ncbi-public-repository" id="toc-from-the-ncbi-public-repository">From the NCBI public
+repository</a></li>
+<li><a href="#from-a-google-cloud-bucket" id="toc-from-a-google-cloud-bucket">From a Google Cloud bucket</a></li>
+</ul></li>
+<li><a href="#small-helpers" id="toc-small-helpers">Small
+helpers</a></li>
+<li><a href="#summary" id="toc-summary">Summary</a></li>
+<li><a href="#session-information" id="toc-session-information">Session
+information</a></li>
+</ul>
+</div>
+
+<p>Before you can map anything, <code>hsgen</code> needs to know what
+variables the study has. That knowledge comes from the metadata files
+dbGaP publishes alongside every study. This vignette shows how to read
+those files, load them into a searchable <strong>catalog</strong>, and
+get them from a local folder, NCBI or a Google Cloud bucket.</p>
+<p>Everything here is <strong>metadata only</strong>: variable names,
+descriptions, codings and summary statistics. None of these functions
+reads subject-level phenotype data.</p>
+<div id="what-dbgap-metadata-looks-like" class="section level1">
+<h1>What dbGaP metadata looks like</h1>
+<p>dbGaP publishes two XML files for each dataset (each dataset has a
+<code>pht</code> accession):</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Contains</th>
+<th>Parsed by</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>*.data_dict.xml</code></td>
+<td>each variable’s name, description, type, units and coded values</td>
+<td><code>parse_data_dict()</code></td>
+</tr>
+<tr class="even">
+<td><code>*.var_report.xml</code></td>
+<td>what was actually observed: counts, means, coded-value frequencies,
+example values, per consent group</td>
+<td><code>parse_var_report()</code></td>
+</tr>
+</tbody>
+</table>
+<p>A small real sample from the ARIC study
+(<code>phs000280.v9.p3</code>) ships with the package. It holds two
+complete datasets (<code>ANTA</code>, anthropometry at visit 1, and
+<code>DERIVE13</code>, derived variables) and a third,
+<code>GENEVA_ARIC_Subject_Phenotypes</code>, that has only a data
+dictionary.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># Find a file shipped with the package (or in the source checkout)</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>hsgen_file <span class="ot">&lt;-</span> <span class="cf">function</span>(...) {</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>  p <span class="ot">&lt;-</span> <span class="fu">system.file</span>(..., <span class="at">package =</span> <span class="st">&quot;hsgen&quot;</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">nzchar</span>(p)) p <span class="cf">else</span> <span class="fu">file.path</span>(<span class="st">&quot;../inst&quot;</span>, ...)</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>}</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>sample_dir <span class="ot">&lt;-</span> <span class="fu">hsgen_file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;phs000280_sample&quot;</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="fu">list.files</span>(sample_dir)</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co">#&gt; [1] &quot;phs000280.v9.pht000114.v5.GENEVA_ARIC_Subject_Phenotypes.data_dict.xml&quot;</span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="co">#&gt; [2] &quot;phs000280.v9.pht004032.v4.ANTA.data_dict.xml&quot;                          </span></span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="co">#&gt; [3] &quot;phs000280.v9.pht004032.v4.p3.ANTA.var_report.xml&quot;                      </span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a><span class="co">#&gt; [4] &quot;phs000280.v9.pht004063.v4.DERIVE13.data_dict.xml&quot;                      </span></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a><span class="co">#&gt; [5] &quot;phs000280.v9.pht004063.v4.p3.DERIVE13.var_report.xml&quot;</span></span></code></pre></div>
+</div>
+<div id="parsing-a-single-file" class="section level1">
+<h1>Parsing a single file</h1>
+<p>You rarely need the parsers directly, because the ingestion functions
+call them for you. They are useful for inspecting one file, and for
+seeing exactly what the catalog stores.</p>
+<div id="the-data-dictionary" class="section level2">
+<h2>The data dictionary</h2>
+<p><code>parse_data_dict()</code> returns the dataset, its variables and
+its coded values as data frames.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>dd <span class="ot">&lt;-</span> <span class="fu">parse_data_dict</span>(<span class="fu">file.path</span>(sample_dir, <span class="st">&quot;phs000280.v9.pht004032.v4.ANTA.data_dict.xml&quot;</span>))</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">names</span>(dd)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co">#&gt; [1] &quot;dataset&quot;   &quot;variables&quot; &quot;values&quot;</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>dd<span class="sc">$</span>dataset</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt;         pht_id     study_id participant_set             date_created</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt; 1 pht004032.v4 phs000280.v9               3 Mon Sep 22 18:27:37 2025</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="fu">head</span>(dd<span class="sc">$</span>variables[, <span class="fu">c</span>(<span class="st">&quot;phv_id&quot;</span>, <span class="st">&quot;var_name&quot;</span>, <span class="st">&quot;type&quot;</span>, <span class="st">&quot;unit&quot;</span>)], <span class="dv">5</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt;           phv_id   var_name          type unit</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt; 1 phv00203163.v4 SUBJECT_ID        string &lt;NA&gt;</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#&gt; 2 phv00549673.v1      VISIT encoded value &lt;NA&gt;</span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt; 3 phv00203149.v3   ANTAFLAG encoded value &lt;NA&gt;</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co">#&gt; 4 phv00203150.v3     ANTACY        string Year</span></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co">#&gt; 5 phv00203151.v3     ANTA01        string   cm</span></span></code></pre></div>
+<p>Each variable has a <code>phv</code> accession. Variables with a
+fixed set of answers also get their codes and labels listed in
+<code>dd$values</code>:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>dd<span class="sc">$</span>values</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co">#&gt;           phv_id code               label</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt; 1 phv00549673.v1   V1             Visit 1</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; 2 phv00203149.v3    1 Present of the form</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt; 3 phv00510479.v2    C            Computer</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt; 4 phv00510479.v2    P               Paper</span></span></code></pre></div>
+</div>
+<div id="the-variable-report" class="section level2">
+<h2>The variable report</h2>
+<p><code>parse_var_report()</code> adds the observed statistics. It
+returns the dataset, the variables with their statistics, the frequency
+table for each coded variable (<code>enums</code>) and the most common
+values (<code>examples</code>).</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>vr <span class="ot">&lt;-</span> <span class="fu">parse_var_report</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  <span class="fu">file.path</span>(sample_dir, <span class="st">&quot;phs000280.v9.pht004063.v4.p3.DERIVE13.var_report.xml&quot;</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>)</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="fu">names</span>(vr)</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; [1] &quot;dataset&quot;   &quot;variables&quot; &quot;enums&quot;     &quot;examples&quot;</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>vr<span class="sc">$</span>dataset</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt;   dataset_name   dataset_id                                        study_name</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt; 1     DERIVE13 pht004063.v4 Atherosclerosis Risk in Communities (ARIC) Cohort</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt;       study_id participant_set date_created</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt; 1 phs000280.v9               3   2025/09/22</span></span></code></pre></div>
+<p>A continuous variable carries its summary statistics. Here is body
+mass index in the whole study
+(<code>consent_group == &quot;total&quot;</code>):</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>bmi <span class="ot">&lt;-</span> vr<span class="sc">$</span>variables[vr<span class="sc">$</span>variables<span class="sc">$</span>var_name <span class="sc">==</span> <span class="st">&quot;BMI01&quot;</span> <span class="sc">&amp;</span> vr<span class="sc">$</span>variables<span class="sc">$</span>consent_group <span class="sc">==</span> <span class="st">&quot;total&quot;</span>, ]</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>bmi[, <span class="fu">c</span>(<span class="st">&quot;var_name&quot;</span>, <span class="st">&quot;n&quot;</span>, <span class="st">&quot;mean&quot;</span>, <span class="st">&quot;sd&quot;</span>, <span class="st">&quot;median&quot;</span>, <span class="st">&quot;min&quot;</span>, <span class="st">&quot;max&quot;</span>, <span class="st">&quot;units&quot;</span>)]</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt;    var_name     n  mean    sd median  min   max   units</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt; 85    BMI01 15611 27.72 5.373  26.89 14.2 65.91 Kg/(m2)</span></span></code></pre></div>
+<p>A coded variable carries a frequency table instead. Here is the
+fasting-status variable:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>fast_id <span class="ot">&lt;-</span> vr<span class="sc">$</span>variables<span class="sc">$</span>phv_id[vr<span class="sc">$</span>variables<span class="sc">$</span>var_name <span class="sc">==</span> <span class="st">&quot;FAST0802&quot;</span>][<span class="dv">1</span>]</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>enum <span class="ot">&lt;-</span> vr<span class="sc">$</span>enums[vr<span class="sc">$</span>enums<span class="sc">$</span>phv_id <span class="sc">==</span> fast_id <span class="sc">&amp;</span> vr<span class="sc">$</span>enums<span class="sc">$</span>consent_group <span class="sc">==</span> <span class="st">&quot;total&quot;</span>, ]</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>enum[, <span class="fu">c</span>(<span class="st">&quot;code&quot;</span>, <span class="st">&quot;label&quot;</span>, <span class="st">&quot;count&quot;</span>)]</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt;     code                                         label count</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt; 217    1                       Fasting 8 hours or more 15046</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt; 218    0                   Not fasting 8 hours or more   519</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt; 219    T Missing (fasting status cannot be determined)    71</span></span></code></pre></div>
+<p>Every variable appears once for the whole study
+(<code>&quot;total&quot;</code>) and once for each consent group
+(<code>&quot;c1&quot;</code>, <code>&quot;c2&quot;</code>, and so on), so you can see how a
+variable differs between groups.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>vr<span class="sc">$</span>variables[vr<span class="sc">$</span>variables<span class="sc">$</span>var_name <span class="sc">==</span> <span class="st">&quot;BMI01&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;consent_group&quot;</span>, <span class="st">&quot;n&quot;</span>, <span class="st">&quot;mean&quot;</span>)]</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="co">#&gt;    consent_group     n  mean</span></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">#&gt; 85         total 15611 27.72</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt; 86            c1 15105 27.71</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt; 87            c2   506 28.07</span></span></code></pre></div>
+</div>
+</div>
+<div id="building-the-catalog-from-a-local-folder" class="section level1">
+<h1>Building the catalog from a local folder</h1>
+<p><code>local_fetch_and_ingest()</code> reads every
+<code>data_dict</code> and <code>var_report</code> file in a folder and
+loads them into the catalog. Files are paired by dataset, and the
+function returns a summary.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>summary <span class="ot">&lt;-</span> <span class="fu">local_fetch_and_ingest</span>(<span class="at">dir =</span> sample_dir, <span class="at">accession =</span> <span class="st">&quot;phs000280.v9.p3&quot;</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>summary[<span class="fu">c</span>(<span class="st">&quot;datasets_found&quot;</span>, <span class="st">&quot;variables_indexed&quot;</span>, <span class="st">&quot;paired&quot;</span>, <span class="st">&quot;dict_only&quot;</span>, <span class="st">&quot;report_only&quot;</span>)]</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#&gt; $datasets_found</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt; [1] 3</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt; $variables_indexed</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt; [1] 504</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt; $paired</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt; [1] 2</span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="co">#&gt; $dict_only</span></span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="co">#&gt; [1] 1</span></span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a><span class="co">#&gt; $report_only</span></span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a><span class="co">#&gt; [1] 0</span></span></code></pre></div>
+<p>Two datasets had both files (<code>paired</code>). The third had only
+a dictionary (<code>dict_only</code>). That is common for datasets
+shared between consortium projects, whose reports are filed under a
+different study accession. A dataset with one file type is still
+ingested, with less detail, and reported as a warning rather than
+dropped or treated as a failure:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">strwrap</span>(summary<span class="sc">$</span>warnings, <span class="at">width =</span> <span class="dv">80</span>, <span class="at">exdent =</span> <span class="dv">2</span>), <span class="at">sep =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="co">#&gt; No var_report matched for dataset pht000114.v5</span></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="co">#&gt;   (phs000280.v9.pht000114.v5.GENEVA_ARIC_Subject_Phenotypes.data_dict.xml) -</span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co">#&gt;   ingested definitions only, no statistics.</span></span></code></pre></div>
+<p>Ingestion is <strong>idempotent</strong>: running it again replaces
+that study’s rows, so you can safely re-run it after adding files.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>again <span class="ot">&lt;-</span> <span class="fu">local_fetch_and_ingest</span>(sample_dir, <span class="st">&quot;phs000280.v9.p3&quot;</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="fu">identical</span>(again<span class="sc">$</span>variables_indexed, summary<span class="sc">$</span>variables_indexed)</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="fu">nrow</span>(<span class="fu">list_studies</span>())</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="co">#&gt; [1] 1</span></span></code></pre></div>
+<p>A file that can’t be parsed is reported in the warnings, and the rest
+of the folder is still loaded. A folder with no matching files at all is
+an error.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>empty <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;empty_folder&quot;</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="fu">dir.create</span>(empty, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="fu">local_fetch_and_ingest</span>(empty, <span class="st">&quot;phs000280.v9.p3&quot;</span>)</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co">#&gt; Error:</span></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co">#&gt; ! No *.data_dict.xml or *.var_report.xml files found in: /var/folders/_4/xhmmz8yn03b38y0gplhlf_400000gq/T//RtmpFOofly/empty_folder</span></span></code></pre></div>
+</div>
+<div id="looking-at-what-is-in-the-catalog" class="section level1">
+<h1>Looking at what is in the catalog</h1>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="co"># staging_dir is a long local path, so leave it out of the printout</span></span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="fu">list_studies</span>()[, <span class="fu">c</span>(<span class="st">&quot;accession&quot;</span>, <span class="st">&quot;phs_id&quot;</span>, <span class="st">&quot;version&quot;</span>, <span class="st">&quot;participant_set&quot;</span>, <span class="st">&quot;source&quot;</span>)]</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="co">#&gt;         accession    phs_id version participant_set source</span></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="co">#&gt; 1 phs000280.v9.p3 phs000280      v9              p3  local</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">list_datasets</span>()</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="co">#&gt;      accession                           name</span></span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="co">#&gt; 1 pht004032.v4                           ANTA</span></span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="co">#&gt; 2 pht004063.v4                       DERIVE13</span></span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a><span class="co">#&gt; 3 pht000114.v5 GENEVA_ARIC_Subject_Phenotypes</span></span></code></pre></div>
+<p><code>list_variable_types()</code> shows the variable types found in
+the catalog. You can use it to fill a type filter when searching.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">list_variable_types</span>()</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;continuous decimal&quot; &quot;continuous integer&quot; &quot;decimal&quot;           </span></span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a><span class="co">#&gt; [4] &quot;enum_integer&quot;       &quot;enumerated integer&quot; &quot;integer&quot;           </span></span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a><span class="co">#&gt; [7] &quot;string&quot;             &quot;text&quot;</span></span></code></pre></div>
+<p>The catalog is an ordinary SQLite database, so you can also query it
+directly. <code>open_catalog_db()</code> opens it, creating the tables
+if needed. Remember to close the connection when you are done.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>con <span class="ot">&lt;-</span> <span class="fu">open_catalog_db</span>()</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>tables <span class="ot">&lt;-</span> DBI<span class="sc">::</span><span class="fu">dbListTables</span>(con)</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>counts <span class="ot">&lt;-</span> <span class="fu">vapply</span>(tables, <span class="cf">function</span>(t) {</span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>  DBI<span class="sc">::</span><span class="fu">dbGetQuery</span>(con, <span class="fu">paste</span>(<span class="st">&quot;SELECT count(*) AS n FROM&quot;</span>, t))<span class="sc">$</span>n</span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a>}, <span class="fu">numeric</span>(<span class="dv">1</span>))</span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">table =</span> tables, <span class="at">rows =</span> counts, <span class="at">row.names =</span> <span class="cn">NULL</span>)</span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a><span class="co">#&gt;                    table rows</span></span>
+<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a><span class="co">#&gt; 1               datasets    3</span></span>
+<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a><span class="co">#&gt; 2                studies    1</span></span>
+<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a><span class="co">#&gt; 3 variable_consent_stats  426</span></span>
+<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a><span class="co">#&gt; 4   variable_dict_values  706</span></span>
+<span id="cb15-13"><a href="#cb15-13" tabindex="-1"></a><span class="co">#&gt; 5         variable_enums  847</span></span>
+<span id="cb15-14"><a href="#cb15-14" tabindex="-1"></a><span class="co">#&gt; 6      variable_examples 1480</span></span>
+<span id="cb15-15"><a href="#cb15-15" tabindex="-1"></a><span class="co">#&gt; 7              variables  504</span></span></code></pre></div>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Table</th>
+<th>One row per</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>studies</code></td>
+<td>ingested study (accession, source, when it was ingested)</td>
+</tr>
+<tr class="even">
+<td><code>datasets</code></td>
+<td>dataset, with flags for which of the two files it had</td>
+</tr>
+<tr class="odd">
+<td><code>variables</code></td>
+<td>variable, with its description, type, units and total-study
+statistics</td>
+</tr>
+<tr class="even">
+<td><code>variable_dict_values</code></td>
+<td>coded value defined in the data dictionary</td>
+</tr>
+<tr class="odd">
+<td><code>variable_enums</code></td>
+<td>coded value with its observed count, per consent group</td>
+</tr>
+<tr class="even">
+<td><code>variable_examples</code></td>
+<td>example value with its count, per consent group</td>
+</tr>
+<tr class="odd">
+<td><code>variable_consent_stats</code></td>
+<td>variable and consent group, with that group’s statistics</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>DBI<span class="sc">::</span><span class="fu">dbGetQuery</span>(con, <span class="st">&quot;</span></span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="st">  SELECT d.name AS dataset, count(*) AS variables,</span></span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a><span class="st">         sum(v.has_report) AS with_statistics</span></span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a><span class="st">  FROM variables v JOIN datasets d ON d.accession = v.dataset_accession</span></span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a><span class="st">  GROUP BY d.name&quot;</span>)</span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a><span class="co">#&gt;                          dataset variables with_statistics</span></span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a><span class="co">#&gt; 1                           ANTA        20              20</span></span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a><span class="co">#&gt; 2                       DERIVE13       122             122</span></span>
+<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a><span class="co">#&gt; 3 GENEVA_ARIC_Subject_Phenotypes       362               0</span></span>
+<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a></span>
+<span id="cb16-11"><a href="#cb16-11" tabindex="-1"></a>DBI<span class="sc">::</span><span class="fu">dbDisconnect</span>(con)</span></code></pre></div>
+<p>Finding a specific variable is covered in the next vignette. As a
+quick check that the catalog works:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>waist <span class="ot">&lt;-</span> <span class="fu">search_variables</span>(<span class="st">&quot;waist&quot;</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>waist[, <span class="fu">c</span>(<span class="st">&quot;var_name&quot;</span>, <span class="st">&quot;dataset_name&quot;</span>, <span class="st">&quot;has_report&quot;</span>)]</span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a><span class="co">#&gt;    var_name                   dataset_name has_report</span></span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a><span class="co">#&gt; 1   anta07a GENEVA_ARIC_Subject_Phenotypes          0</span></span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a><span class="co">#&gt; 2   antb04a GENEVA_ARIC_Subject_Phenotypes          0</span></span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a><span class="co">#&gt; 3    antc3a GENEVA_ARIC_Subject_Phenotypes          0</span></span>
+<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a><span class="co">#&gt; 4    antd3a GENEVA_ARIC_Subject_Phenotypes          0</span></span>
+<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a><span class="co">#&gt; 5  wsthpr01 GENEVA_ARIC_Subject_Phenotypes          0</span></span>
+<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a><span class="co">#&gt; 6  wsthpr21 GENEVA_ARIC_Subject_Phenotypes          0</span></span>
+<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a><span class="co">#&gt; 7  wsthpr31 GENEVA_ARIC_Subject_Phenotypes          0</span></span>
+<span id="cb17-11"><a href="#cb17-11" tabindex="-1"></a><span class="co">#&gt; 8  wsthpr41 GENEVA_ARIC_Subject_Phenotypes          0</span></span>
+<span id="cb17-12"><a href="#cb17-12" tabindex="-1"></a><span class="co">#&gt; 9   ANTA07A                           ANTA          1</span></span>
+<span id="cb17-13"><a href="#cb17-13" tabindex="-1"></a><span class="co">#&gt; 10 WSTHPR01                       DERIVE13          1</span></span></code></pre></div>
+<p>The two upper-case rows (<code>ANTA07A</code> and
+<code>WSTHPR01</code>) come from the complete datasets and have
+statistics (<code>has_report = 1</code>). The lower-case rows come from
+the dictionary-only GENEVA dataset from earlier, which repeats the same
+measurements without any statistics. Keep this in mind when you pick a
+variable: <code>has_report</code> tells you which kind of row you
+have.</p>
+<div id="removing-a-study" class="section level2">
+<h2>Removing a study</h2>
+<p><code>remove_study()</code> deletes a study’s rows from every table.
+Use it to clean up, or before ingesting the same accession under
+different settings.</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>con <span class="ot">&lt;-</span> <span class="fu">open_catalog_db</span>()</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a><span class="fu">remove_study</span>(con, <span class="st">&quot;phs000280.v9.p3&quot;</span>)</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>DBI<span class="sc">::</span><span class="fu">dbDisconnect</span>(con)</span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a></span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a><span class="fu">nrow</span>(<span class="fu">list_studies</span>())</span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a><span class="co">#&gt; [1] 0</span></span></code></pre></div>
+</div>
+</div>
+<div id="where-the-catalog-lives" class="section level1">
+<h1>Where the catalog lives</h1>
+<p>The catalog and the files fetched for it are kept in a per-user
+folder. <code>app_data_dir()</code> returns it, and creates it if
+needed. The <code>HSGEN_APP_DATA</code> environment variable moves it,
+which this vignette used in its setup chunk to stay out of your real
+catalog.</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a><span class="fu">app_data_dir</span>()</span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;/var/folders/_4/xhmmz8yn03b38y0gplhlf_400000gq/T//RtmpFOofly/hsgen_app_data&quot;</span></span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a><span class="fu">catalog_db_path</span>()</span>
+<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;/var/folders/_4/xhmmz8yn03b38y0gplhlf_400000gq/T//RtmpFOofly/hsgen_app_data/catalog.sqlite&quot;</span></span>
+<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a><span class="fu">study_staging_dir</span>(<span class="st">&quot;phs000280.v9.p3&quot;</span>)</span>
+<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a><span class="co">#&gt; [1] &quot;/var/folders/_4/xhmmz8yn03b38y0gplhlf_400000gq/T//RtmpFOofly/hsgen_app_data/studies/phs000280.v9.p3&quot;</span></span></code></pre></div>
+<p>Because the catalog is a plain file, it persists: closing R and
+reopening it later sees the same data, with no re-ingestion. On a
+platform where the home folder is reset between sessions, set
+<code>HSGEN_APP_DATA</code> to a folder that persists (before loading
+the package, or at the top of your notebook) so the catalog is kept.</p>
+</div>
+<div id="fetching-the-files-local-ncbi-or-a-bucket" class="section level1">
+<h1>Fetching the files: local, NCBI or a bucket</h1>
+<p>The three fetch functions differ only in how the XML files reach the
+staging folder. All three then call the same
+<code>ingest_study()</code>, so the catalog comes out identical
+whichever you use.</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>Where the files come from</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>local_fetch_and_ingest()</code></td>
+<td>a folder already on disk</td>
+<td>nothing</td>
+</tr>
+<tr class="even">
+<td><code>ncbi_fetch_and_ingest()</code></td>
+<td>NCBI’s public dbGaP server, over HTTPS</td>
+<td>internet access; no credentials</td>
+</tr>
+<tr class="odd">
+<td><code>gcs_fetch_and_ingest()</code></td>
+<td>a Google Cloud Storage bucket</td>
+<td><code>gsutil</code>, installed and authenticated</td>
+</tr>
+</tbody>
+</table>
+<div id="from-the-ncbi-public-repository" class="section level2">
+<h2>From the NCBI public repository</h2>
+<p>dbGaP’s variable summaries are public, so this route needs no login
+and works on any machine with internet access, not just Terra.
+<code>ncbi_url_for_accession()</code> builds the directory address from
+the accession:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>url <span class="ot">&lt;-</span> <span class="fu">ncbi_url_for_accession</span>(<span class="st">&quot;phs000280.v9.p3&quot;</span>)</span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>url</span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a><span class="co">#&gt; https://ftp.ncbi.nlm.nih.gov/dbgap/studies/phs000280/phs000280.v9.p3/pheno_variable_summaries/</span></span></code></pre></div>
+<p>It needs a full accession, with a version and participant set:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a><span class="fu">ncbi_url_for_accession</span>(<span class="st">&quot;phs000280&quot;</span>)</span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a><span class="co">#&gt; Error:</span></span>
+<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a><span class="co">#&gt; ! ncbi_url_for_accession() needs a full phs.vN.pN accession, got: phs000280</span></span></code></pre></div>
+<p>Listing and fetching need the network, so they are not run in this
+vignette:</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a><span class="co"># What would be downloaded? Only files for this study (not companion studies</span></span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a><span class="co"># that share the directory)</span></span>
+<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a>files <span class="ot">&lt;-</span> <span class="fu">ncbi_list_files</span>(url, <span class="st">&quot;phs000280.v9.p3&quot;</span>)</span>
+<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a><span class="fu">length</span>(files)</span>
+<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a></span>
+<span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a><span class="co"># Download and ingest, reporting progress every 100 files</span></span>
+<span id="cb22-7"><a href="#cb22-7" tabindex="-1"></a>summary <span class="ot">&lt;-</span> <span class="fu">ncbi_fetch_and_ingest</span>(</span>
+<span id="cb22-8"><a href="#cb22-8" tabindex="-1"></a>  url, <span class="st">&quot;phs000280.v9.p3&quot;</span>,</span>
+<span id="cb22-9"><a href="#cb22-9" tabindex="-1"></a>  <span class="at">progress =</span> <span class="cf">function</span>(done, total, filename) {</span>
+<span id="cb22-10"><a href="#cb22-10" tabindex="-1"></a>    <span class="cf">if</span> (done <span class="sc">%%</span> <span class="dv">100</span> <span class="sc">==</span> <span class="dv">0</span>) <span class="fu">message</span>(done, <span class="st">&quot; / &quot;</span>, total)</span>
+<span id="cb22-11"><a href="#cb22-11" tabindex="-1"></a>  }</span>
+<span id="cb22-12"><a href="#cb22-12" tabindex="-1"></a>)</span></code></pre></div>
+<p>For the full ARIC study this is roughly 800 files (about 415 data
+dictionaries and 398 variable reports), so the first run takes a while.
+Files are saved in the study’s staging folder, and re-running skips
+files already downloaded (<code>files_skipped_existing</code> in the
+summary). An interrupted download therefore resumes where it stopped,
+and the catalog is always rebuilt from the files on disk. Each failed
+download is retried (<code>retries = 3</code> by default) before the
+function stops with an error.</p>
+</div>
+<div id="from-a-google-cloud-bucket" class="section level2">
+<h2>From a Google Cloud bucket</h2>
+<p>If the metadata files are already in your Terra workspace bucket,
+fetch them from there. <code>gcs_list_files()</code> searches the
+consent-group subfolders under the prefix for the study’s files, so you
+can check what it finds before copying anything:</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a><span class="fu">gsutil_available</span>()     <span class="co"># FALSE when the Google Cloud SDK isn&#39;t on this machine</span></span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a></span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a><span class="fu">gcs_list_files</span>(<span class="st">&quot;gs://my-workspace-bucket/dbgap&quot;</span>, <span class="st">&quot;phs000280&quot;</span>)</span>
+<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a></span>
+<span id="cb23-5"><a href="#cb23-5" tabindex="-1"></a><span class="fu">gcs_fetch_and_ingest</span>(<span class="st">&quot;gs://my-workspace-bucket/dbgap&quot;</span>, <span class="st">&quot;phs000280.v9.p3&quot;</span>)</span></code></pre></div>
+<p>The matching files are copied to the staging folder with
+<code>gsutil</code>, then ingested exactly as in the local case. If one
+of the two file types has no matches that is fine, but any other
+<code>gsutil</code> failure (not installed, not authenticated, no such
+bucket) stops with the underlying message instead of returning an empty
+catalog. The Vignette 0 section on local files and cloud buckets
+explains how this fits with the rest of the package.</p>
+</div>
+</div>
+<div id="small-helpers" class="section level1">
+<h1>Small helpers</h1>
+<p>Two helpers that the fetch and search code uses are exported, and are
+handy on their own:</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a><span class="fu">parse_phs_accession</span>(<span class="st">&quot;phs000280.v9.p3&quot;</span>)</span>
+<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a><span class="co">#&gt; $phs</span></span>
+<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a><span class="co">#&gt; [1] &quot;phs000280&quot;</span></span>
+<span id="cb24-4"><a href="#cb24-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb24-5"><a href="#cb24-5" tabindex="-1"></a><span class="co">#&gt; $v</span></span>
+<span id="cb24-6"><a href="#cb24-6" tabindex="-1"></a><span class="co">#&gt; [1] &quot;v9&quot;</span></span>
+<span id="cb24-7"><a href="#cb24-7" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb24-8"><a href="#cb24-8" tabindex="-1"></a><span class="co">#&gt; $p</span></span>
+<span id="cb24-9"><a href="#cb24-9" tabindex="-1"></a><span class="co">#&gt; [1] &quot;p3&quot;</span></span>
+<span id="cb24-10"><a href="#cb24-10" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb24-11"><a href="#cb24-11" tabindex="-1"></a><span class="co">#&gt; $accession</span></span>
+<span id="cb24-12"><a href="#cb24-12" tabindex="-1"></a><span class="co">#&gt; [1] &quot;phs000280.v9.p3&quot;</span></span>
+<span id="cb24-13"><a href="#cb24-13" tabindex="-1"></a></span>
+<span id="cb24-14"><a href="#cb24-14" tabindex="-1"></a><span class="fu">expand_path_template</span>(</span>
+<span id="cb24-15"><a href="#cb24-15" tabindex="-1"></a>  NCBI_URL_TEMPLATE,</span>
+<span id="cb24-16"><a href="#cb24-16" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">phs =</span> <span class="st">&quot;phs000280&quot;</span>, <span class="at">v =</span> <span class="st">&quot;v9&quot;</span>, <span class="at">p =</span> <span class="st">&quot;p3&quot;</span>)</span>
+<span id="cb24-17"><a href="#cb24-17" tabindex="-1"></a>)</span>
+<span id="cb24-18"><a href="#cb24-18" tabindex="-1"></a><span class="co">#&gt; https://ftp.ncbi.nlm.nih.gov/dbgap/studies/phs000280/phs000280.v9.p3/pheno_variable_summaries/</span></span>
+<span id="cb24-19"><a href="#cb24-19" tabindex="-1"></a></span>
+<span id="cb24-20"><a href="#cb24-20" tabindex="-1"></a><span class="co"># The text each variable is indexed under for searching</span></span>
+<span id="cb24-21"><a href="#cb24-21" tabindex="-1"></a><span class="fu">build_search_text</span>(<span class="st">&quot;ANTA07A&quot;</span>, <span class="st">&quot;Waist girth&quot;</span>, <span class="st">&quot;ANTA&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;Computer&quot;</span>, <span class="st">&quot;Paper&quot;</span>))</span>
+<span id="cb24-22"><a href="#cb24-22" tabindex="-1"></a><span class="co">#&gt; [1] &quot;anta07a waist girth anta computer paper&quot;</span></span></code></pre></div>
+</div>
+<div id="summary" class="section level1">
+<h1>Summary</h1>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Task</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Read one dictionary or report</td>
+<td><code>parse_data_dict()</code>, <code>parse_var_report()</code></td>
+</tr>
+<tr class="even">
+<td>Load a study into the catalog</td>
+<td><code>local_fetch_and_ingest()</code>,
+<code>ncbi_fetch_and_ingest()</code>,
+<code>gcs_fetch_and_ingest()</code>, <code>ingest_study()</code></td>
+</tr>
+<tr class="odd">
+<td>See what is loaded</td>
+<td><code>list_studies()</code>, <code>list_datasets()</code>,
+<code>list_variable_types()</code></td>
+</tr>
+<tr class="even">
+<td>Query or remove</td>
+<td><code>open_catalog_db()</code>, <code>remove_study()</code></td>
+</tr>
+<tr class="odd">
+<td>Find the catalog on disk</td>
+<td><code>app_data_dir()</code>, <code>catalog_db_path()</code>,
+<code>study_staging_dir()</code></td>
+</tr>
+</tbody>
+</table>
+<p>The next vignette, <em>Searching variables and inspecting
+detail</em>, uses this catalog to find variables and read their codings
+and statistics.</p>
+</div>
+<div id="session-information" class="section level1">
+<h1>Session information</h1>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span>
+<span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a><span class="co">#&gt; R version 4.6.0 (2026-04-24)</span></span>
+<span id="cb25-3"><a href="#cb25-3" tabindex="-1"></a><span class="co">#&gt; Platform: aarch64-apple-darwin23</span></span>
+<span id="cb25-4"><a href="#cb25-4" tabindex="-1"></a><span class="co">#&gt; Running under: macOS Tahoe 26.7.3</span></span>
+<span id="cb25-5"><a href="#cb25-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb25-6"><a href="#cb25-6" tabindex="-1"></a><span class="co">#&gt; Matrix products: default</span></span>
+<span id="cb25-7"><a href="#cb25-7" tabindex="-1"></a><span class="co">#&gt; BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib </span></span>
+<span id="cb25-8"><a href="#cb25-8" tabindex="-1"></a><span class="co">#&gt; LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1</span></span>
+<span id="cb25-9"><a href="#cb25-9" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb25-10"><a href="#cb25-10" tabindex="-1"></a><span class="co">#&gt; locale:</span></span>
+<span id="cb25-11"><a href="#cb25-11" tabindex="-1"></a><span class="co">#&gt; [1] en_US/en_US/en_US/C/en_US/en_US</span></span>
+<span id="cb25-12"><a href="#cb25-12" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb25-13"><a href="#cb25-13" tabindex="-1"></a><span class="co">#&gt; time zone: America/New_York</span></span>
+<span id="cb25-14"><a href="#cb25-14" tabindex="-1"></a><span class="co">#&gt; tzcode source: internal</span></span>
+<span id="cb25-15"><a href="#cb25-15" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb25-16"><a href="#cb25-16" tabindex="-1"></a><span class="co">#&gt; attached base packages:</span></span>
+<span id="cb25-17"><a href="#cb25-17" tabindex="-1"></a><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
+<span id="cb25-18"><a href="#cb25-18" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb25-19"><a href="#cb25-19" tabindex="-1"></a><span class="co">#&gt; other attached packages:</span></span>
+<span id="cb25-20"><a href="#cb25-20" tabindex="-1"></a><span class="co">#&gt; [1] hsgen_0.1.0    testthat_3.3.2</span></span>
+<span id="cb25-21"><a href="#cb25-21" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb25-22"><a href="#cb25-22" tabindex="-1"></a><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
+<span id="cb25-23"><a href="#cb25-23" tabindex="-1"></a><span class="co">#&gt;  [1] sass_0.4.10       generics_0.1.4    xml2_1.6.0        RSQLite_3.53.3   </span></span>
+<span id="cb25-24"><a href="#cb25-24" tabindex="-1"></a><span class="co">#&gt;  [5] stringi_1.8.7     hms_1.1.4         digest_0.6.39     magrittr_2.0.5   </span></span>
+<span id="cb25-25"><a href="#cb25-25" tabindex="-1"></a><span class="co">#&gt;  [9] evaluate_1.0.5    pkgload_1.5.3     fastmap_1.2.0     blob_1.3.0       </span></span>
+<span id="cb25-26"><a href="#cb25-26" tabindex="-1"></a><span class="co">#&gt; [13] rprojroot_2.1.1   jsonlite_2.0.0    zip_3.0.0         pkgbuild_1.4.8   </span></span>
+<span id="cb25-27"><a href="#cb25-27" tabindex="-1"></a><span class="co">#&gt; [17] whisker_0.4.1     brio_1.1.5        DBI_1.3.0         promises_1.5.0   </span></span>
+<span id="cb25-28"><a href="#cb25-28" tabindex="-1"></a><span class="co">#&gt; [21] purrr_1.2.2       jquerylib_0.1.4   cli_3.6.6         shiny_1.14.0     </span></span>
+<span id="cb25-29"><a href="#cb25-29" tabindex="-1"></a><span class="co">#&gt; [25] crayon_1.5.3      rlang_1.2.0       bit64_4.8.2       withr_3.0.2      </span></span>
+<span id="cb25-30"><a href="#cb25-30" tabindex="-1"></a><span class="co">#&gt; [29] cachem_1.1.0      yaml_2.3.12       otel_0.2.0        tools_4.6.0      </span></span>
+<span id="cb25-31"><a href="#cb25-31" tabindex="-1"></a><span class="co">#&gt; [33] tzdb_0.5.0        memoise_2.0.1     dplyr_1.2.1       DT_0.34.0        </span></span>
+<span id="cb25-32"><a href="#cb25-32" tabindex="-1"></a><span class="co">#&gt; [37] httpuv_1.6.17     vctrs_0.7.3       R6_2.6.1          mime_0.13        </span></span>
+<span id="cb25-33"><a href="#cb25-33" tabindex="-1"></a><span class="co">#&gt; [41] lifecycle_1.0.5   stringr_1.6.0     htmlwidgets_1.6.4 bit_4.6.0        </span></span>
+<span id="cb25-34"><a href="#cb25-34" tabindex="-1"></a><span class="co">#&gt; [45] pkgconfig_2.0.3   desc_1.4.3        pillar_1.11.1     bslib_0.11.0     </span></span>
+<span id="cb25-35"><a href="#cb25-35" tabindex="-1"></a><span class="co">#&gt; [49] later_1.4.8       glue_1.8.1        Rcpp_1.1.1-1.1    xfun_0.58        </span></span>
+<span id="cb25-36"><a href="#cb25-36" tabindex="-1"></a><span class="co">#&gt; [53] tibble_3.3.1      tidyselect_1.2.1  knitr_1.51        xtable_1.8-8     </span></span>
+<span id="cb25-37"><a href="#cb25-37" tabindex="-1"></a><span class="co">#&gt; [57] htmltools_0.5.9   rmarkdown_2.31    readr_2.2.0       compiler_4.6.0</span></span></code></pre></div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

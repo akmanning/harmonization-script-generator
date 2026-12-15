@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>5. Mapping, gap filling and cleaning rules</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">5. Mapping, gap filling and cleaning
+rules</h1>
+<h3 class="subtitle">Connecting a definition to your cohort’s variables,
+finding what is missing, and cleaning the values</h3>
+
+
+<div id="TOC">
+<ul>
+<li><a href="#setup" id="toc-setup">Setup</a></li>
+<li><a href="#part-a.-mapping-files" id="toc-part-a.-mapping-files">Part
+A. Mapping files</a>
+<ul>
+<li><a href="#what-a-mapping-row-says" id="toc-what-a-mapping-row-says">What a mapping row says</a></li>
+<li><a href="#reading-a-mapping-file" id="toc-reading-a-mapping-file">Reading a mapping file</a></li>
+<li><a href="#starting-a-new-mapping-from-a-template" id="toc-starting-a-new-mapping-from-a-template">Starting a new mapping
+from a template</a></li>
+<li><a href="#validating-a-mapping" id="toc-validating-a-mapping">Validating a mapping</a></li>
+</ul></li>
+<li><a href="#part-b.-coverage-and-gap-filling" id="toc-part-b.-coverage-and-gap-filling">Part B. Coverage and gap
+filling</a>
+<ul>
+<li><a href="#how-well-does-a-mapping-cover-the-definition" id="toc-how-well-does-a-mapping-cover-the-definition">How well does a
+mapping cover the definition?</a></li>
+<li><a href="#finding-a-gap" id="toc-finding-a-gap">Finding a
+gap</a></li>
+<li><a href="#filling-a-gap-from-the-catalog" id="toc-filling-a-gap-from-the-catalog">Filling a gap from the
+catalog</a></li>
+<li><a href="#derived-variables" id="toc-derived-variables">Derived
+variables</a></li>
+<li><a href="#category-slices" id="toc-category-slices">Category
+slices</a></li>
+</ul></li>
+<li><a href="#part-c.-cleaning-rules" id="toc-part-c.-cleaning-rules">Part C. Cleaning rules</a>
+<ul>
+<li><a href="#what-a-rule-is" id="toc-what-a-rule-is">What a rule
+is</a></li>
+<li><a href="#compiling-one-rule" id="toc-compiling-one-rule">Compiling
+one rule</a></li>
+<li><a href="#rules-in-sequence" id="toc-rules-in-sequence">Rules in
+sequence</a></li>
+<li><a href="#reading-checking-and-editing-a-rules-file" id="toc-reading-checking-and-editing-a-rules-file">Reading, checking and
+editing a rules file</a></li>
+<li><a href="#getting-a-first-rule-from-the-catalog" id="toc-getting-a-first-rule-from-the-catalog">Getting a first rule from
+the catalog</a></li>
+<li><a href="#why-a-rule-cant-run-something-dangerous" id="toc-why-a-rule-cant-run-something-dangerous">Why a rule can’t run
+something dangerous</a></li>
+</ul></li>
+<li><a href="#summary" id="toc-summary">Summary</a></li>
+<li><a href="#session-information" id="toc-session-information">Session
+information</a></li>
+</ul>
+</div>
+
+<p>Vignette 3 described the <em>target</em> of a harmonization, and
+Vignettes 1 and 2 the variables your study <em>has</em>. This vignette
+joins the two, in three parts that follow the order of the work:</p>
+<ul>
+<li><strong>Part A, mapping files.</strong> A mapping file says, for
+each target variable, where its values come from. You will read one,
+validate it, and start a new one from a template.</li>
+<li><strong>Part B, coverage and gap filling.</strong> Which target
+variables still have no source, and how to fill them from the
+catalog.</li>
+<li><strong>Part C, cleaning rules.</strong> A mapping says
+<em>where</em> a value comes from. A rule says how the raw values are
+turned into the harmonized ones.</li>
+</ul>
+<p>None of this reads any phenotype data. Mapping files, coverage and
+rules are all metadata, and rules are turned into <em>text</em> (R code)
+that only runs later, in the generated scripts.</p>
+<div id="setup" class="section level1">
+<h1>Setup</h1>
+<p>The examples use the ARIC reference project that ships with the
+package, for exam 4: its mapping file, its rules, its project
+configuration and the TOPMed Prediabetes definition. To validate the
+mapping against real variable accessions the vignette also needs a
+catalog, and the package includes a small real one,
+<code>ministudy</code>: the dbGaP metadata for just the 10 datasets that
+the exam 4 mapping uses.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>hsgen_file <span class="ot">&lt;-</span> <span class="cf">function</span>(...) {</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>  p <span class="ot">&lt;-</span> <span class="fu">system.file</span>(..., <span class="at">package =</span> <span class="st">&quot;hsgen&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">nzchar</span>(p)) p <span class="cf">else</span> <span class="fu">file.path</span>(<span class="st">&quot;../inst&quot;</span>, ...)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>}</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="co"># the catalog the mapping is checked against (Vignette 1)</span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="fu">invisible</span>(<span class="fu">local_fetch_and_ingest</span>(<span class="fu">hsgen_file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;ministudy&quot;</span>), <span class="st">&quot;phs000280.v9.p3&quot;</span>))</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co"># the project&#39;s configuration, definition and mapping</span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>config     <span class="ot">&lt;-</span> <span class="fu">read_project_config</span>(<span class="fu">hsgen_file</span>(<span class="st">&quot;examples&quot;</span>, <span class="st">&quot;ARIC&quot;</span>, <span class="st">&quot;config.yaml&quot;</span>))</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>definition <span class="ot">&lt;-</span> <span class="fu">read_definition</span>(<span class="fu">hsgen_file</span>(<span class="st">&quot;harmonizations&quot;</span>, <span class="st">&quot;topmed_prediabetes_v1.7.yaml&quot;</span>))</span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a>mapping_file <span class="ot">&lt;-</span> <span class="fu">hsgen_file</span>(<span class="st">&quot;examples&quot;</span>, <span class="st">&quot;ARIC&quot;</span>, <span class="st">&quot;ARIC_Exam_4_dbGaP_variables_revised_AUG2026.csv&quot;</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a><span class="co"># the same definition built from the category library (Vignette 4), which</span></span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a><span class="co"># Parts B and C use because it knows each variable&#39;s category</span></span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a>library_dir <span class="ot">&lt;-</span> <span class="fu">hsgen_file</span>(<span class="st">&quot;harmonizations&quot;</span>, <span class="st">&quot;categories&quot;</span>)</span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a>category_files <span class="ot">&lt;-</span> <span class="fu">list.files</span>(library_dir, <span class="at">pattern =</span> <span class="st">&quot;</span><span class="sc">\\</span><span class="st">.yaml$&quot;</span>, <span class="at">full.names =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a>category_files <span class="ot">&lt;-</span> category_files[<span class="sc">!</span><span class="fu">grepl</span>(<span class="st">&quot;_v2&quot;</span>, category_files)]</span>
+<span id="cb1-19"><a href="#cb1-19" tabindex="-1"></a>study_def <span class="ot">&lt;-</span> <span class="fu">compose_definitions</span>(<span class="fu">as.list</span>(category_files), <span class="at">name =</span> <span class="st">&quot;ARIC_Study&quot;</span>, <span class="at">version =</span> <span class="st">&quot;1&quot;</span>)</span></code></pre></div>
+</div>
+<div id="part-a.-mapping-files" class="section level1">
+<h1>Part A. Mapping files</h1>
+<div id="what-a-mapping-row-says" class="section level2">
+<h2>What a mapping row says</h2>
+<p>A mapping file is a CSV with one row per source variable, or per
+target variable that has no source. Each exam has its own file. Every
+file has the same 15 columns:</p>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>accession</code>, <code>cohort_label</code></td>
+<td>the study and cohort</td>
+</tr>
+<tr class="even">
+<td><code>dataset_accession</code>, <code>dataset_name</code>,
+<code>dataset_description</code></td>
+<td>the dbGaP dataset the variable lives in</td>
+</tr>
+<tr class="odd">
+<td><code>variable_accession</code>, <code>variable_name</code>,
+<code>variable_description</code></td>
+<td>the dbGaP variable</td>
+</tr>
+<tr class="even">
+<td><code>useTF</code></td>
+<td>whether the row is used. <code>FALSE</code> marks a candidate that
+was considered and rejected</td>
+</tr>
+<tr class="odd">
+<td><code>needs_derived</code></td>
+<td>a flag the generator reads together with
+<code>source_type</code></td>
+</tr>
+<tr class="even">
+<td><code>final_variable_name</code>, <code>final_data_type</code></td>
+<td>the target variable this feeds, and its type</td>
+</tr>
+<tr class="odd">
+<td><code>source_type</code></td>
+<td>what kind of row this is (see below)</td>
+</tr>
+<tr class="even">
+<td><code>note</code></td>
+<td>free text for the analyst</td>
+</tr>
+<tr class="odd">
+<td><code>category</code></td>
+<td>the category of the target variable (optional, see Part B)</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>source_type</code> says how the row is used, and has a
+fixed vocabulary:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>SOURCE_TYPE_VALUES</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;dbgap_variable&quot; &quot;derived&quot;        &quot;constant&quot;       &quot;not_available&quot; </span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co">#&gt; [5] &quot;merge_key&quot;      &quot;helper&quot;</span></span></code></pre></div>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><code>source_type</code></th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>dbgap_variable</code></td>
+<td>taken straight from a dbGaP variable and renamed to the final
+name</td>
+</tr>
+<tr class="even">
+<td><code>derived</code></td>
+<td>computed from other variables. This row carries the final name and
+type</td>
+</tr>
+<tr class="odd">
+<td><code>helper</code></td>
+<td>an input to a derived variable, extracted under a
+<code>&lt;VARNAME&gt;_derive_&lt;target&gt;</code> name</td>
+</tr>
+<tr class="even">
+<td><code>constant</code></td>
+<td>the same value for everyone, for example the cohort label</td>
+</tr>
+<tr class="odd">
+<td><code>not_available</code></td>
+<td>the study has no equivalent. The column is filled with the missing
+code</td>
+</tr>
+<tr class="even">
+<td><code>merge_key</code></td>
+<td>the key (the subject ID) that joins a dataset to the others</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="reading-a-mapping-file" class="section level2">
+<h2>Reading a mapping file</h2>
+<p><code>parse_mapping_csv()</code> reads a file and returns the data
+with some metadata. It does not stop on a badly formed file. Problems
+come back as <em>findings</em> so that even a legacy file can be read
+far enough to be checked and reported on.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>parsed <span class="ot">&lt;-</span> <span class="fu">parse_mapping_csv</span>(mapping_file)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="fu">names</span>(parsed)</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;data&quot;            &quot;exam&quot;            &quot;category&quot;        &quot;encoding&quot;       </span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt; [5] &quot;columns_present&quot; &quot;findings&quot;</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>parsed<span class="sc">$</span>exam</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; [1] 4</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>parsed<span class="sc">$</span>encoding</span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; [1] &quot;UTF-8&quot;</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="fu">dim</span>(parsed<span class="sc">$</span>data)</span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt; [1] 56 15</span></span></code></pre></div>
+<p>The exam number was read from the file name. The one finding is only
+informational: this file has no <code>category</code> column and its
+name does not follow the category naming convention (Part B), so it is
+treated as one uncategorized file:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>parsed<span class="sc">$</span>findings[, <span class="fu">c</span>(<span class="st">&quot;check_id&quot;</span>, <span class="st">&quot;severity&quot;</span>, <span class="st">&quot;message&quot;</span>)]</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co">#&gt;            check_id severity</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt; 1 parse_no_category     info</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt;                                                                                                            message</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; 1 legacy mapping file (no &#39;category&#39; column and no &#39;..._exam&lt;N&gt;_&lt;category&gt;.csv&#39; filename); parsed as uncategorized</span></span></code></pre></div>
+<p>The data is a data frame of exactly the 15 columns. The first rows
+show the kinds of row that make up a mapping:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>mapping <span class="ot">&lt;-</span> parsed<span class="sc">$</span>data</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>mapping[<span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>, <span class="fu">c</span>(<span class="st">&quot;dataset_name&quot;</span>, <span class="st">&quot;variable_name&quot;</span>, <span class="st">&quot;final_variable_name&quot;</span>, <span class="st">&quot;source_type&quot;</span>, <span class="st">&quot;useTF&quot;</span>)]</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt;   dataset_name variable_name final_variable_name    source_type useTF</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt; 1         &lt;NA&gt;          &lt;NA&gt;              Cohort       constant  TRUE</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt; 2         &lt;NA&gt;          &lt;NA&gt;        Cohort_Phase       constant  TRUE</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt; 3     DERIVE48      V4CENTER          Study_Site dbgap_variable  TRUE</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt; 4 ARIC_Subject    SUBJECT_ID    dbGaP_Subject_ID dbgap_variable  TRUE</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt; 5     DERIVE48    SUBJECT_ID          Subject_ID dbgap_variable  TRUE</span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt; 6         &lt;NA&gt;          &lt;NA&gt;           Cohort_ID       constant  TRUE</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt; 7     DERIVE48      COMPLET4    Attended_exam_E4 dbgap_variable  TRUE</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt; 8       PHXB04        PHXB6C  T2D_self_report_E4 dbgap_variable  TRUE</span></span></code></pre></div>
+<p>The <code>needs_derived</code> flag goes with the source type:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">table</span>(<span class="at">needs_derived =</span> mapping<span class="sc">$</span>needs_derived, <span class="at">source_type =</span> mapping<span class="sc">$</span>source_type, <span class="at">useNA =</span> <span class="st">&quot;ifany&quot;</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="co">#&gt;              source_type</span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt; needs_derived constant dbgap_variable derived helper merge_key not_available</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt;             M        0              0       0      0         9             0</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt;             N        3             21       0      0         0             6</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt;             Y        0              4       7      6         0             0</span></span></code></pre></div>
+<p>Parse-level problems are reported as findings. Here is what happens
+to a file with an invalid <code>source_type</code>:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>typo <span class="ot">&lt;-</span> mapping</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>typo<span class="sc">$</span>source_type[<span class="dv">3</span>] <span class="ot">&lt;-</span> <span class="st">&quot;dbgap_variabel&quot;</span></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>typo_path <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;ARIC_Exam_4_typo.csv&quot;</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="fu">write.csv</span>(typo, typo_path, <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">na =</span> <span class="st">&quot;&quot;</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="fu">parse_mapping_csv</span>(typo_path)<span class="sc">$</span>findings[, <span class="fu">c</span>(<span class="st">&quot;check_id&quot;</span>, <span class="st">&quot;severity&quot;</span>, <span class="st">&quot;row&quot;</span>, <span class="st">&quot;message&quot;</span>)]</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt;                    check_id severity row</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt; 1 parse_invalid_source_type    error   3</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt;                                                                                                                      message</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co">#&gt; 1 Invalid source_type &#39;dbgap_variabel&#39; (must be one of: dbgap_variable, derived, constant, not_available, merge_key, helper)</span></span></code></pre></div>
+<p>A file that is not UTF-8 (for example one saved from a spreadsheet
+with Windows encoding) is detected and re-read with its own encoding,
+with a warning asking you to re-save it as UTF-8. A missing required
+column is an error finding.</p>
+</div>
+<div id="starting-a-new-mapping-from-a-template" class="section level2">
+<h2>Starting a new mapping from a template</h2>
+<p>For a new cohort or exam you do not start from an empty file.
+<code>generate_blank_mapping_template()</code> writes one row per
+variable of the definition, with the target name (expanded for the exam)
+and type filled in, and a <code>derived</code> source type pre-set for
+the variables whose definition declares a derivation:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>template <span class="ot">&lt;-</span> <span class="fu">generate_blank_mapping_template</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  definition, <span class="at">exam =</span> <span class="dv">4</span>, <span class="at">accession =</span> <span class="st">&quot;phs000280.v9.p3&quot;</span>, <span class="at">cohort_label =</span> <span class="st">&quot;ARIC&quot;</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>)</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="fu">dim</span>(template)</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt; [1] 41 15</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="fu">head</span>(template[, <span class="fu">c</span>(<span class="st">&quot;final_variable_name&quot;</span>, <span class="st">&quot;final_data_type&quot;</span>, <span class="st">&quot;source_type&quot;</span>)], <span class="dv">8</span>)</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt;   final_variable_name final_data_type source_type</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt; 1              Cohort          string        &lt;NA&gt;</span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt; 2        Cohort_Phase     categorical        &lt;NA&gt;</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt; 3          Study_Site     categorical        &lt;NA&gt;</span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="co">#&gt; 4    dbGaP_Subject_ID       character        &lt;NA&gt;</span></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="co">#&gt; 5          Subject_ID       character        &lt;NA&gt;</span></span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="co">#&gt; 6           Cohort_ID     categorical        &lt;NA&gt;</span></span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a><span class="co">#&gt; 7    Attended_exam_E4     categorical        &lt;NA&gt;</span></span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a><span class="co">#&gt; 8  T2D_self_report_E4     categorical        &lt;NA&gt;</span></span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a>template<span class="sc">$</span>final_variable_name[template<span class="sc">$</span>source_type <span class="sc">%in%</span> <span class="st">&quot;derived&quot;</span>]</span>
+<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a><span class="co">#&gt; [1] &quot;FG_E4&quot;                             &quot;RNDGL_E4&quot;                         </span></span>
+<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a><span class="co">#&gt; [3] &quot;Prior_exam_diabetes_diagnosis&quot;     &quot;Prior_exam_diabetes_diagnosis_gly&quot;</span></span></code></pre></div>
+<p>Everything about the <em>source</em> (the dataset and variable) is
+blank, for you to fill in, perhaps with the help of the catalog search
+from Vignette 2. With a definition composed from categories you can
+restrict the template to one category, which pre-fills the
+<code>category</code> column:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>lipid_template <span class="ot">&lt;-</span> <span class="fu">generate_blank_mapping_template</span>(study_def, <span class="at">exam =</span> <span class="dv">4</span>, <span class="at">category =</span> <span class="st">&quot;Lipid_variables&quot;</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>lipid_template[, <span class="fu">c</span>(<span class="st">&quot;final_variable_name&quot;</span>, <span class="st">&quot;final_data_type&quot;</span>, <span class="st">&quot;category&quot;</span>)]</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="co">#&gt;   final_variable_name final_data_type        category</span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co">#&gt; 1              HDL_E4      continuous Lipid_variables</span></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co">#&gt; 2              LDL_E4      continuous Lipid_variables</span></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="co">#&gt; 3               TG_E4      continuous Lipid_variables</span></span></code></pre></div>
+<p><code>write_blank_mapping_template()</code> saves a template as a
+CSV, ready to edit:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>path <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;ARIC_exam4_Lipid_variables.csv&quot;</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="fu">write_blank_mapping_template</span>(study_def, <span class="at">exam =</span> <span class="dv">4</span>, <span class="at">path =</span> path, <span class="at">category =</span> <span class="st">&quot;Lipid_variables&quot;</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="fu">readLines</span>(path, <span class="at">n =</span> <span class="dv">2</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;accession,cohort_label,dataset_accession,dataset_name,dataset_description,variable_accession,variable_name,variable_description,useTF,needs_derived,final_variable_name,final_data_type,source_type,note,category&quot;</span></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="co">#&gt; [2] &quot;,,,,,,,,,,HDL_E4,continuous,,,Lipid_variables&quot;</span></span></code></pre></div>
+</div>
+<div id="validating-a-mapping" class="section level2">
+<h2>Validating a mapping</h2>
+<p><code>validate_mapping()</code> checks a parsed mapping against the
+catalog and the definition, and returns every problem it finds.
+<code>valid</code> is <code>TRUE</code> when there are no
+<code>error</code>-level findings, and warnings do not make a mapping
+invalid.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">validate_mapping</span>(parsed, definition)</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>result<span class="sc">$</span>valid</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="fu">summarize_findings</span>(result<span class="sc">$</span>findings)</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#&gt;   error warning    info </span></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#&gt;       0       0       1</span></span></code></pre></div>
+<p>The shipped ARIC exam 4 mapping is clean: the only finding is the
+informational one from parsing. To see the checks at work, here is a
+copy with several deliberate mistakes: a wrong variable name, an
+accession that is not in the catalog, two rows for the same target, a
+target name that is not valid in R, a name that is not in the
+definition, and a flagged note.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>broken <span class="ot">&lt;-</span> parsed</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>broken<span class="sc">$</span>data<span class="sc">$</span>variable_name[<span class="dv">3</span>]        <span class="ot">&lt;-</span> <span class="st">&quot;WRONG&quot;</span>                     <span class="co"># does not match its accession</span></span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>broken<span class="sc">$</span>data<span class="sc">$</span>variable_accession[<span class="dv">8</span>]   <span class="ot">&lt;-</span> <span class="st">&quot;phv99999999.v1.p3&quot;</span>        <span class="co"># not in the catalog</span></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>broken<span class="sc">$</span>data<span class="sc">$</span>final_variable_name[<span class="dv">12</span>] <span class="ot">&lt;-</span> broken<span class="sc">$</span>data<span class="sc">$</span>final_variable_name[<span class="dv">7</span>]   <span class="co"># duplicate target</span></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>broken<span class="sc">$</span>data<span class="sc">$</span>final_variable_name[<span class="dv">13</span>] <span class="ot">&lt;-</span> <span class="st">&quot;bad name&quot;</span>                  <span class="co"># not a valid R name</span></span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a>broken<span class="sc">$</span>data<span class="sc">$</span>note[<span class="dv">14</span>]                <span class="ot">&lt;-</span> <span class="st">&quot;CAUTION verify this&quot;</span>       <span class="co"># flagged for attention</span></span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a>broken<span class="sc">$</span>data<span class="sc">$</span>final_variable_name[<span class="dv">15</span>] <span class="ot">&lt;-</span> <span class="st">&quot;Not_In_Definition&quot;</span>         <span class="co"># not a definition variable</span></span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a></span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a>bad <span class="ot">&lt;-</span> <span class="fu">validate_mapping</span>(broken, definition)</span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a></span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a>bad<span class="sc">$</span>valid</span>
+<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a><span class="co">#&gt; [1] FALSE</span></span>
+<span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a><span class="fu">summarize_findings</span>(bad<span class="sc">$</span>findings)</span>
+<span id="cb12-14"><a href="#cb12-14" tabindex="-1"></a><span class="co">#&gt;   error warning    info </span></span>
+<span id="cb12-15"><a href="#cb12-15" tabindex="-1"></a><span class="co">#&gt;       7       4       1</span></span>
+<span id="cb12-16"><a href="#cb12-16" tabindex="-1"></a>bad<span class="sc">$</span>findings[, <span class="fu">c</span>(<span class="st">&quot;severity&quot;</span>, <span class="st">&quot;check_id&quot;</span>, <span class="st">&quot;row&quot;</span>, <span class="st">&quot;column&quot;</span>)]</span>
+<span id="cb12-17"><a href="#cb12-17" tabindex="-1"></a><span class="co">#&gt;    severity                      check_id row              column</span></span>
+<span id="cb12-18"><a href="#cb12-18" tabindex="-1"></a><span class="co">#&gt; 1      info             parse_no_category  NA                &lt;NA&gt;</span></span>
+<span id="cb12-19"><a href="#cb12-19" tabindex="-1"></a><span class="co">#&gt; 2     error      catalog_variable_missing   8  variable_accession</span></span>
+<span id="cb12-20"><a href="#cb12-20" tabindex="-1"></a><span class="co">#&gt; 3     error      catalog_varname_mismatch   3       variable_name</span></span>
+<span id="cb12-21"><a href="#cb12-21" tabindex="-1"></a><span class="co">#&gt; 4     error    definition_orphan_variable  13 final_variable_name</span></span>
+<span id="cb12-22"><a href="#cb12-22" tabindex="-1"></a><span class="co">#&gt; 5     error    definition_orphan_variable  15 final_variable_name</span></span>
+<span id="cb12-23"><a href="#cb12-23" tabindex="-1"></a><span class="co">#&gt; 6   warning definition_uncovered_variable  NA final_variable_name</span></span>
+<span id="cb12-24"><a href="#cb12-24" tabindex="-1"></a><span class="co">#&gt; 7   warning definition_uncovered_variable  NA final_variable_name</span></span>
+<span id="cb12-25"><a href="#cb12-25" tabindex="-1"></a><span class="co">#&gt; 8   warning definition_uncovered_variable  NA final_variable_name</span></span>
+<span id="cb12-26"><a href="#cb12-26" tabindex="-1"></a><span class="co">#&gt; 9     error      row_duplicate_final_name   7 final_variable_name</span></span>
+<span id="cb12-27"><a href="#cb12-27" tabindex="-1"></a><span class="co">#&gt; 10    error      row_duplicate_final_name  12 final_variable_name</span></span>
+<span id="cb12-28"><a href="#cb12-28" tabindex="-1"></a><span class="co">#&gt; 11    error            row_invalid_r_name  13 final_variable_name</span></span>
+<span id="cb12-29"><a href="#cb12-29" tabindex="-1"></a><span class="co">#&gt; 12  warning              row_note_flagged  14                note</span></span></code></pre></div>
+<p>Each finding names the check that raised it, the row of the file and
+the column, with a message that says what to fix. The full list of
+checks:</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><code>check_id</code></th>
+<th>Severity</th>
+<th>What it catches</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>catalog_variable_missing</code></td>
+<td>error</td>
+<td>the <code>variable_accession</code> is not in the catalog</td>
+</tr>
+<tr class="even">
+<td><code>catalog_varname_mismatch</code></td>
+<td>error</td>
+<td>the <code>variable_name</code> is not the name of that
+accession</td>
+</tr>
+<tr class="odd">
+<td><code>catalog_dataset_mismatch</code></td>
+<td>error</td>
+<td>the <code>dataset_accession</code> is not the dataset of that
+variable</td>
+</tr>
+<tr class="even">
+<td><code>catalog_stale_version</code></td>
+<td>warning</td>
+<td>the accession is an older version than the catalog’s</td>
+</tr>
+<tr class="odd">
+<td><code>row_missing_final_fields</code></td>
+<td>error</td>
+<td>a <code>dbgap_variable</code> row has no final name or type</td>
+</tr>
+<tr class="even">
+<td><code>dataset_missing_merge_key</code></td>
+<td>error</td>
+<td>a dataset is used but has no <code>merge_key</code> row</td>
+</tr>
+<tr class="odd">
+<td><code>row_unmapped_variable</code></td>
+<td>warning</td>
+<td>a row has no <code>source_type</code></td>
+</tr>
+<tr class="even">
+<td><code>definition_orphan_variable</code></td>
+<td>error</td>
+<td>the final name is not a variable of the definition</td>
+</tr>
+<tr class="odd">
+<td><code>definition_uncovered_variable</code></td>
+<td>warning</td>
+<td>a definition variable has no row at all</td>
+</tr>
+<tr class="even">
+<td><code>category_uncovered</code></td>
+<td>warning</td>
+<td>a whole category has no mapped variable (categorized mappings)</td>
+</tr>
+<tr class="odd">
+<td><code>category_unknown</code>,
+<code>category_core_user_supplied</code></td>
+<td>error</td>
+<td>a row names an unknown category, or claims the core one</td>
+</tr>
+<tr class="even">
+<td><code>row_duplicate_final_name</code></td>
+<td>error</td>
+<td>two rows give the same final name</td>
+</tr>
+<tr class="odd">
+<td><code>row_invalid_r_name</code></td>
+<td>error</td>
+<td>the final name cannot be an R column name</td>
+</tr>
+<tr class="even">
+<td><code>row_note_flagged</code></td>
+<td>warning</td>
+<td>the note contains a flag word (listed below)</td>
+</tr>
+</tbody>
+</table>
+<p>The flag words that raise <code>row_note_flagged</code> are:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>NOTE_FLAG_KEYWORDS</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;CAUTION&quot;    &quot;verify&quot;     &quot;DO NOT USE&quot;</span></span></code></pre></div>
+<p>The parse checks add <code>parse_non_utf8_encoding</code>,
+<code>parse_missing_columns</code>,
+<code>parse_invalid_source_type</code> and
+<code>parse_no_category</code>.</p>
+<p>Two details are worth knowing. The check for a stale version is a
+warning, not an error, because dbGaP versions move on while a mapping
+file does not. And the lookup uses the version-independent base
+accession, so an old mapping still finds its variable. By default the
+catalog search covers every ingested study. Pass
+<code>study_accession =</code> to restrict it to one, and
+<code>con =</code> to reuse an open connection.</p>
+</div>
+</div>
+<div id="part-b.-coverage-and-gap-filling" class="section level1">
+<h1>Part B. Coverage and gap filling</h1>
+<div id="how-well-does-a-mapping-cover-the-definition" class="section level2">
+<h2>How well does a mapping cover the definition?</h2>
+<p>For each variable of a definition, a mapping either covers it or does
+not. <code>coverage_status_for_exam()</code> gives each variable one of
+these statuses:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>COVERAGE_STATUSES</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;mapped&quot;        &quot;derived&quot;       &quot;constant&quot;      &quot;not available&quot;</span></span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a><span class="co">#&gt; [5] &quot;missing&quot;</span></span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>status <span class="ot">&lt;-</span> <span class="fu">coverage_status_for_exam</span>(mapping, definition, <span class="at">exam =</span> <span class="dv">4</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="fu">head</span>(status)</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a><span class="co">#&gt;           variable    expanded_name   status</span></span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a><span class="co">#&gt; 1           Cohort           Cohort constant</span></span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a><span class="co">#&gt; 2     Cohort_Phase     Cohort_Phase constant</span></span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a><span class="co">#&gt; 3       Study_Site       Study_Site   mapped</span></span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a><span class="co">#&gt; 4 dbGaP_Subject_ID dbGaP_Subject_ID   mapped</span></span>
+<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a><span class="co">#&gt; 5       Subject_ID       Subject_ID   mapped</span></span>
+<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a><span class="co">#&gt; 6        Cohort_ID        Cohort_ID constant</span></span>
+<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a><span class="fu">table</span>(status<span class="sc">$</span>status)</span>
+<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb15-13"><a href="#cb15-13" tabindex="-1"></a><span class="co">#&gt;      constant       derived        mapped not available </span></span>
+<span id="cb15-14"><a href="#cb15-14" tabindex="-1"></a><span class="co">#&gt;             3             7            25             6</span></span></code></pre></div>
+<p>A <code>dbgap_variable</code> row with <code>useTF = FALSE</code> (a
+candidate that was considered and not used) does not count as coverage.
+<code>not_available</code>, <code>constant</code> and
+<code>derived</code> rows count whatever their <code>useTF</code> is,
+because they document the variable’s status rather than pull data (the
+shipped files mark their <code>not_available</code> rows
+<code>FALSE</code>). <code>helper</code> and <code>merge_key</code> rows
+never produce a final column, so coverage ignores them.</p>
+<p><code>coverage_matrix()</code> does this for several exams at once:
+one row per definition variable and one column per exam. This is the
+“what do we have” view of the whole harmonization. Here it is for all
+seven ARIC exams:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>exam_files <span class="ot">&lt;-</span> <span class="fu">vapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">7</span>, <span class="cf">function</span>(i) {</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>  <span class="fu">hsgen_file</span>(<span class="st">&quot;examples&quot;</span>, <span class="st">&quot;ARIC&quot;</span>, <span class="fu">sprintf</span>(<span class="st">&quot;ARIC_Exam_%d_dbGaP_variables_revised_AUG2026.csv&quot;</span>, i))</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>}, <span class="fu">character</span>(<span class="dv">1</span>))</span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>all_mappings <span class="ot">&lt;-</span> <span class="fu">setNames</span>(<span class="fu">lapply</span>(exam_files, <span class="cf">function</span>(p) <span class="fu">parse_mapping_csv</span>(p)<span class="sc">$</span>data), <span class="dv">1</span><span class="sc">:</span><span class="dv">7</span>)</span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a></span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a>cov <span class="ot">&lt;-</span> <span class="fu">coverage_matrix</span>(all_mappings, definition)</span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a>cov[cov<span class="sc">$</span>variable <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;INS_EX&quot;</span>, <span class="st">&quot;HbA1c_EX&quot;</span>, <span class="st">&quot;HDL_EX&quot;</span>), ]</span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a><span class="co">#&gt;    variable       type        exam_1        exam_2        exam_3        exam_4</span></span>
+<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a><span class="co">#&gt; 30   INS_EX continuous        mapped not available not available        mapped</span></span>
+<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a><span class="co">#&gt; 31 HbA1c_EX continuous not available not available not available not available</span></span>
+<span id="cb16-11"><a href="#cb16-11" tabindex="-1"></a><span class="co">#&gt; 37   HDL_EX continuous        mapped        mapped        mapped        mapped</span></span>
+<span id="cb16-12"><a href="#cb16-12" tabindex="-1"></a><span class="co">#&gt;    exam_5        exam_6        exam_7</span></span>
+<span id="cb16-13"><a href="#cb16-13" tabindex="-1"></a><span class="co">#&gt; 30 mapped not available not available</span></span>
+<span id="cb16-14"><a href="#cb16-14" tabindex="-1"></a><span class="co">#&gt; 31 mapped not available        mapped</span></span>
+<span id="cb16-15"><a href="#cb16-15" tabindex="-1"></a><span class="co">#&gt; 37 mapped        mapped        mapped</span></span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="co"># how many variables have each status, per exam</span></span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a><span class="fu">sapply</span>(cov[<span class="fu">paste0</span>(<span class="st">&quot;exam_&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">7</span>)], <span class="cf">function</span>(x) <span class="fu">table</span>(<span class="fu">factor</span>(x, <span class="at">levels =</span> COVERAGE_STATUSES)))</span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a><span class="co">#&gt;               exam_1 exam_2 exam_3 exam_4 exam_5 exam_6 exam_7</span></span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a><span class="co">#&gt; mapped            24     23     23     25     26     24     24</span></span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a><span class="co">#&gt; derived            7      7      7      7      5      5      5</span></span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a><span class="co">#&gt; constant           3      3      3      3      3      3      3</span></span>
+<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a><span class="co">#&gt; not available      7      8      8      6      7      9      9</span></span>
+<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a><span class="co">#&gt; missing            0      0      0      0      0      0      0</span></span></code></pre></div>
+<p>With a definition that carries categories (Vignette 4), the matrix
+has a <code>category</code> column too, so gaps can be read by
+topic.</p>
+</div>
+<div id="finding-a-gap" class="section level2">
+<h2>Finding a gap</h2>
+<p>A new project starts with gaps. To make one, remove the three lipid
+rows from the exam 4 mapping. Coverage now reports them as
+<code>missing</code>, with their category:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>gap_mapping <span class="ot">&lt;-</span> mapping[<span class="sc">!</span>(<span class="fu">trimws</span>(mapping<span class="sc">$</span>final_variable_name) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;HDL_E4&quot;</span>, <span class="st">&quot;LDL_E4&quot;</span>, <span class="st">&quot;TG_E4&quot;</span>)), ]</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a></span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>gaps <span class="ot">&lt;-</span> <span class="fu">coverage_status_for_exam</span>(gap_mapping, study_def, <span class="at">exam =</span> <span class="dv">4</span>)</span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>gaps[gaps<span class="sc">$</span>status <span class="sc">==</span> <span class="st">&quot;missing&quot;</span>, ]</span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a><span class="co">#&gt;    variable        category expanded_name  status</span></span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a><span class="co">#&gt; 37   HDL_EX Lipid_variables        HDL_E4 missing</span></span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a><span class="co">#&gt; 38   LDL_EX Lipid_variables        LDL_E4 missing</span></span>
+<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a><span class="co">#&gt; 39    TG_EX Lipid_variables         TG_E4 missing</span></span></code></pre></div>
+<p>The core category, whose variables are the identifiers, never shows
+as a gap. Its rows are built for you from the project configuration (see
+“Category slices” below).</p>
+</div>
+<div id="filling-a-gap-from-the-catalog" class="section level2">
+<h2>Filling a gap from the catalog</h2>
+<p>Fill a gap by finding a source variable in the catalog and turning it
+into a mapping row. Search for it (Vignette 2):</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a>hits <span class="ot">&lt;-</span> <span class="fu">search_variables</span>(<span class="st">&quot;HDL&quot;</span>)</span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a>hits[, <span class="fu">c</span>(<span class="st">&quot;phv_id&quot;</span>, <span class="st">&quot;var_name&quot;</span>, <span class="st">&quot;dataset_name&quot;</span>, <span class="st">&quot;description&quot;</span>)]</span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a><span class="co">#&gt;              phv_id var_name dataset_name</span></span>
+<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a><span class="co">#&gt; 1 phv00207670.v3.p3   LIPD3B       LIPD04</span></span>
+<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a><span class="co">#&gt; 2 phv00511987.v2.p3 HDLSIU41     DERIVE48</span></span>
+<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a><span class="co">#&gt;                                                                   description</span></span>
+<span id="cb19-7"><a href="#cb19-7" tabindex="-1"></a><span class="co">#&gt; 1                     HDL cholesterol (run). Q3b [Lipid Lab, LIPD04. Visit 4]</span></span>
+<span id="cb19-8"><a href="#cb19-8" tabindex="-1"></a><span class="co">#&gt; 2 Re-Calibrated HDL Cholesterol In mmol/L [Derived Variable Dataset. Visit 4]</span></span></code></pre></div>
+<p><code>mapping_row_from_detail()</code> takes the detail of the
+variable you chose and builds a full mapping row, with the accessions
+and descriptions filled in from the catalog and aimed at the target
+variable you name:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>detail <span class="ot">&lt;-</span> <span class="fu">get_variable_detail</span>(hits<span class="sc">$</span>phv_id[hits<span class="sc">$</span>var_name <span class="sc">==</span> <span class="st">&quot;HDLSIU41&quot;</span>])</span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a></span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a>row <span class="ot">&lt;-</span> <span class="fu">mapping_row_from_detail</span>(</span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a>  detail, <span class="at">final_variable_name =</span> <span class="st">&quot;HDL_E4&quot;</span>, <span class="at">final_data_type =</span> <span class="st">&quot;continuous&quot;</span>,</span>
+<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a>  <span class="at">cohort_label =</span> <span class="st">&quot;ARIC&quot;</span>, <span class="at">category =</span> <span class="st">&quot;Lipid_variables&quot;</span></span>
+<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a>)</span>
+<span id="cb20-7"><a href="#cb20-7" tabindex="-1"></a>row[, <span class="fu">c</span>(<span class="st">&quot;dataset_name&quot;</span>, <span class="st">&quot;variable_accession&quot;</span>, <span class="st">&quot;variable_name&quot;</span>,</span>
+<span id="cb20-8"><a href="#cb20-8" tabindex="-1"></a>        <span class="st">&quot;final_variable_name&quot;</span>, <span class="st">&quot;final_data_type&quot;</span>, <span class="st">&quot;source_type&quot;</span>)]</span>
+<span id="cb20-9"><a href="#cb20-9" tabindex="-1"></a><span class="co">#&gt;   dataset_name variable_accession variable_name final_variable_name</span></span>
+<span id="cb20-10"><a href="#cb20-10" tabindex="-1"></a><span class="co">#&gt; 1     DERIVE48  phv00511987.v2.p3      HDLSIU41              HDL_E4</span></span>
+<span id="cb20-11"><a href="#cb20-11" tabindex="-1"></a><span class="co">#&gt;   final_data_type    source_type</span></span>
+<span id="cb20-12"><a href="#cb20-12" tabindex="-1"></a><span class="co">#&gt; 1      continuous dbgap_variable</span></span></code></pre></div>
+<p>Do the same for the other two and add the rows to the mapping, and
+the gaps close:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a>row_for <span class="ot">&lt;-</span> <span class="cf">function</span>(search, varname, final_name) {</span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a>  h <span class="ot">&lt;-</span> <span class="fu">search_variables</span>(search)</span>
+<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a>  d <span class="ot">&lt;-</span> <span class="fu">get_variable_detail</span>(h<span class="sc">$</span>phv_id[h<span class="sc">$</span>var_name <span class="sc">==</span> varname])</span>
+<span id="cb21-4"><a href="#cb21-4" tabindex="-1"></a>  <span class="fu">mapping_row_from_detail</span>(d, final_name, <span class="st">&quot;continuous&quot;</span>, <span class="at">cohort_label =</span> <span class="st">&quot;ARIC&quot;</span>,</span>
+<span id="cb21-5"><a href="#cb21-5" tabindex="-1"></a>                          <span class="at">category =</span> <span class="st">&quot;Lipid_variables&quot;</span>)</span>
+<span id="cb21-6"><a href="#cb21-6" tabindex="-1"></a>}</span>
+<span id="cb21-7"><a href="#cb21-7" tabindex="-1"></a></span>
+<span id="cb21-8"><a href="#cb21-8" tabindex="-1"></a>filled <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb21-9"><a href="#cb21-9" tabindex="-1"></a>  gap_mapping,</span>
+<span id="cb21-10"><a href="#cb21-10" tabindex="-1"></a>  row,</span>
+<span id="cb21-11"><a href="#cb21-11" tabindex="-1"></a>  <span class="fu">row_for</span>(<span class="st">&quot;LDL&quot;</span>,     <span class="st">&quot;LDLSIU41&quot;</span>, <span class="st">&quot;LDL_E4&quot;</span>),</span>
+<span id="cb21-12"><a href="#cb21-12" tabindex="-1"></a>  <span class="fu">row_for</span>(<span class="st">&quot;triglyc&quot;</span>, <span class="st">&quot;TRGSIU41&quot;</span>, <span class="st">&quot;TG_E4&quot;</span>)</span>
+<span id="cb21-13"><a href="#cb21-13" tabindex="-1"></a>)</span>
+<span id="cb21-14"><a href="#cb21-14" tabindex="-1"></a></span>
+<span id="cb21-15"><a href="#cb21-15" tabindex="-1"></a>after <span class="ot">&lt;-</span> <span class="fu">coverage_status_for_exam</span>(filled, study_def, <span class="at">exam =</span> <span class="dv">4</span>)</span>
+<span id="cb21-16"><a href="#cb21-16" tabindex="-1"></a><span class="fu">table</span>(after<span class="sc">$</span>status)</span>
+<span id="cb21-17"><a href="#cb21-17" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb21-18"><a href="#cb21-18" tabindex="-1"></a><span class="co">#&gt;      constant       derived        mapped not available </span></span>
+<span id="cb21-19"><a href="#cb21-19" tabindex="-1"></a><span class="co">#&gt;             3             7            25             6</span></span>
+<span id="cb21-20"><a href="#cb21-20" tabindex="-1"></a>after[after<span class="sc">$</span>category <span class="sc">==</span> <span class="st">&quot;Lipid_variables&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;expanded_name&quot;</span>, <span class="st">&quot;status&quot;</span>)]</span>
+<span id="cb21-21"><a href="#cb21-21" tabindex="-1"></a><span class="co">#&gt;    expanded_name status</span></span>
+<span id="cb21-22"><a href="#cb21-22" tabindex="-1"></a><span class="co">#&gt; 37        HDL_E4 mapped</span></span>
+<span id="cb21-23"><a href="#cb21-23" tabindex="-1"></a><span class="co">#&gt; 38        LDL_E4 mapped</span></span>
+<span id="cb21-24"><a href="#cb21-24" tabindex="-1"></a><span class="co">#&gt; 39         TG_E4 mapped</span></span></code></pre></div>
+</div>
+<div id="derived-variables" class="section level2">
+<h2>Derived variables</h2>
+<p>When a target is computed from several source variables, it needs
+several rows: one <code>derived</code> row carrying the final name and
+type, and one <code>helper</code> row for each input.
+<code>derived_mapping_rows()</code> builds all of them from the details
+of the sources:</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a>d_hdl <span class="ot">&lt;-</span> <span class="fu">get_variable_detail</span>(hits<span class="sc">$</span>phv_id[hits<span class="sc">$</span>var_name <span class="sc">==</span> <span class="st">&quot;HDLSIU41&quot;</span>])</span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a>d_ldl <span class="ot">&lt;-</span> <span class="fu">get_variable_detail</span>(<span class="fu">search_variables</span>(<span class="st">&quot;LDL&quot;</span>)<span class="sc">$</span>phv_id[<span class="dv">1</span>])</span>
+<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a></span>
+<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a>derived <span class="ot">&lt;-</span> <span class="fu">derived_mapping_rows</span>(</span>
+<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a>  <span class="fu">list</span>(d_hdl, d_ldl),</span>
+<span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a>  <span class="at">final_variable_name =</span> <span class="st">&quot;Lipid_ratio_E4&quot;</span>, <span class="at">final_data_type =</span> <span class="st">&quot;continuous&quot;</span>,</span>
+<span id="cb22-7"><a href="#cb22-7" tabindex="-1"></a>  <span class="at">cohort_label =</span> <span class="st">&quot;ARIC&quot;</span></span>
+<span id="cb22-8"><a href="#cb22-8" tabindex="-1"></a>)</span>
+<span id="cb22-9"><a href="#cb22-9" tabindex="-1"></a></span>
+<span id="cb22-10"><a href="#cb22-10" tabindex="-1"></a>derived[, <span class="fu">c</span>(<span class="st">&quot;source_type&quot;</span>, <span class="st">&quot;variable_name&quot;</span>, <span class="st">&quot;final_variable_name&quot;</span>, <span class="st">&quot;final_data_type&quot;</span>)]</span>
+<span id="cb22-11"><a href="#cb22-11" tabindex="-1"></a><span class="co">#&gt;   source_type variable_name final_variable_name final_data_type</span></span>
+<span id="cb22-12"><a href="#cb22-12" tabindex="-1"></a><span class="co">#&gt; 1     derived          &lt;NA&gt;      Lipid_ratio_E4      continuous</span></span>
+<span id="cb22-13"><a href="#cb22-13" tabindex="-1"></a><span class="co">#&gt; 2      helper      HDLSIU41                &lt;NA&gt;            &lt;NA&gt;</span></span>
+<span id="cb22-14"><a href="#cb22-14" tabindex="-1"></a><span class="co">#&gt; 3      helper      LDLSIU41                &lt;NA&gt;            &lt;NA&gt;</span></span>
+<span id="cb22-15"><a href="#cb22-15" tabindex="-1"></a>derived<span class="sc">$</span>note</span>
+<span id="cb22-16"><a href="#cb22-16" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Derived from HDLSIU41, LDLSIU41&quot;                                             </span></span>
+<span id="cb22-17"><a href="#cb22-17" tabindex="-1"></a><span class="co">#&gt; [2] &quot;Input to derived Lipid_ratio_E4; extracted as HDLSIU41_derive_Lipid_ratio_E4&quot;</span></span>
+<span id="cb22-18"><a href="#cb22-18" tabindex="-1"></a><span class="co">#&gt; [3] &quot;Input to derived Lipid_ratio_E4; extracted as LDLSIU41_derive_Lipid_ratio_E4&quot;</span></span></code></pre></div>
+<p>Each helper’s note names the column it is extracted as. That name is
+how a cleaning rule refers to it (Part C).</p>
+</div>
+<div id="category-slices" class="section level2">
+<h2>Category slices</h2>
+<p>Real mappings are often built a category at a time, by different
+people. The file name carries the category, in the form
+<code>&lt;study&gt;_exam&lt;N&gt;_&lt;category&gt;.csv</code>, and
+<code>parse_mapping_csv()</code> reads it from there (an explicit
+<code>category</code> column in the file wins over the name):</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a><span class="fu">infer_category_from_filename</span>(<span class="st">&quot;ARIC_exam4_Lipid_variables.csv&quot;</span>)</span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Lipid_variables&quot;</span></span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a><span class="fu">infer_category_from_filename</span>(<span class="st">&quot;ARIC_Exam_4_dbGaP_variables_revised_AUG2026.csv&quot;</span>)   <span class="co"># legacy: no category</span></span>
+<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a><span class="co">#&gt; [1] NA</span></span></code></pre></div>
+<p>To see this at work, split two categories out of the exam 4 mapping
+into their own files. Each slice also needs a <code>merge_key</code> row
+for every dataset it uses, so that the datasets can be joined:</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a>slice_dir <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;slices&quot;</span>)</span>
+<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a><span class="fu">dir.create</span>(slice_dir, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a>target <span class="ot">&lt;-</span> <span class="fu">trimws</span>(mapping<span class="sc">$</span>final_variable_name)</span>
+<span id="cb24-4"><a href="#cb24-4" tabindex="-1"></a></span>
+<span id="cb24-5"><a href="#cb24-5" tabindex="-1"></a>write_slice <span class="ot">&lt;-</span> <span class="cf">function</span>(finals, category) {</span>
+<span id="cb24-6"><a href="#cb24-6" tabindex="-1"></a>  rows <span class="ot">&lt;-</span> mapping[target <span class="sc">%in%</span> finals, ]</span>
+<span id="cb24-7"><a href="#cb24-7" tabindex="-1"></a>  keys <span class="ot">&lt;-</span> mapping[mapping<span class="sc">$</span>source_type <span class="sc">%in%</span> <span class="st">&quot;merge_key&quot;</span> <span class="sc">&amp;</span></span>
+<span id="cb24-8"><a href="#cb24-8" tabindex="-1"></a>                    mapping<span class="sc">$</span>dataset_accession <span class="sc">%in%</span> rows<span class="sc">$</span>dataset_accession, ]</span>
+<span id="cb24-9"><a href="#cb24-9" tabindex="-1"></a>  path <span class="ot">&lt;-</span> <span class="fu">file.path</span>(slice_dir, <span class="fu">sprintf</span>(<span class="st">&quot;ARIC_exam4_%s.csv&quot;</span>, category))</span>
+<span id="cb24-10"><a href="#cb24-10" tabindex="-1"></a>  <span class="fu">write.csv</span>(<span class="fu">rbind</span>(rows, keys), path, <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">na =</span> <span class="st">&quot;&quot;</span>)</span>
+<span id="cb24-11"><a href="#cb24-11" tabindex="-1"></a>  path</span>
+<span id="cb24-12"><a href="#cb24-12" tabindex="-1"></a>}</span>
+<span id="cb24-13"><a href="#cb24-13" tabindex="-1"></a></span>
+<span id="cb24-14"><a href="#cb24-14" tabindex="-1"></a>slice_paths <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb24-15"><a href="#cb24-15" tabindex="-1"></a>  <span class="fu">write_slice</span>(<span class="fu">c</span>(<span class="st">&quot;HDL_E4&quot;</span>, <span class="st">&quot;LDL_E4&quot;</span>, <span class="st">&quot;TG_E4&quot;</span>), <span class="st">&quot;Lipid_variables&quot;</span>),</span>
+<span id="cb24-16"><a href="#cb24-16" tabindex="-1"></a>  <span class="fu">write_slice</span>(<span class="fu">c</span>(<span class="st">&quot;SBP_E4&quot;</span>, <span class="st">&quot;DBP_E4&quot;</span>), <span class="st">&quot;Blood_pressure_variables&quot;</span>)</span>
+<span id="cb24-17"><a href="#cb24-17" tabindex="-1"></a>)</span>
+<span id="cb24-18"><a href="#cb24-18" tabindex="-1"></a><span class="fu">basename</span>(slice_paths)</span>
+<span id="cb24-19"><a href="#cb24-19" tabindex="-1"></a><span class="co">#&gt; [1] &quot;ARIC_exam4_Lipid_variables.csv&quot;         </span></span>
+<span id="cb24-20"><a href="#cb24-20" tabindex="-1"></a><span class="co">#&gt; [2] &quot;ARIC_exam4_Blood_pressure_variables.csv&quot;</span></span></code></pre></div>
+<p>Each file parses as its own slice, with the category taken from the
+file name:</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a>slices <span class="ot">&lt;-</span> <span class="fu">lapply</span>(slice_paths, <span class="cf">function</span>(p) {</span>
+<span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a>  parsed <span class="ot">&lt;-</span> <span class="fu">parse_mapping_csv</span>(p)</span>
+<span id="cb25-3"><a href="#cb25-3" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">name =</span> <span class="fu">basename</span>(p), <span class="at">path =</span> p, <span class="at">parsed =</span> parsed,</span>
+<span id="cb25-4"><a href="#cb25-4" tabindex="-1"></a>       <span class="at">validation =</span> <span class="fu">validate_mapping</span>(parsed, study_def))</span>
+<span id="cb25-5"><a href="#cb25-5" tabindex="-1"></a>})</span>
+<span id="cb25-6"><a href="#cb25-6" tabindex="-1"></a><span class="fu">names</span>(slices) <span class="ot">&lt;-</span> <span class="fu">vapply</span>(slices, <span class="cf">function</span>(s) <span class="fu">mapping_slice_key</span>(s<span class="sc">$</span>parsed), <span class="fu">character</span>(<span class="dv">1</span>))</span>
+<span id="cb25-7"><a href="#cb25-7" tabindex="-1"></a></span>
+<span id="cb25-8"><a href="#cb25-8" tabindex="-1"></a><span class="fu">names</span>(slices)</span>
+<span id="cb25-9"><a href="#cb25-9" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Lipid_variables&quot;          &quot;Blood_pressure_variables&quot;</span></span>
+<span id="cb25-10"><a href="#cb25-10" tabindex="-1"></a><span class="fu">vapply</span>(slices, <span class="cf">function</span>(s) s<span class="sc">$</span>parsed<span class="sc">$</span>category, <span class="fu">character</span>(<span class="dv">1</span>))</span>
+<span id="cb25-11"><a href="#cb25-11" tabindex="-1"></a><span class="co">#&gt;            Lipid_variables   Blood_pressure_variables </span></span>
+<span id="cb25-12"><a href="#cb25-12" tabindex="-1"></a><span class="co">#&gt;          &quot;Lipid_variables&quot; &quot;Blood_pressure_variables&quot;</span></span></code></pre></div>
+<p>A study’s identifier variables (the core category) are not mapped by
+hand. <code>core_mapping_rows()</code> builds their rows from the
+project configuration: constants for the cohort, phase and ID, and the
+subject-ID linkage dataset for the participant IDs.</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a><span class="fu">core_mapping_rows</span>(config, <span class="at">exam =</span> <span class="dv">4</span>)[, <span class="fu">c</span>(<span class="st">&quot;final_variable_name&quot;</span>, <span class="st">&quot;source_type&quot;</span>, <span class="st">&quot;dataset_name&quot;</span>)]</span>
+<span id="cb26-2"><a href="#cb26-2" tabindex="-1"></a><span class="co">#&gt;   final_variable_name source_type dataset_name</span></span>
+<span id="cb26-3"><a href="#cb26-3" tabindex="-1"></a><span class="co">#&gt; 1              Cohort    constant         &lt;NA&gt;</span></span>
+<span id="cb26-4"><a href="#cb26-4" tabindex="-1"></a><span class="co">#&gt; 2        Cohort_Phase    constant         &lt;NA&gt;</span></span>
+<span id="cb26-5"><a href="#cb26-5" tabindex="-1"></a><span class="co">#&gt; 3           Cohort_ID    constant         &lt;NA&gt;</span></span>
+<span id="cb26-6"><a href="#cb26-6" tabindex="-1"></a><span class="co">#&gt; 4    dbGaP_Subject_ID   merge_key ARIC_Subject</span></span>
+<span id="cb26-7"><a href="#cb26-7" tabindex="-1"></a><span class="co">#&gt; 5          Subject_ID   merge_key ARIC_Subject</span></span></code></pre></div>
+<p><code>compose_mapping_entry()</code> puts the slices of an exam
+together, adds the core rows and validates the result. This is what the
+app does when you upload several files for one exam:</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a>entry <span class="ot">&lt;-</span> <span class="fu">compose_mapping_entry</span>(slices, study_def, config, <span class="at">exam =</span> <span class="dv">4</span>, <span class="at">dir =</span> slice_dir)</span>
+<span id="cb27-2"><a href="#cb27-2" tabindex="-1"></a></span>
+<span id="cb27-3"><a href="#cb27-3" tabindex="-1"></a>entry<span class="sc">$</span>name</span>
+<span id="cb27-4"><a href="#cb27-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;exam 4 (composed from 2 files)&quot;</span></span>
+<span id="cb27-5"><a href="#cb27-5" tabindex="-1"></a><span class="fu">dim</span>(entry<span class="sc">$</span>parsed<span class="sc">$</span>data)</span>
+<span id="cb27-6"><a href="#cb27-6" tabindex="-1"></a><span class="co">#&gt; [1] 12 15</span></span>
+<span id="cb27-7"><a href="#cb27-7" tabindex="-1"></a><span class="fu">summarize_findings</span>(entry<span class="sc">$</span>validation<span class="sc">$</span>findings)</span>
+<span id="cb27-8"><a href="#cb27-8" tabindex="-1"></a><span class="co">#&gt;   error warning    info </span></span>
+<span id="cb27-9"><a href="#cb27-9" tabindex="-1"></a><span class="co">#&gt;       0       7       0</span></span>
+<span id="cb27-10"><a href="#cb27-10" tabindex="-1"></a><span class="fu">table</span>(entry<span class="sc">$</span>validation<span class="sc">$</span>findings<span class="sc">$</span>check_id)</span>
+<span id="cb27-11"><a href="#cb27-11" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb27-12"><a href="#cb27-12" tabindex="-1"></a><span class="co">#&gt; category_uncovered </span></span>
+<span id="cb27-13"><a href="#cb27-13" tabindex="-1"></a><span class="co">#&gt;                  7</span></span></code></pre></div>
+<p>The composed mapping has no errors. The seven warnings are
+<code>category_uncovered</code>: the categories that nothing has been
+mapped for yet. They are the to-do list.</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" tabindex="-1"></a>todo <span class="ot">&lt;-</span> entry<span class="sc">$</span>validation<span class="sc">$</span>findings[entry<span class="sc">$</span>validation<span class="sc">$</span>findings<span class="sc">$</span>check_id <span class="sc">==</span> <span class="st">&quot;category_uncovered&quot;</span>, ]</span>
+<span id="cb28-2"><a href="#cb28-2" tabindex="-1"></a><span class="fu">sub</span>(<span class="st">&quot;^category &quot;</span>, <span class="st">&quot;&quot;</span>, todo<span class="sc">$</span>message)[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>]</span>
+<span id="cb28-3"><a href="#cb28-3" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Anthropometry_variables: 0/5 variables mapped for this exam (missing: BMI_E4, PBF_E4, HC_E4, WC_E4, WHR_E4)&quot;</span></span>
+<span id="cb28-4"><a href="#cb28-4" tabindex="-1"></a><span class="co">#&gt; [2] &quot;Cancer_variables: 0/1 variables mapped for this exam (missing: CA_E4)&quot;                                      </span></span>
+<span id="cb28-5"><a href="#cb28-5" tabindex="-1"></a><span class="co">#&gt; [3] &quot;Cardiovascular_variables: 0/2 variables mapped for this exam (missing: CAD_E4, CVD_E4)&quot;</span></span></code></pre></div>
+<p>New rows are added to an exam’s entry with
+<code>mapping_entry_insert_row()</code>. The row goes into an
+uncategorized slice, the entry is rewritten and it is validated
+again:</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" tabindex="-1"></a>entry2 <span class="ot">&lt;-</span> <span class="fu">mapping_entry_insert_row</span>(entry, <span class="fu">row_for</span>(<span class="st">&quot;HDL&quot;</span>, <span class="st">&quot;HDLSIU41&quot;</span>, <span class="st">&quot;HDL_E4&quot;</span>), study_def, config)</span>
+<span id="cb29-2"><a href="#cb29-2" tabindex="-1"></a></span>
+<span id="cb29-3"><a href="#cb29-3" tabindex="-1"></a><span class="fu">names</span>(entry2<span class="sc">$</span>slices)</span>
+<span id="cb29-4"><a href="#cb29-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Lipid_variables&quot;          &quot;Blood_pressure_variables&quot;</span></span>
+<span id="cb29-5"><a href="#cb29-5" tabindex="-1"></a><span class="co">#&gt; [3] &quot;(uncategorized)&quot;</span></span>
+<span id="cb29-6"><a href="#cb29-6" tabindex="-1"></a><span class="fu">dim</span>(entry2<span class="sc">$</span>parsed<span class="sc">$</span>data)</span>
+<span id="cb29-7"><a href="#cb29-7" tabindex="-1"></a><span class="co">#&gt; [1] 13 15</span></span></code></pre></div>
+<p>In the app, the <strong>Gap filler</strong> tab is these steps with a
+table: pick a category and an exam, see the gaps, search the catalog
+into a basket, assign the basket to a gap, and save the file under the
+<code>..._exam&lt;N&gt;_&lt;category&gt;.csv</code> name.</p>
+</div>
+</div>
+<div id="part-c.-cleaning-rules" class="section level1">
+<h1>Part C. Cleaning rules</h1>
+<div id="what-a-rule-is" class="section level2">
+<h2>What a rule is</h2>
+<p>A mapping row gets a raw column into the data. A
+<strong>rule</strong> says how its values become the harmonized ones:
+recoding <code>Y</code> and <code>N</code> to <code>1</code> and
+<code>0</code>, converting units, setting a flag when a value crosses a
+threshold. Rules live in a YAML file, <code>rules.yaml</code>, which
+holds a rule for each target variable, for each exam:</p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb30-1"><a href="#cb30-1" tabindex="-1"></a><span class="fu">exams</span><span class="kw">:</span></span>
+<span id="cb30-2"><a href="#cb30-2" tabindex="-1"></a><span class="at">  </span><span class="fu">&quot;4&quot;</span><span class="kw">:</span></span>
+<span id="cb30-3"><a href="#cb30-3" tabindex="-1"></a><span class="at">    </span><span class="fu">Fast_E4</span><span class="kw">:</span></span>
+<span id="cb30-4"><a href="#cb30-4" tabindex="-1"></a><span class="at">      </span><span class="fu">rule</span><span class="kw">:</span><span class="at"> map_values</span></span>
+<span id="cb30-5"><a href="#cb30-5" tabindex="-1"></a><span class="at">      </span><span class="fu">input</span><span class="kw">:</span><span class="at"> Fast_E4</span></span>
+<span id="cb30-6"><a href="#cb30-6" tabindex="-1"></a><span class="at">      </span><span class="fu">mapping</span><span class="kw">:</span><span class="at"> </span><span class="kw">{</span><span class="fu">T</span><span class="kw">:</span><span class="fu"> </span><span class="st">&quot;-9&quot;</span><span class="kw">}</span></span>
+<span id="cb30-7"><a href="#cb30-7" tabindex="-1"></a><span class="at">      </span><span class="fu">na_to</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;-9&quot;</span></span></code></pre></div>
+<p>A rule is <strong>data, not code</strong>. The generator compiles
+each one to a short piece of R code, so the logic can be read, checked
+and tested before it ever touches a data file. There is one rule type
+for each kind of transformation:</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><code>rule</code></th>
+<th>What it does</th>
+<th>Main settings</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>map_values</code></td>
+<td>recode named codes to named values (others pass through)</td>
+<td><code>input</code>, <code>mapping</code>, <code>na_to</code></td>
+</tr>
+<tr class="even">
+<td><code>recode_sex</code></td>
+<td>the same as <code>map_values</code>, named for clarity</td>
+<td><code>input</code>, <code>mapping</code></td>
+</tr>
+<tr class="odd">
+<td><code>unit_convert</code></td>
+<td>multiply or divide by a factor, or apply an expression</td>
+<td><code>input</code>, <code>factor</code>, <code>operation</code> (or
+<code>expression</code>), <code>citation</code></td>
+</tr>
+<tr class="even">
+<td><code>any_of</code></td>
+<td>true if any input equals a value, with its own missing handling</td>
+<td><code>inputs</code>, <code>equals</code>, <code>output_true</code>,
+<code>output_false</code></td>
+</tr>
+<tr class="odd">
+<td><code>case_when_generic</code></td>
+<td>the first of several conditions that holds gives the value</td>
+<td><code>cases</code> (<code>when</code>, <code>value</code>),
+<code>else</code></td>
+</tr>
+<tr class="even">
+<td><code>flag_with_exclusion_list</code></td>
+<td>a yes/no and a free-text qualifier, with some qualifiers
+excluded</td>
+<td><code>yes_no_input</code>, <code>qualifier_input</code>,
+<code>exclusion_list</code></td>
+</tr>
+<tr class="odd">
+<td><code>conditional_value</code></td>
+<td>keep a value only when conditions hold</td>
+<td><code>value_from</code>, <code>conditions</code>,
+<code>exclude_if</code></td>
+</tr>
+<tr class="even">
+<td><code>threshold_flag</code></td>
+<td>a flag set when an input crosses a threshold</td>
+<td><code>input</code>, <code>operator</code>, <code>threshold</code>,
+<code>na_value</code></td>
+</tr>
+<tr class="odd">
+<td><code>prior_exam_composite</code></td>
+<td>a flag combined from earlier exams’ statuses</td>
+<td><code>inputs</code>, <code>positive_value</code>,
+<code>t_value</code></td>
+</tr>
+<tr class="even">
+<td><code>constant</code></td>
+<td>the same value for everyone</td>
+<td><code>value</code></td>
+</tr>
+<tr class="odd">
+<td><code>not_available_fill</code></td>
+<td>the missing-value code for a variable the study lacks</td>
+<td><code>type</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="compiling-one-rule" class="section level2">
+<h2>Compiling one rule</h2>
+<p><code>compile_rule()</code> turns a rule into R code. The result is
+just a string, and nothing is run. The code works on a data frame called
+<code>df</code>, and starts with a comment saying what the rule
+does:</p>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" tabindex="-1"></a>rule <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">rule =</span> <span class="st">&quot;map_values&quot;</span>, <span class="at">input =</span> <span class="st">&quot;Fast_E4&quot;</span>, <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">T =</span> <span class="st">&quot;-9&quot;</span>), <span class="at">na_to =</span> <span class="st">&quot;-9&quot;</span>)</span>
+<span id="cb31-2"><a href="#cb31-2" tabindex="-1"></a></span>
+<span id="cb31-3"><a href="#cb31-3" tabindex="-1"></a>code <span class="ot">&lt;-</span> <span class="fu">compile_rule</span>(rule, <span class="at">output =</span> <span class="st">&quot;Fast_E4&quot;</span>)</span>
+<span id="cb31-4"><a href="#cb31-4" tabindex="-1"></a><span class="fu">cat</span>(code)</span>
+<span id="cb31-5"><a href="#cb31-5" tabindex="-1"></a><span class="co">#&gt; # map_values: recode raw codes to the harmonized value set</span></span>
+<span id="cb31-6"><a href="#cb31-6" tabindex="-1"></a><span class="co">#&gt; df &lt;- df %&gt;%</span></span>
+<span id="cb31-7"><a href="#cb31-7" tabindex="-1"></a><span class="co">#&gt;   dplyr::mutate(Fast_E4 = dplyr::case_when(</span></span>
+<span id="cb31-8"><a href="#cb31-8" tabindex="-1"></a><span class="co">#&gt;     is.na(Fast_E4) ~ &quot;-9&quot;,</span></span>
+<span id="cb31-9"><a href="#cb31-9" tabindex="-1"></a><span class="co">#&gt;     Fast_E4 == &quot;T&quot; ~ &quot;-9&quot;,</span></span>
+<span id="cb31-10"><a href="#cb31-10" tabindex="-1"></a><span class="co">#&gt;     TRUE ~ as.character(Fast_E4)</span></span>
+<span id="cb31-11"><a href="#cb31-11" tabindex="-1"></a><span class="co">#&gt;   ))</span></span></code></pre></div>
+<p>Because it is only text, you can test a rule on made-up values. This
+helper runs generated code on a small data frame. (The generated scripts
+do the same on the real data, on Terra.)</p>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" tabindex="-1"></a>run_on <span class="ot">&lt;-</span> <span class="cf">function</span>(code, df) {</span>
+<span id="cb32-2"><a href="#cb32-2" tabindex="-1"></a>  env <span class="ot">&lt;-</span> <span class="fu">new.env</span>(<span class="at">parent =</span> <span class="fu">asNamespace</span>(<span class="st">&quot;dplyr&quot;</span>))   <span class="co"># the code uses dplyr and the pipe</span></span>
+<span id="cb32-3"><a href="#cb32-3" tabindex="-1"></a>  env<span class="sc">$</span>df <span class="ot">&lt;-</span> df</span>
+<span id="cb32-4"><a href="#cb32-4" tabindex="-1"></a>  <span class="fu">eval</span>(<span class="fu">parse</span>(<span class="at">text =</span> code), <span class="at">envir =</span> env)</span>
+<span id="cb32-5"><a href="#cb32-5" tabindex="-1"></a>  env<span class="sc">$</span>df</span>
+<span id="cb32-6"><a href="#cb32-6" tabindex="-1"></a>}</span>
+<span id="cb32-7"><a href="#cb32-7" tabindex="-1"></a></span>
+<span id="cb32-8"><a href="#cb32-8" tabindex="-1"></a><span class="co"># the codes seen for this variable (&quot;T&quot; is the unknown code), plus a real NA</span></span>
+<span id="cb32-9"><a href="#cb32-9" tabindex="-1"></a><span class="fu">run_on</span>(code, <span class="fu">data.frame</span>(<span class="at">Fast_E4 =</span> <span class="fu">c</span>(<span class="st">&quot;0&quot;</span>, <span class="st">&quot;1&quot;</span>, <span class="st">&quot;T&quot;</span>, <span class="cn">NA</span>)))</span>
+<span id="cb32-10"><a href="#cb32-10" tabindex="-1"></a><span class="co">#&gt;   Fast_E4</span></span>
+<span id="cb32-11"><a href="#cb32-11" tabindex="-1"></a><span class="co">#&gt; 1       0</span></span>
+<span id="cb32-12"><a href="#cb32-12" tabindex="-1"></a><span class="co">#&gt; 2       1</span></span>
+<span id="cb32-13"><a href="#cb32-13" tabindex="-1"></a><span class="co">#&gt; 3      -9</span></span>
+<span id="cb32-14"><a href="#cb32-14" tabindex="-1"></a><span class="co">#&gt; 4      -9</span></span></code></pre></div>
+<p>The codes <code>0</code> and <code>1</code> pass through unchanged,
+<code>T</code> is recoded through the mapping and a real <code>NA</code>
+becomes the missing code. Those are two different things on purpose:
+<code>mapping</code> handles codes that were <em>seen</em>, and
+<code>na_to</code> handles cells that are <em>empty</em>.</p>
+<p>Here are a few other rule types in the same way. A threshold
+flag:</p>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" tabindex="-1"></a>rule <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">rule =</span> <span class="st">&quot;threshold_flag&quot;</span>, <span class="at">input =</span> <span class="st">&quot;Age_E4&quot;</span>, <span class="at">operator =</span> <span class="st">&quot;&lt;&quot;</span>, <span class="at">threshold =</span> <span class="dv">25</span>,</span>
+<span id="cb33-2"><a href="#cb33-2" tabindex="-1"></a>             <span class="at">true_value =</span> <span class="st">&quot;1&quot;</span>, <span class="at">false_value =</span> <span class="st">&quot;0&quot;</span>)</span>
+<span id="cb33-3"><a href="#cb33-3" tabindex="-1"></a>code <span class="ot">&lt;-</span> <span class="fu">compile_rule</span>(rule, <span class="at">output =</span> <span class="st">&quot;AGE_lt_25_E4&quot;</span>)</span>
+<span id="cb33-4"><a href="#cb33-4" tabindex="-1"></a><span class="fu">cat</span>(code)</span>
+<span id="cb33-5"><a href="#cb33-5" tabindex="-1"></a><span class="co">#&gt; # threshold_flag: Age_E4 &lt; 25</span></span>
+<span id="cb33-6"><a href="#cb33-6" tabindex="-1"></a><span class="co">#&gt; df &lt;- df %&gt;%</span></span>
+<span id="cb33-7"><a href="#cb33-7" tabindex="-1"></a><span class="co">#&gt;   dplyr::mutate(AGE_lt_25_E4 = dplyr::case_when(</span></span>
+<span id="cb33-8"><a href="#cb33-8" tabindex="-1"></a><span class="co">#&gt;     Age_E4 &lt; 25 ~ &quot;1&quot;,</span></span>
+<span id="cb33-9"><a href="#cb33-9" tabindex="-1"></a><span class="co">#&gt;     TRUE ~ &quot;0&quot;</span></span>
+<span id="cb33-10"><a href="#cb33-10" tabindex="-1"></a><span class="co">#&gt;   ))</span></span>
+<span id="cb33-11"><a href="#cb33-11" tabindex="-1"></a><span class="fu">run_on</span>(code, <span class="fu">data.frame</span>(<span class="at">Age_E4 =</span> <span class="fu">c</span>(<span class="dv">23</span>, <span class="dv">50</span>, <span class="cn">NA</span>)))</span>
+<span id="cb33-12"><a href="#cb33-12" tabindex="-1"></a><span class="co">#&gt;   Age_E4 AGE_lt_25_E4</span></span>
+<span id="cb33-13"><a href="#cb33-13" tabindex="-1"></a><span class="co">#&gt; 1     23            1</span></span>
+<span id="cb33-14"><a href="#cb33-14" tabindex="-1"></a><span class="co">#&gt; 2     50            0</span></span>
+<span id="cb33-15"><a href="#cb33-15" tabindex="-1"></a><span class="co">#&gt; 3     NA            0</span></span></code></pre></div>
+<p>Look at the third row. Without further settings, a missing age gets
+the <em>false</em> value, because a missing value is not less than 25.
+Add <code>na_value</code> to the rule when a missing input should be
+given a value of its own, such as the missing code:</p>
+<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" tabindex="-1"></a>rule<span class="sc">$</span>na_value <span class="ot">&lt;-</span> <span class="st">&quot;-9&quot;</span></span>
+<span id="cb34-2"><a href="#cb34-2" tabindex="-1"></a><span class="fu">run_on</span>(<span class="fu">compile_rule</span>(rule, <span class="at">output =</span> <span class="st">&quot;AGE_lt_25_E4&quot;</span>), <span class="fu">data.frame</span>(<span class="at">Age_E4 =</span> <span class="fu">c</span>(<span class="dv">23</span>, <span class="dv">50</span>, <span class="cn">NA</span>)))</span>
+<span id="cb34-3"><a href="#cb34-3" tabindex="-1"></a><span class="co">#&gt;   Age_E4 AGE_lt_25_E4</span></span>
+<span id="cb34-4"><a href="#cb34-4" tabindex="-1"></a><span class="co">#&gt; 1     23            1</span></span>
+<span id="cb34-5"><a href="#cb34-5" tabindex="-1"></a><span class="co">#&gt; 2     50            0</span></span>
+<span id="cb34-6"><a href="#cb34-6" tabindex="-1"></a><span class="co">#&gt; 3     NA           -9</span></span></code></pre></div>
+<p>A set of cases, the first that holds being used:</p>
+<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" tabindex="-1"></a>rule <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">rule =</span> <span class="st">&quot;case_when_generic&quot;</span>,</span>
+<span id="cb35-2"><a href="#cb35-2" tabindex="-1"></a>             <span class="at">cases =</span> <span class="fu">list</span>(<span class="fu">list</span>(<span class="at">when =</span> <span class="st">&quot;Age_E4 &gt;= 65&quot;</span>, <span class="at">value =</span> <span class="st">&quot;2&quot;</span>),</span>
+<span id="cb35-3"><a href="#cb35-3" tabindex="-1"></a>                          <span class="fu">list</span>(<span class="at">when =</span> <span class="st">&quot;Age_E4 &gt;= 40&quot;</span>, <span class="at">value =</span> <span class="st">&quot;1&quot;</span>)),</span>
+<span id="cb35-4"><a href="#cb35-4" tabindex="-1"></a>             <span class="st">`</span><span class="at">else</span><span class="st">`</span> <span class="ot">=</span> <span class="st">&quot;0&quot;</span>)</span>
+<span id="cb35-5"><a href="#cb35-5" tabindex="-1"></a>code <span class="ot">&lt;-</span> <span class="fu">compile_rule</span>(rule, <span class="at">output =</span> <span class="st">&quot;Age_group&quot;</span>)</span>
+<span id="cb35-6"><a href="#cb35-6" tabindex="-1"></a><span class="fu">run_on</span>(code, <span class="fu">data.frame</span>(<span class="at">Age_E4 =</span> <span class="fu">c</span>(<span class="dv">30</span>, <span class="dv">50</span>, <span class="dv">70</span>)))</span>
+<span id="cb35-7"><a href="#cb35-7" tabindex="-1"></a><span class="co">#&gt;   Age_E4 Age_group</span></span>
+<span id="cb35-8"><a href="#cb35-8" tabindex="-1"></a><span class="co">#&gt; 1     30         0</span></span>
+<span id="cb35-9"><a href="#cb35-9" tabindex="-1"></a><span class="co">#&gt; 2     50         1</span></span>
+<span id="cb35-10"><a href="#cb35-10" tabindex="-1"></a><span class="co">#&gt; 3     70         2</span></span></code></pre></div>
+<p>A unit conversion, and the two that fill in a whole column:</p>
+<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">compile_rule</span>(<span class="fu">list</span>(<span class="at">rule =</span> <span class="st">&quot;unit_convert&quot;</span>, <span class="at">input =</span> <span class="st">&quot;GLU_E4&quot;</span>, <span class="at">factor =</span> <span class="fl">0.0555</span>), <span class="at">output =</span> <span class="st">&quot;GLU_mmol&quot;</span>))</span>
+<span id="cb36-2"><a href="#cb36-2" tabindex="-1"></a><span class="co">#&gt; # unit_convert: GLU_E4 * 0.0555</span></span>
+<span id="cb36-3"><a href="#cb36-3" tabindex="-1"></a><span class="co">#&gt; df &lt;- df %&gt;%</span></span>
+<span id="cb36-4"><a href="#cb36-4" tabindex="-1"></a><span class="co">#&gt;   dplyr::mutate(GLU_mmol = GLU_E4 * 0.0555)</span></span>
+<span id="cb36-5"><a href="#cb36-5" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">compile_rule</span>(<span class="fu">list</span>(<span class="at">rule =</span> <span class="st">&quot;constant&quot;</span>, <span class="at">value =</span> <span class="st">&quot;ARIC&quot;</span>), <span class="at">output =</span> <span class="st">&quot;Cohort&quot;</span>))</span>
+<span id="cb36-6"><a href="#cb36-6" tabindex="-1"></a><span class="co">#&gt; # constant: every row gets the fixed value &quot;ARIC&quot;</span></span>
+<span id="cb36-7"><a href="#cb36-7" tabindex="-1"></a><span class="co">#&gt; df &lt;- df %&gt;%</span></span>
+<span id="cb36-8"><a href="#cb36-8" tabindex="-1"></a><span class="co">#&gt;   dplyr::mutate(Cohort = &quot;ARIC&quot;)</span></span>
+<span id="cb36-9"><a href="#cb36-9" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">compile_rule</span>(<span class="fu">list</span>(<span class="at">rule =</span> <span class="st">&quot;not_available_fill&quot;</span>, <span class="at">type =</span> <span class="st">&quot;continuous&quot;</span>), <span class="at">output =</span> <span class="st">&quot;PBF_E4&quot;</span>))</span>
+<span id="cb36-10"><a href="#cb36-10" tabindex="-1"></a><span class="co">#&gt; # not_available_fill: source has no equivalent variable; fill with the missing-value convention</span></span>
+<span id="cb36-11"><a href="#cb36-11" tabindex="-1"></a><span class="co">#&gt; df &lt;- df %&gt;%</span></span>
+<span id="cb36-12"><a href="#cb36-12" tabindex="-1"></a><span class="co">#&gt;   dplyr::mutate(PBF_E4 = NA_real_)</span></span></code></pre></div>
+</div>
+<div id="rules-in-sequence" class="section level2">
+<h2>Rules in sequence</h2>
+<p>One variable sometimes needs more than one step. The value in a rules
+file can then be a <em>list</em> of rules, applied in order.
+<code>compile_rule_entry()</code> compiles a whole entry, single or
+chained. In the ARIC rules, insulin is converted to the standard unit
+and then kept only for fasting participants who have no diabetes
+indicator:</p>
+<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" tabindex="-1"></a>rules <span class="ot">&lt;-</span> <span class="fu">read_rules</span>(<span class="fu">hsgen_file</span>(<span class="st">&quot;examples&quot;</span>, <span class="st">&quot;ARIC&quot;</span>, <span class="st">&quot;rules.yaml&quot;</span>))</span>
+<span id="cb37-2"><a href="#cb37-2" tabindex="-1"></a></span>
+<span id="cb37-3"><a href="#cb37-3" tabindex="-1"></a>ins <span class="ot">&lt;-</span> rules<span class="sc">$</span>exams[[<span class="st">&quot;4&quot;</span>]][[<span class="st">&quot;INS_E4&quot;</span>]]</span>
+<span id="cb37-4"><a href="#cb37-4" tabindex="-1"></a><span class="fu">vapply</span>(ins, <span class="st">`</span><span class="at">[[</span><span class="st">`</span>, <span class="fu">character</span>(<span class="dv">1</span>), <span class="st">&quot;rule&quot;</span>)</span>
+<span id="cb37-5"><a href="#cb37-5" tabindex="-1"></a><span class="co">#&gt; [1] &quot;unit_convert&quot;      &quot;conditional_value&quot;</span></span>
+<span id="cb37-6"><a href="#cb37-6" tabindex="-1"></a></span>
+<span id="cb37-7"><a href="#cb37-7" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">compile_rule_entry</span>(ins, <span class="at">output =</span> <span class="st">&quot;INS_E4&quot;</span>))</span>
+<span id="cb37-8"><a href="#cb37-8" tabindex="-1"></a><span class="co">#&gt; # unit_convert: INS_E4 * 6.945 (citation: PMC6501531 / NIDDK (D2) - NOT x6 as used in the legacy notebook)</span></span>
+<span id="cb37-9"><a href="#cb37-9" tabindex="-1"></a><span class="co">#&gt; df &lt;- df %&gt;%</span></span>
+<span id="cb37-10"><a href="#cb37-10" tabindex="-1"></a><span class="co">#&gt;   dplyr::mutate(INS_E4 = INS_E4 * 6.945)</span></span>
+<span id="cb37-11"><a href="#cb37-11" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb37-12"><a href="#cb37-12" tabindex="-1"></a><span class="co">#&gt; # conditional_value: INS_E4 passed through only when its conditions hold</span></span>
+<span id="cb37-13"><a href="#cb37-13" tabindex="-1"></a><span class="co">#&gt; df &lt;- df %&gt;%</span></span>
+<span id="cb37-14"><a href="#cb37-14" tabindex="-1"></a><span class="co">#&gt;   dplyr::mutate(INS_E4 = dplyr::case_when(</span></span>
+<span id="cb37-15"><a href="#cb37-15" tabindex="-1"></a><span class="co">#&gt;     is.na(INS_E4) ~ NA_real_,</span></span>
+<span id="cb37-16"><a href="#cb37-16" tabindex="-1"></a><span class="co">#&gt;     !((Fast_E4 == 1)) ~ NA_real_,</span></span>
+<span id="cb37-17"><a href="#cb37-17" tabindex="-1"></a><span class="co">#&gt;     ((T2D_self_report_E4 == 1) | (T2D_physician_diagnosis_E4 == 1) | (T2D_treatment_E4 == 1) | (T2D_treatment_E4 == 2) | (T2D_treatment_E4 == 3) | (T2D_treatment_E4 == 4) | (Reported_T2D_E4 == 1)) ~ NA_real_,</span></span>
+<span id="cb37-18"><a href="#cb37-18" tabindex="-1"></a><span class="co">#&gt;     TRUE ~ INS_E4</span></span>
+<span id="cb37-19"><a href="#cb37-19" tabindex="-1"></a><span class="co">#&gt;   ))</span></span></code></pre></div>
+<p>Each step reads the column the previous step left. No new rule type
+is needed for a multi-step variable, which keeps the library small.</p>
+</div>
+<div id="reading-checking-and-editing-a-rules-file" class="section level2">
+<h2>Reading, checking and editing a rules file</h2>
+<p><code>read_rules()</code> reads and checks a rules file.
+<code>validate_rules()</code> returns the findings as
+<code>validate_mapping()</code> does, and does it by actually compiling
+every entry, so a rule that would fail at generation time is caught
+now.</p>
+<div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" tabindex="-1"></a><span class="fu">names</span>(rules<span class="sc">$</span>exams)                 <span class="co"># a rules file is keyed by exam</span></span>
+<span id="cb38-2"><a href="#cb38-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;4&quot;</span></span>
+<span id="cb38-3"><a href="#cb38-3" tabindex="-1"></a><span class="fu">length</span>(rules<span class="sc">$</span>exams[[<span class="st">&quot;4&quot;</span>]])         <span class="co"># one entry per target variable</span></span>
+<span id="cb38-4"><a href="#cb38-4" tabindex="-1"></a><span class="co">#&gt; [1] 22</span></span>
+<span id="cb38-5"><a href="#cb38-5" tabindex="-1"></a></span>
+<span id="cb38-6"><a href="#cb38-6" tabindex="-1"></a><span class="fu">validate_rules</span>(rules)<span class="sc">$</span>valid</span>
+<span id="cb38-7"><a href="#cb38-7" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<p><code>compile_rules_for_exam()</code> compiles every entry for an
+exam at once:</p>
+<div class="sourceCode" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" tabindex="-1"></a>compiled <span class="ot">&lt;-</span> <span class="fu">compile_rules_for_exam</span>(rules, <span class="at">exam =</span> <span class="dv">4</span>)</span>
+<span id="cb39-2"><a href="#cb39-2" tabindex="-1"></a><span class="fu">length</span>(compiled)</span>
+<span id="cb39-3"><a href="#cb39-3" tabindex="-1"></a><span class="co">#&gt; [1] 22</span></span>
+<span id="cb39-4"><a href="#cb39-4" tabindex="-1"></a><span class="fu">names</span>(compiled)[<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>]</span>
+<span id="cb39-5"><a href="#cb39-5" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Cohort&quot;                     &quot;Cohort_Phase&quot;              </span></span>
+<span id="cb39-6"><a href="#cb39-6" tabindex="-1"></a><span class="co">#&gt; [3] &quot;Cohort_ID&quot;                  &quot;T2D_self_report_E4&quot;        </span></span>
+<span id="cb39-7"><a href="#cb39-7" tabindex="-1"></a><span class="co">#&gt; [5] &quot;T2D_physician_diagnosis_E4&quot; &quot;T2D_treatment_E4&quot;</span></span></code></pre></div>
+<p>One mistake that no check can catch is worth knowing before you write
+a rules file by hand. YAML reads an unquoted <code>N</code>,
+<code>Y</code>, <code>yes</code>, <code>no</code>, <code>on</code> or
+<code>off</code> as a <em>boolean</em>, so a mapping from the codes
+<code>N</code> and <code>Y</code> silently becomes a mapping from
+<code>FALSE</code> and <code>TRUE</code>:</p>
+<div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" tabindex="-1"></a><span class="fu">str</span>(yaml<span class="sc">::</span><span class="fu">yaml.load</span>(<span class="st">&#39;mapping: {N: &quot;0&quot;, Y: &quot;1&quot;, U: &quot;-9&quot;}&#39;</span>)<span class="sc">$</span>mapping)      <span class="co"># N and Y became booleans</span></span>
+<span id="cb40-2"><a href="#cb40-2" tabindex="-1"></a><span class="co">#&gt; List of 3</span></span>
+<span id="cb40-3"><a href="#cb40-3" tabindex="-1"></a><span class="co">#&gt;  $ FALSE: chr &quot;0&quot;</span></span>
+<span id="cb40-4"><a href="#cb40-4" tabindex="-1"></a><span class="co">#&gt;  $ TRUE : chr &quot;1&quot;</span></span>
+<span id="cb40-5"><a href="#cb40-5" tabindex="-1"></a><span class="co">#&gt;  $ U    : chr &quot;-9&quot;</span></span>
+<span id="cb40-6"><a href="#cb40-6" tabindex="-1"></a><span class="fu">str</span>(yaml<span class="sc">::</span><span class="fu">yaml.load</span>(<span class="st">&#39;mapping: {&quot;N&quot;: &quot;0&quot;, &quot;Y&quot;: &quot;1&quot;, U: &quot;-9&quot;}&#39;</span>)<span class="sc">$</span>mapping)  <span class="co"># quoted: correct</span></span>
+<span id="cb40-7"><a href="#cb40-7" tabindex="-1"></a><span class="co">#&gt; List of 3</span></span>
+<span id="cb40-8"><a href="#cb40-8" tabindex="-1"></a><span class="co">#&gt;  $ N: chr &quot;0&quot;</span></span>
+<span id="cb40-9"><a href="#cb40-9" tabindex="-1"></a><span class="co">#&gt;  $ Y: chr &quot;1&quot;</span></span>
+<span id="cb40-10"><a href="#cb40-10" tabindex="-1"></a><span class="co">#&gt;  $ U: chr &quot;-9&quot;</span></span></code></pre></div>
+<p>The first version compiles without complaint, because
+<code>FALSE</code> and <code>TRUE</code> are perfectly good codes, and
+then never matches the data. Quote any code that is a YAML boolean, as
+the shipped ARIC rules do. Rules that are saved by
+<code>write_rules()</code> are quoted for you. The risk is in YAML that
+you type.</p>
+<p>Here is a copy with three mistakes: a missing mapping, an operator
+that does not exist and a condition that calls a function it is not
+allowed to:</p>
+<div class="sourceCode" id="cb41"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" tabindex="-1"></a>bad_rules <span class="ot">&lt;-</span> rules</span>
+<span id="cb41-2"><a href="#cb41-2" tabindex="-1"></a>bad_rules<span class="sc">$</span>exams[[<span class="st">&quot;4&quot;</span>]]<span class="sc">$</span>Fast_E4<span class="sc">$</span>mapping <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb41-3"><a href="#cb41-3" tabindex="-1"></a>bad_rules<span class="sc">$</span>exams[[<span class="st">&quot;4&quot;</span>]]<span class="sc">$</span>AGE_lt_25_E4<span class="sc">$</span>operator <span class="ot">&lt;-</span> <span class="st">&quot;~&quot;</span></span>
+<span id="cb41-4"><a href="#cb41-4" tabindex="-1"></a>bad_rules<span class="sc">$</span>exams[[<span class="st">&quot;4&quot;</span>]]<span class="sc">$</span>FG_E4<span class="sc">$</span>conditions <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="st">&#39;system(&quot;ls&quot;) == 1&#39;</span>)</span>
+<span id="cb41-5"><a href="#cb41-5" tabindex="-1"></a></span>
+<span id="cb41-6"><a href="#cb41-6" tabindex="-1"></a>check <span class="ot">&lt;-</span> <span class="fu">validate_rules</span>(bad_rules)</span>
+<span id="cb41-7"><a href="#cb41-7" tabindex="-1"></a>check<span class="sc">$</span>valid</span>
+<span id="cb41-8"><a href="#cb41-8" tabindex="-1"></a><span class="co">#&gt; [1] FALSE</span></span>
+<span id="cb41-9"><a href="#cb41-9" tabindex="-1"></a>check<span class="sc">$</span>findings[, <span class="fu">c</span>(<span class="st">&quot;check_id&quot;</span>, <span class="st">&quot;column&quot;</span>, <span class="st">&quot;message&quot;</span>)]</span>
+<span id="cb41-10"><a href="#cb41-10" tabindex="-1"></a><span class="co">#&gt;              check_id       column</span></span>
+<span id="cb41-11"><a href="#cb41-11" tabindex="-1"></a><span class="co">#&gt; 1 rules_compile_error AGE_lt_25_E4</span></span>
+<span id="cb41-12"><a href="#cb41-12" tabindex="-1"></a><span class="co">#&gt; 2 rules_compile_error      Fast_E4</span></span>
+<span id="cb41-13"><a href="#cb41-13" tabindex="-1"></a><span class="co">#&gt; 3 rules_compile_error        FG_E4</span></span>
+<span id="cb41-14"><a href="#cb41-14" tabindex="-1"></a><span class="co">#&gt;                                                                                                              message</span></span>
+<span id="cb41-15"><a href="#cb41-15" tabindex="-1"></a><span class="co">#&gt; 1 rule for &#39;AGE_lt_25_E4&#39; failed to compile: threshold_flag &#39;operator&#39; must be one of &lt;, &lt;=, &gt;, &gt;=, ==, != (got &#39;~&#39;)</span></span>
+<span id="cb41-16"><a href="#cb41-16" tabindex="-1"></a><span class="co">#&gt; 2        rule for &#39;Fast_E4&#39; failed to compile: map_values rule requires a non-empty, named &#39;mapping&#39; (code -&gt; value)</span></span>
+<span id="cb41-17"><a href="#cb41-17" tabindex="-1"></a><span class="co">#&gt; 3            rule for &#39;FG_E4&#39; failed to compile: disallowed function call &#39;system&#39; in expression &#39;system(&quot;ls&quot;) == 1&#39;</span></span></code></pre></div>
+<div class="sourceCode" id="cb42"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" tabindex="-1"></a><span class="fu">assert_valid_rules</span>(bad_rules)</span>
+<span id="cb42-2"><a href="#cb42-2" tabindex="-1"></a><span class="co">#&gt; Error:</span></span>
+<span id="cb42-3"><a href="#cb42-3" tabindex="-1"></a><span class="co">#&gt; ! Invalid rules file:</span></span>
+<span id="cb42-4"><a href="#cb42-4" tabindex="-1"></a><span class="co">#&gt;   - [exam 4] rule for &#39;AGE_lt_25_E4&#39; failed to compile: threshold_flag &#39;operator&#39; must be one of &lt;, &lt;=, &gt;, &gt;=, ==, != (got &#39;~&#39;)</span></span>
+<span id="cb42-5"><a href="#cb42-5" tabindex="-1"></a><span class="co">#&gt;   - [exam 4] rule for &#39;Fast_E4&#39; failed to compile: map_values rule requires a non-empty, named &#39;mapping&#39; (code -&gt; value)</span></span>
+<span id="cb42-6"><a href="#cb42-6" tabindex="-1"></a><span class="co">#&gt;   - [exam 4] rule for &#39;FG_E4&#39; failed to compile: disallowed function call &#39;system&#39; in expression &#39;system(&quot;ls&quot;) == 1&#39;</span></span></code></pre></div>
+<p>To change a rules file in R, <code>rules_get_entry()</code>,
+<code>rules_set_entry()</code> and <code>rules_remove_entry()</code>
+look up, add or replace, and delete one entry. An invalid rule cannot be
+stored:</p>
+<div class="sourceCode" id="cb43"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" tabindex="-1"></a>mine <span class="ot">&lt;-</span> <span class="fu">rules_set_entry</span>(<span class="cn">NULL</span>, <span class="at">exam =</span> <span class="dv">4</span>, <span class="at">name =</span> <span class="st">&quot;Sex&quot;</span>,</span>
+<span id="cb43-2"><a href="#cb43-2" tabindex="-1"></a>                        <span class="at">entry =</span> <span class="fu">list</span>(<span class="at">rule =</span> <span class="st">&quot;recode_sex&quot;</span>, <span class="at">input =</span> <span class="st">&quot;Sex&quot;</span>,</span>
+<span id="cb43-3"><a href="#cb43-3" tabindex="-1"></a>                                     <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">M =</span> <span class="st">&quot;1&quot;</span>, <span class="at">F =</span> <span class="st">&quot;2&quot;</span>)))</span>
+<span id="cb43-4"><a href="#cb43-4" tabindex="-1"></a><span class="fu">names</span>(mine<span class="sc">$</span>exams[[<span class="st">&quot;4&quot;</span>]])</span>
+<span id="cb43-5"><a href="#cb43-5" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Sex&quot;</span></span>
+<span id="cb43-6"><a href="#cb43-6" tabindex="-1"></a><span class="fu">rules_get_entry</span>(mine, <span class="dv">4</span>, <span class="st">&quot;Sex&quot;</span>)<span class="sc">$</span>mapping</span>
+<span id="cb43-7"><a href="#cb43-7" tabindex="-1"></a><span class="co">#&gt; $M</span></span>
+<span id="cb43-8"><a href="#cb43-8" tabindex="-1"></a><span class="co">#&gt; [1] &quot;1&quot;</span></span>
+<span id="cb43-9"><a href="#cb43-9" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb43-10"><a href="#cb43-10" tabindex="-1"></a><span class="co">#&gt; $F</span></span>
+<span id="cb43-11"><a href="#cb43-11" tabindex="-1"></a><span class="co">#&gt; [1] &quot;2&quot;</span></span></code></pre></div>
+<div class="sourceCode" id="cb44"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" tabindex="-1"></a><span class="fu">rules_set_entry</span>(mine, <span class="dv">4</span>, <span class="st">&quot;Age_E4&quot;</span>, <span class="fu">list</span>(<span class="at">rule =</span> <span class="st">&quot;no_such_rule&quot;</span>))</span>
+<span id="cb44-2"><a href="#cb44-2" tabindex="-1"></a><span class="co">#&gt; Error:</span></span>
+<span id="cb44-3"><a href="#cb44-3" tabindex="-1"></a><span class="co">#&gt; ! unknown rule type &#39;no_such_rule&#39; (must be one of: map_values, recode_sex, unit_convert, any_of, case_when_generic, flag_with_exclusion_list, conditional_value, threshold_flag, prior_exam_composite, constant, not_available_fill)</span></span></code></pre></div>
+<p><code>write_rules()</code> saves the file, validating first.
+<code>preview_rule_entry_yaml()</code> takes the YAML text of a rule and
+gives back the code, or the error, and never stops with one. It is what
+the Rule editor tab uses for its live preview:</p>
+<div class="sourceCode" id="cb45"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" tabindex="-1"></a>preview <span class="ot">&lt;-</span> <span class="fu">preview_rule_entry_yaml</span>(<span class="st">&#39;rule: map_values</span></span>
+<span id="cb45-2"><a href="#cb45-2" tabindex="-1"></a><span class="st">input: Fast_E4</span></span>
+<span id="cb45-3"><a href="#cb45-3" tabindex="-1"></a><span class="st">mapping: {T: &quot;-9&quot;}</span></span>
+<span id="cb45-4"><a href="#cb45-4" tabindex="-1"></a><span class="st">na_to: &quot;-9&quot;&#39;</span>, <span class="at">output =</span> <span class="st">&quot;Fast_E4&quot;</span>)</span>
+<span id="cb45-5"><a href="#cb45-5" tabindex="-1"></a></span>
+<span id="cb45-6"><a href="#cb45-6" tabindex="-1"></a><span class="fu">names</span>(preview)</span>
+<span id="cb45-7"><a href="#cb45-7" tabindex="-1"></a><span class="co">#&gt; [1] &quot;entry&quot; &quot;code&quot;  &quot;error&quot;</span></span>
+<span id="cb45-8"><a href="#cb45-8" tabindex="-1"></a><span class="fu">cat</span>(preview<span class="sc">$</span>code)</span>
+<span id="cb45-9"><a href="#cb45-9" tabindex="-1"></a><span class="co">#&gt; # map_values: recode raw codes to the harmonized value set</span></span>
+<span id="cb45-10"><a href="#cb45-10" tabindex="-1"></a><span class="co">#&gt; df &lt;- df %&gt;%</span></span>
+<span id="cb45-11"><a href="#cb45-11" tabindex="-1"></a><span class="co">#&gt;   dplyr::mutate(Fast_E4 = dplyr::case_when(</span></span>
+<span id="cb45-12"><a href="#cb45-12" tabindex="-1"></a><span class="co">#&gt;     is.na(Fast_E4) ~ &quot;-9&quot;,</span></span>
+<span id="cb45-13"><a href="#cb45-13" tabindex="-1"></a><span class="co">#&gt;     Fast_E4 == &quot;T&quot; ~ &quot;-9&quot;,</span></span>
+<span id="cb45-14"><a href="#cb45-14" tabindex="-1"></a><span class="co">#&gt;     TRUE ~ as.character(Fast_E4)</span></span>
+<span id="cb45-15"><a href="#cb45-15" tabindex="-1"></a><span class="co">#&gt;   ))</span></span></code></pre></div>
+<div class="sourceCode" id="cb46"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" tabindex="-1"></a><span class="fu">preview_rule_entry_yaml</span>(<span class="st">&quot;rule: map_values</span><span class="sc">\n</span><span class="st">input: Fast_E4&quot;</span>, <span class="at">output =</span> <span class="st">&quot;Fast_E4&quot;</span>)<span class="sc">$</span>error</span>
+<span id="cb46-2"><a href="#cb46-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;map_values rule requires a non-empty, named &#39;mapping&#39; (code -&gt; value)&quot;</span></span></code></pre></div>
+</div>
+<div id="getting-a-first-rule-from-the-catalog" class="section level2">
+<h2>Getting a first rule from the catalog</h2>
+<p>For a coded variable you do not have to write the recoding from
+scratch. <code>propose_rule()</code> compares the codes
+<em>observed</em> in the data (from the catalog) with the codes the
+<em>target</em> variable allows, and proposes a <code>map_values</code>
+rule for the difference. <code>enum_codes_for_base()</code> supplies the
+observed codes (Vignette 2).</p>
+<div class="sourceCode" id="cb47"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" tabindex="-1"></a>propose_for <span class="ot">&lt;-</span> <span class="cf">function</span>(final_name) {</span>
+<span id="cb47-2"><a href="#cb47-2" tabindex="-1"></a>  row <span class="ot">&lt;-</span> mapping[<span class="fu">trimws</span>(mapping<span class="sc">$</span>final_variable_name) <span class="sc">==</span> final_name, ][<span class="dv">1</span>, ]</span>
+<span id="cb47-3"><a href="#cb47-3" tabindex="-1"></a>  observed <span class="ot">&lt;-</span> <span class="fu">enum_codes_for_base</span>(row<span class="sc">$</span>variable_accession)</span>
+<span id="cb47-4"><a href="#cb47-4" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">source =</span> row<span class="sc">$</span>variable_name, <span class="at">observed =</span> observed,</span>
+<span id="cb47-5"><a href="#cb47-5" tabindex="-1"></a>       <span class="at">proposal =</span> <span class="fu">propose_rule</span>(row, <span class="at">exam =</span> <span class="dv">4</span>, <span class="at">observed_codes =</span> observed, <span class="at">definition =</span> definition))</span>
+<span id="cb47-6"><a href="#cb47-6" tabindex="-1"></a>}</span>
+<span id="cb47-7"><a href="#cb47-7" tabindex="-1"></a></span>
+<span id="cb47-8"><a href="#cb47-8" tabindex="-1"></a>self_report <span class="ot">&lt;-</span> <span class="fu">propose_for</span>(<span class="st">&quot;T2D_self_report_E4&quot;</span>)</span>
+<span id="cb47-9"><a href="#cb47-9" tabindex="-1"></a>self_report<span class="sc">$</span>observed</span>
+<span id="cb47-10"><a href="#cb47-10" tabindex="-1"></a><span class="co">#&gt; [1] &quot;N&quot; &quot;Y&quot; &quot;U&quot;</span></span>
+<span id="cb47-11"><a href="#cb47-11" tabindex="-1"></a><span class="fu">str</span>(self_report<span class="sc">$</span>proposal)</span>
+<span id="cb47-12"><a href="#cb47-12" tabindex="-1"></a><span class="co">#&gt; List of 4</span></span>
+<span id="cb47-13"><a href="#cb47-13" tabindex="-1"></a><span class="co">#&gt;  $ rule   : chr &quot;map_values&quot;</span></span>
+<span id="cb47-14"><a href="#cb47-14" tabindex="-1"></a><span class="co">#&gt;  $ input  : chr &quot;PHXB6C&quot;</span></span>
+<span id="cb47-15"><a href="#cb47-15" tabindex="-1"></a><span class="co">#&gt;  $ mapping:List of 3</span></span>
+<span id="cb47-16"><a href="#cb47-16" tabindex="-1"></a><span class="co">#&gt;   ..$ N: chr &quot;0&quot;</span></span>
+<span id="cb47-17"><a href="#cb47-17" tabindex="-1"></a><span class="co">#&gt;   ..$ Y: chr &quot;1&quot;</span></span>
+<span id="cb47-18"><a href="#cb47-18" tabindex="-1"></a><span class="co">#&gt;   ..$ U: chr &quot;-9&quot;</span></span>
+<span id="cb47-19"><a href="#cb47-19" tabindex="-1"></a><span class="co">#&gt;  $ na_to  : chr &quot;-9&quot;</span></span></code></pre></div>
+<p>The source uses <code>N</code>, <code>Y</code> and <code>U</code>,
+and the target is coded <code>0</code> and <code>1</code>, so the engine
+proposes <code>N</code> to <code>0</code>, <code>Y</code> to
+<code>1</code> and everything else to the missing code. This is the
+common yes/no convention in dbGaP, and the proposal agrees with the
+hand-written rule in the shipped <code>rules.yaml</code>. It does the
+same for the treatment variable, where <code>Y</code> goes to the code
+meaning “medication, type not specified”, and for the fasting variable,
+where only the odd code <code>T</code> needs a mapping.</p>
+<p>The engine only knows about yes/no conventions. For anything else it
+falls back to the missing code, which is rarely right. Here is a
+variable with codes <code>F</code> and <code>M</code>:</p>
+<div class="sourceCode" id="cb48"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" tabindex="-1"></a>sex <span class="ot">&lt;-</span> <span class="fu">propose_for</span>(<span class="st">&quot;Sex&quot;</span>)</span>
+<span id="cb48-2"><a href="#cb48-2" tabindex="-1"></a>sex<span class="sc">$</span>observed</span>
+<span id="cb48-3"><a href="#cb48-3" tabindex="-1"></a><span class="co">#&gt; [1] &quot;F&quot; &quot;M&quot;</span></span>
+<span id="cb48-4"><a href="#cb48-4" tabindex="-1"></a><span class="fu">unlist</span>(sex<span class="sc">$</span>proposal<span class="sc">$</span>mapping)</span>
+<span id="cb48-5"><a href="#cb48-5" tabindex="-1"></a><span class="co">#&gt;    F    M </span></span>
+<span id="cb48-6"><a href="#cb48-6" tabindex="-1"></a><span class="co">#&gt; &quot;-9&quot; &quot;-9&quot;</span></span></code></pre></div>
+<p>Both codes are sent to the missing code, which is not what you want
+for a sex variable. The shipped rule maps <code>M</code> to
+<code>1</code> and <code>F</code> to <code>2</code>. Treat a proposal as
+a <strong>starting point to review</strong>, never as a finished
+rule.</p>
+<p>One more thing to check. A proposal’s <code>input</code> is the
+<em>source</em> variable name (PHXB6C above). In the shipped rules, the
+<code>input</code> is the <em>final</em> variable name, because a
+<code>dbgap_variable</code> column is renamed to its final name when it
+is extracted. Edit the <code>input</code> if your rule should read the
+renamed column.</p>
+<p>Proposals exist only for categorical targets that have a coding. A
+continuous target returns <code>NULL</code>, and so does a categorical
+one whose observed codes already match:</p>
+<div class="sourceCode" id="cb49"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" tabindex="-1"></a>row <span class="ot">&lt;-</span> mapping[<span class="fu">trimws</span>(mapping<span class="sc">$</span>final_variable_name) <span class="sc">==</span> <span class="st">&quot;HDL_E4&quot;</span>, ][<span class="dv">1</span>, ]</span>
+<span id="cb49-2"><a href="#cb49-2" tabindex="-1"></a><span class="fu">propose_rule</span>(row, <span class="dv">4</span>, <span class="fu">enum_codes_for_base</span>(row<span class="sc">$</span>variable_accession), definition)</span>
+<span id="cb49-3"><a href="#cb49-3" tabindex="-1"></a><span class="co">#&gt; NULL</span></span></code></pre></div>
+</div>
+<div id="why-a-rule-cant-run-something-dangerous" class="section level2">
+<h2>Why a rule can’t run something dangerous</h2>
+<p>Rules can contain conditions written as R expressions
+(<code>conditions</code>, <code>exclude_if</code>, <code>when</code>).
+Those are spliced into generated code, so they are checked first with
+<code>validate_expression()</code>. It is an
+<strong>allow-list</strong>: an expression may use only comparisons,
+<code>&amp;</code>, <code>|</code>, <code>!</code>, arithmetic,
+<code>is.na()</code>, <code>c()</code>, <code>%in%</code> and
+parentheses, and only the column names you allow. Anything else is
+refused, without needing a list of everything dangerous:</p>
+<div class="sourceCode" id="cb50"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" tabindex="-1"></a><span class="fu">validate_expression</span>(<span class="st">&quot;Fast_E4 == 1 &amp; T2D_E4 %in% c(1, 2)&quot;</span>,</span>
+<span id="cb50-2"><a href="#cb50-2" tabindex="-1"></a>                    <span class="at">allowed_columns =</span> <span class="fu">c</span>(<span class="st">&quot;Fast_E4&quot;</span>, <span class="st">&quot;T2D_E4&quot;</span>))<span class="sc">$</span>valid</span>
+<span id="cb50-3"><a href="#cb50-3" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
+<span id="cb50-4"><a href="#cb50-4" tabindex="-1"></a></span>
+<span id="cb50-5"><a href="#cb50-5" tabindex="-1"></a><span class="fu">validate_expression</span>(<span class="st">&#39;system(&quot;rm -rf /&quot;)&#39;</span>)<span class="sc">$</span>error</span>
+<span id="cb50-6"><a href="#cb50-6" tabindex="-1"></a><span class="co">#&gt; [1] &quot;disallowed function call &#39;system&#39; in expression &#39;system(\&quot;rm -rf /\&quot;)&#39;&quot;</span></span>
+<span id="cb50-7"><a href="#cb50-7" tabindex="-1"></a><span class="fu">validate_expression</span>(<span class="st">&quot;Fast_E4 == 1 &amp; Unknown == 2&quot;</span>, <span class="at">allowed_columns =</span> <span class="st">&quot;Fast_E4&quot;</span>)<span class="sc">$</span>error</span>
+<span id="cb50-8"><a href="#cb50-8" tabindex="-1"></a><span class="co">#&gt; [1] &quot;unknown column &#39;Unknown&#39; referenced in expression &#39;Fast_E4 == 1 &amp; Unknown == 2&#39;&quot;</span></span></code></pre></div>
+<p>Fields that are names rather than expressions (<code>input</code>,
+<code>output</code>, <code>inputs</code>) are checked to be valid R
+names. Because of these checks, a rules file can be validated and its
+code read before anything runs: an expression that is not on the
+allow-list is rejected at validation instead of being written into a
+script.</p>
+</div>
+</div>
+<div id="summary" class="section level1">
+<h1>Summary</h1>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Task</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Read a mapping file</td>
+<td><code>parse_mapping_csv()</code>,
+<code>infer_category_from_filename()</code></td>
+</tr>
+<tr class="even">
+<td>Start a mapping</td>
+<td><code>generate_blank_mapping_template()</code>,
+<code>write_blank_mapping_template()</code></td>
+</tr>
+<tr class="odd">
+<td>Check a mapping</td>
+<td><code>validate_mapping()</code>,
+<code>summarize_findings()</code></td>
+</tr>
+<tr class="even">
+<td>See what is covered</td>
+<td><code>coverage_status_for_exam()</code>,
+<code>coverage_matrix()</code></td>
+</tr>
+<tr class="odd">
+<td>Draft rows from the catalog</td>
+<td><code>mapping_row_from_detail()</code>,
+<code>derived_mapping_rows()</code></td>
+</tr>
+<tr class="even">
+<td>Work with category slices</td>
+<td><code>mapping_slice_key()</code>, <code>core_mapping_rows()</code>,
+<code>compose_mapping_entry()</code>,
+<code>mapping_entry_insert_row()</code></td>
+</tr>
+<tr class="odd">
+<td>Compile rules</td>
+<td><code>compile_rule()</code>, <code>compile_rule_entry()</code>,
+<code>compile_rules_for_exam()</code></td>
+</tr>
+<tr class="even">
+<td>Read, check, edit rules</td>
+<td><code>read_rules()</code>, <code>validate_rules()</code>,
+<code>write_rules()</code>, <code>rules_get_entry()</code>,
+<code>rules_set_entry()</code>, <code>rules_remove_entry()</code>,
+<code>preview_rule_entry_yaml()</code></td>
+</tr>
+<tr class="odd">
+<td>Propose a recoding</td>
+<td><code>propose_rule()</code>, <code>propose_map_values_rule()</code>,
+<code>enum_codes_for_base()</code></td>
+</tr>
+<tr class="even">
+<td>Check an expression</td>
+<td><code>validate_expression()</code></td>
+</tr>
+</tbody>
+</table>
+<p>In the app these are the <strong>Mapping upload</strong>, <strong>Gap
+filler</strong>, <strong>Mapping review</strong>, <strong>Rule
+editor</strong> and <strong>Coverage report</strong> tabs.</p>
+<p>The next vignette, <em>Generating the Rmd scripts</em>, takes the
+project configuration, the definition, the mappings and the rules built
+up here and turns them into the extraction and cleaning scripts.</p>
+</div>
+<div id="session-information" class="section level1">
+<h1>Session information</h1>
+<div class="sourceCode" id="cb51"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span>
+<span id="cb51-2"><a href="#cb51-2" tabindex="-1"></a><span class="co">#&gt; R version 4.6.0 (2026-04-24)</span></span>
+<span id="cb51-3"><a href="#cb51-3" tabindex="-1"></a><span class="co">#&gt; Platform: aarch64-apple-darwin23</span></span>
+<span id="cb51-4"><a href="#cb51-4" tabindex="-1"></a><span class="co">#&gt; Running under: macOS Tahoe 26.7.3</span></span>
+<span id="cb51-5"><a href="#cb51-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb51-6"><a href="#cb51-6" tabindex="-1"></a><span class="co">#&gt; Matrix products: default</span></span>
+<span id="cb51-7"><a href="#cb51-7" tabindex="-1"></a><span class="co">#&gt; BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib </span></span>
+<span id="cb51-8"><a href="#cb51-8" tabindex="-1"></a><span class="co">#&gt; LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1</span></span>
+<span id="cb51-9"><a href="#cb51-9" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb51-10"><a href="#cb51-10" tabindex="-1"></a><span class="co">#&gt; locale:</span></span>
+<span id="cb51-11"><a href="#cb51-11" tabindex="-1"></a><span class="co">#&gt; [1] en_US/en_US/en_US/C/en_US/en_US</span></span>
+<span id="cb51-12"><a href="#cb51-12" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb51-13"><a href="#cb51-13" tabindex="-1"></a><span class="co">#&gt; time zone: America/New_York</span></span>
+<span id="cb51-14"><a href="#cb51-14" tabindex="-1"></a><span class="co">#&gt; tzcode source: internal</span></span>
+<span id="cb51-15"><a href="#cb51-15" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb51-16"><a href="#cb51-16" tabindex="-1"></a><span class="co">#&gt; attached base packages:</span></span>
+<span id="cb51-17"><a href="#cb51-17" tabindex="-1"></a><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
+<span id="cb51-18"><a href="#cb51-18" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb51-19"><a href="#cb51-19" tabindex="-1"></a><span class="co">#&gt; other attached packages:</span></span>
+<span id="cb51-20"><a href="#cb51-20" tabindex="-1"></a><span class="co">#&gt; [1] hsgen_0.1.0    testthat_3.3.2</span></span>
+<span id="cb51-21"><a href="#cb51-21" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb51-22"><a href="#cb51-22" tabindex="-1"></a><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
+<span id="cb51-23"><a href="#cb51-23" tabindex="-1"></a><span class="co">#&gt;  [1] sass_0.4.10       generics_0.1.4    xml2_1.6.0        RSQLite_3.53.3   </span></span>
+<span id="cb51-24"><a href="#cb51-24" tabindex="-1"></a><span class="co">#&gt;  [5] stringi_1.8.7     hms_1.1.4         digest_0.6.39     magrittr_2.0.5   </span></span>
+<span id="cb51-25"><a href="#cb51-25" tabindex="-1"></a><span class="co">#&gt;  [9] evaluate_1.0.5    pkgload_1.5.3     fastmap_1.2.0     blob_1.3.0       </span></span>
+<span id="cb51-26"><a href="#cb51-26" tabindex="-1"></a><span class="co">#&gt; [13] rprojroot_2.1.1   jsonlite_2.0.0    zip_3.0.0         pkgbuild_1.4.8   </span></span>
+<span id="cb51-27"><a href="#cb51-27" tabindex="-1"></a><span class="co">#&gt; [17] whisker_0.4.1     brio_1.1.5        DBI_1.3.0         promises_1.5.0   </span></span>
+<span id="cb51-28"><a href="#cb51-28" tabindex="-1"></a><span class="co">#&gt; [21] purrr_1.2.2       jquerylib_0.1.4   cli_3.6.6         shiny_1.14.0     </span></span>
+<span id="cb51-29"><a href="#cb51-29" tabindex="-1"></a><span class="co">#&gt; [25] crayon_1.5.3      rlang_1.2.0       bit64_4.8.2       withr_3.0.2      </span></span>
+<span id="cb51-30"><a href="#cb51-30" tabindex="-1"></a><span class="co">#&gt; [29] cachem_1.1.0      yaml_2.3.12       otel_0.2.0        parallel_4.6.0   </span></span>
+<span id="cb51-31"><a href="#cb51-31" tabindex="-1"></a><span class="co">#&gt; [33] tools_4.6.0       tzdb_0.5.0        memoise_2.0.1     dplyr_1.2.1      </span></span>
+<span id="cb51-32"><a href="#cb51-32" tabindex="-1"></a><span class="co">#&gt; [37] DT_0.34.0         httpuv_1.6.17     vctrs_0.7.3       R6_2.6.1         </span></span>
+<span id="cb51-33"><a href="#cb51-33" tabindex="-1"></a><span class="co">#&gt; [41] mime_0.13         lifecycle_1.0.5   stringr_1.6.0     htmlwidgets_1.6.4</span></span>
+<span id="cb51-34"><a href="#cb51-34" tabindex="-1"></a><span class="co">#&gt; [45] bit_4.6.0         vroom_1.7.1       pkgconfig_2.0.3   desc_1.4.3       </span></span>
+<span id="cb51-35"><a href="#cb51-35" tabindex="-1"></a><span class="co">#&gt; [49] pillar_1.11.1     bslib_0.11.0      later_1.4.8       glue_1.8.1       </span></span>
+<span id="cb51-36"><a href="#cb51-36" tabindex="-1"></a><span class="co">#&gt; [53] Rcpp_1.1.1-1.1    xfun_0.58         tibble_3.3.1      tidyselect_1.2.1 </span></span>
+<span id="cb51-37"><a href="#cb51-37" tabindex="-1"></a><span class="co">#&gt; [57] knitr_1.51        xtable_1.8-8      htmltools_0.5.9   rmarkdown_2.31   </span></span>
+<span id="cb51-38"><a href="#cb51-38" tabindex="-1"></a><span class="co">#&gt; [61] readr_2.2.0       compiler_4.6.0</span></span></code></pre></div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
