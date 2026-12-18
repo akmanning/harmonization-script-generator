@@ -67,15 +67,16 @@ test_that("get_variable_detail and search_variables include dataset descriptions
     on.exit(DBI::dbDisconnect(con), add = TRUE)
     DBI::dbExecute(
       con,
-      "UPDATE datasets SET description = 'Anthropometry measures' WHERE accession = 'pht004032.v4';"
+      "UPDATE datasets SET description = 'Visit 1 derived variables' WHERE accession = 'pht004063.v4';"
     )
 
-    bmi_id <- search_variables("BMI01", con = con)$phv_id[1]
     search_row <- search_variables("BMI01", con = con)
-    detail <- get_variable_detail(bmi_id, con = con)
+    search_row <- search_row[search_row$var_name == "BMI01", , drop = FALSE]
+    expect_equal(nrow(search_row), 1)
+    detail <- get_variable_detail(search_row$phv_id[1], con = con)
 
-    expect_equal(search_row$dataset_description[1], "Anthropometry measures")
-    expect_equal(detail$variable$dataset_description[1], "Anthropometry measures")
+    expect_equal(search_row$dataset_description[1], "Visit 1 derived variables")
+    expect_equal(detail$variable$dataset_description[1], "Visit 1 derived variables")
   })
 })
 

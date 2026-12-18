@@ -51,7 +51,7 @@ parse_ncbi_dataset_descriptions <- function(html) {
     if (length(cells) == 0) next
     text <- vapply(cells, clean_text, character(1))
     if (is.null(headers) && length(xml2::xml_find_all(row, "./th")) > 0) {
-      normalized <- tolower(gsub("[^a-z]+", "_", text))
+      normalized <- gsub("[^a-z]+", "_", tolower(text))
       headers <- normalized
       next
     }
