@@ -2,6 +2,140 @@
 #' @export
 NCBI_URL_TEMPLATE <- "https://ftp.ncbi.nlm.nih.gov/dbgap/studies/{phs}/{phs}.{v}.{p}/pheno_variable_summaries/"
 
+#' URL for dbGaP's public dataset-description listing
+#' @export
+NCBI_DATASET_LIST_URL_TEMPLATE <- "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/GetListOfAllObjects.cgi?study_id={accession}&object_type=dataset"
+
+#' Build the public dbGaP dataset-description listing URL
+#' @param accession full study accession, e.g. `"phs000280.v9.p3"`
+#' @return the listing URL
+#' @export
+ncbi_dataset_list_url <- function(accession) {
+  expand_path_template(NCBI_DATASET_LIST_URL_TEMPLATE, list(accession = accession))
+}
+
+#' Parse dataset descriptions from dbGaP's public object-list HTML
+#'
+#' The listing is a variable-column HTML table. This parser recognizes common
+#' PHT, name, and description header names and falls back to table-row text
+#' for listings that omit a header row.
+#'
+#' @param html an xml2 HTML document, HTML text, or file path
+#' @return data.frame with `accession`, `name`, `description`
+#' @keywords internal
+#' @noRd
+parse_ncbi_dataset_descriptions <- function(html) {
+  doc <- if (inherits(html, "xml_document")) {
+    html
+  } else if (is.character(html) && length(html) == 1 && grepl("^https?://", html)) {
+    xml2::read_html(html)
+  } else if (is.character(html) && length(html) == 1 && file.exists(html)) {
+    xml2::read_html(html)
+  } else {
+    xml2::read_html(paste(html, collapse = "\n"))
+  }
+
+  normalize_accession <- function(x) {
+    sub("(?i)^.*?(pht[0-9]+\\.v[0-9]+).*$", "\\1", x, perl = TRUE)
+  }
+  clean_text <- function(x) {
+    x <- xml2::xml_text(x)
+    trimws(gsub("[[:space:]]+", " ", paste(x, collapse = " ")))
+  }
+
+  rows <- xml2::xml_find_all(doc, "//tr")
+  records <- list()
+  headers <- NULL
+  for (row in rows) {
+    cells <- xml2::xml_find_all(row, "./th | ./td")
+    if (length(cells) == 0) next
+    text <- vapply(cells, clean_text, character(1))
+    if (is.null(headers) && length(xml2::xml_find_all(row, "./th")) > 0) {
+      normalized <- tolower(gsub("[^a-z]+", "_", text))
+      headers <- normalized
+      next
+    }
+
+    accession_text <- paste(text, collapse = " ")
+    accession <- if (grepl("(?i)pht[0-9]+\\.v[0-9]+", accession_text)) {
+      normalize_accession(regmatches(accession_text, regexpr("(?i)pht[0-9]+\\.v[0-9]+", accession_text, perl = TRUE)))
+    } else {
+      NA_character_
+    }
+    if (is.na(accession)) next
+
+    if (!is.null(headers)) {
+      accession_idx <- which(grepl("(?i)(accession|dataset.*id|pht)", headers))[1]
+      name_idx <- which(grepl("(?i)(^name$|dataset_name|dataset.*name)", headers))[1]
+      description_idx <- which(grepl("(?i)description", headers))[1]
+      name <- if (!is.na(name_idx) && name_idx <= length(text)) text[name_idx] else NA_character_
+      description <- if (!is.na(description_idx) && description_idx <= length(text)) text[description_idx] else NA_character_
+    } else {
+      accession_idx <- which(grepl("(?i)pht[0-9]+\\.v[0-9]+", text))[1]
+      before <- if (accession_idx > 1) text[seq_len(accession_idx - 1)] else character(0)
+      after <- if (accession_idx < length(text)) text[(accession_idx + 1):length(text)] else character(0)
+      name <- if (length(before) > 0) before[which(nzchar(before))[1]] else NA_character_
+      if (is.na(name) && length(after) > 0) name <- after[1]
+      candidates <- after[nzchar(after)]
+      candidates <- candidates[candidates != name]
+      description <- if (length(candidates) > 0) candidates[which.max(nchar(candidates))] else NA_character_
+    }
+
+    if (!is.na(description) && nzchar(description)) {
+      records[[length(records) + 1]] <- data.frame(
+        accession = tolower(accession), name = name, description = description,
+        stringsAsFactors = FALSE
+      )
+    }
+  }
+
+  if (length(records) == 0) {
+    return(data.frame(accession = character(0), name = character(0),
+                      description = character(0), stringsAsFactors = FALSE))
+  }
+  do.call(rbind, records)
+}
+
+#' Fetch dbGaP dataset descriptions and update the study catalog
+#'
+#' This public NCBI listing is supplemental metadata. Failure or an empty
+#' listing leaves existing catalog descriptions unchanged.
+#'
+#' @param accession full study accession
+#' @param con optional open catalog connection
+#' @return data.frame of descriptions found and applied
+#' @export
+populate_ncbi_dataset_descriptions <- function(accession, con = NULL) {
+  own_con <- is.null(con)
+  if (own_con) con <- open_catalog_db()
+  if (own_con) on.exit(DBI::dbDisconnect(con), add = TRUE)
+
+  url <- ncbi_dataset_list_url(accession)
+  doc <- tryCatch(xml2::read_html(url), error = function(e) NULL)
+  if (is.null(doc)) return(data.frame(accession = character(0), name = character(0),
+                                      description = character(0), stringsAsFactors = FALSE))
+  descriptions <- parse_ncbi_dataset_descriptions(doc)
+  if (nrow(descriptions) == 0) return(descriptions)
+
+  applied <- list()
+  for (i in seq_len(nrow(descriptions))) {
+    desc <- descriptions[i, , drop = FALSE]
+    DBI::dbExecute(
+      con,
+      "UPDATE datasets SET description = ? WHERE study_accession = ? AND accession = ?;",
+      params = list(desc$description, accession, desc$accession)
+    )
+    rows <- DBI::dbGetQuery(
+      con,
+      "SELECT accession, name, description FROM datasets
+       WHERE study_accession = ? AND accession = ?;",
+      params = list(accession, desc$accession)
+    )
+    if (nrow(rows) == 1) applied[[length(applied) + 1]] <- rows
+  }
+  if (length(applied) == 0) descriptions[0, , drop = FALSE] else do.call(rbind, applied)
+}
+
 #' Pre-fill the NCBI fetch URL for a study accession
 #'
 #' The field stays editable in the UI; this only supplies a sensible default.
@@ -146,5 +280,13 @@ ncbi_fetch_and_ingest <- function(url, accession, dest_dir = study_staging_dir(a
   summary_ <- ingest_study(dest_dir, accession, source = "ncbi", staging_dir = dest_dir)
   summary_$files_downloaded <- downloaded
   summary_$files_skipped_existing <- skipped
+  descriptions <- tryCatch(
+    populate_ncbi_dataset_descriptions(accession),
+    error = function(e) data.frame(
+      accession = character(0), name = character(0), description = character(0),
+      stringsAsFactors = FALSE
+    )
+  )
+  summary_$dataset_descriptions_found <- nrow(descriptions)
   summary_
 }

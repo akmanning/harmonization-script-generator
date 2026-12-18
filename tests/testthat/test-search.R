@@ -60,6 +60,25 @@ test_that("get_variable_detail returns the exact BMI01/FAST0802 acceptance-0 val
   })
 })
 
+test_that("get_variable_detail and search_variables include dataset descriptions", {
+  with_temp_catalog({
+    ingest_study(fixture_dir(), "phs000280.v9.p3", source = "local")
+    con <- open_catalog_db()
+    on.exit(DBI::dbDisconnect(con), add = TRUE)
+    DBI::dbExecute(
+      con,
+      "UPDATE datasets SET description = 'Anthropometry measures' WHERE accession = 'pht004032.v4';"
+    )
+
+    bmi_id <- search_variables("BMI01", con = con)$phv_id[1]
+    search_row <- search_variables("BMI01", con = con)
+    detail <- get_variable_detail(bmi_id, con = con)
+
+    expect_equal(search_row$dataset_description[1], "Anthropometry measures")
+    expect_equal(detail$variable$dataset_description[1], "Anthropometry measures")
+  })
+})
+
 test_that("get_variable_detail errors clearly on an unknown phv_id", {
   with_temp_catalog({
     ingest_study(fixture_dir(), "phs000280.v9.p3", source = "local")

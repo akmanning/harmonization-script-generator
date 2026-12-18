@@ -313,7 +313,7 @@ mod_gap_filler_server <- function(id, state) {
           cohort_label = state$config()$project$cohort_label %||% NA_character_,
           dataset_accession = h$dataset_accession,
           dataset_name = h$dataset_name %||% NA_character_,
-          dataset_description = NA_character_,
+          dataset_description = h$dataset_description %||% NA_character_,
           variable_accession = h$phv_id,
           variable_name = h$var_name,
           variable_description = h$description %||% NA_character_,

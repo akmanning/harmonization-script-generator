@@ -11,11 +11,27 @@ build_test_catalog <- function(con, variables) {
   variables$phv_base <- sub("\\..*$", "", variables$phv_id)
 
   datasets <- unique(variables[, c("dataset_accession", "study_accession")])
+  dataset_descriptions <- if ("dataset_description" %in% names(variables)) {
+    setNames(variables$dataset_description, variables$dataset_accession)
+  } else NULL
+  dataset_names <- if ("dataset_name" %in% names(variables)) {
+    setNames(variables$dataset_name, variables$dataset_accession)
+  } else NULL
+  dataset_description_values <- if (is.null(dataset_descriptions)) {
+    rep(NA_character_, nrow(datasets))
+  } else {
+    unname(dataset_descriptions[datasets$dataset_accession])
+  }
+  dataset_name_values <- if (is.null(dataset_names)) {
+    datasets$dataset_accession
+  } else {
+    unname(dataset_names[datasets$dataset_accession])
+  }
   DBI::dbWriteTable(con, "datasets", data.frame(
     accession = datasets$dataset_accession,
     study_accession = datasets$study_accession,
-    name = datasets$dataset_accession,
-    description = NA_character_,
+    name = dataset_name_values,
+    description = dataset_description_values,
     participant_set = NA_character_,
     date_created = NA_character_,
     dict_file = NA_character_,

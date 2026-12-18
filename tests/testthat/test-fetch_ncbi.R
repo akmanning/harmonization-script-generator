@@ -92,3 +92,18 @@ test_that("ncbi_list_files gives a clear error for an unreachable URL", {
     "Could not reach NCBI URL|404"
   )
 })
+
+test_that("parse_ncbi_dataset_descriptions reads PHT and descriptions from HTML", {
+  html <- paste(
+    "<table>",
+    "<tr><th>Dataset accession</th><th>Dataset name</th><th>Description</th></tr>",
+    "<tr><td>pht004032.v4</td><td>ANTA</td><td>Anthropometry measures</td></tr>",
+    "<tr><td>pht004063.v4</td><td>DERIVE13</td><td>Cohort visit derived variables, Visit 1</td></tr>",
+    "</table>",
+    sep = "\n"
+  )
+  parsed <- parse_ncbi_dataset_descriptions(html)
+  expect_equal(parsed$accession, c("pht004032.v4", "pht004063.v4"))
+  expect_equal(parsed$name, c("ANTA", "DERIVE13"))
+  expect_equal(parsed$description, c("Anthropometry measures", "Cohort visit derived variables, Visit 1"))
+})
