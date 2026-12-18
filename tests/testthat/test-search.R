@@ -60,6 +60,26 @@ test_that("get_variable_detail returns the exact BMI01/FAST0802 acceptance-0 val
   })
 })
 
+test_that("get_variable_detail and search_variables include dataset descriptions", {
+  with_temp_catalog({
+    ingest_study(fixture_dir(), "phs000280.v9.p3", source = "local")
+    con <- open_catalog_db()
+    on.exit(DBI::dbDisconnect(con), add = TRUE)
+    DBI::dbExecute(
+      con,
+      "UPDATE datasets SET description = 'Visit 1 derived variables' WHERE accession = 'pht004063.v4';"
+    )
+
+    search_row <- search_variables("BMI01", con = con)
+    search_row <- search_row[search_row$var_name == "BMI01", , drop = FALSE]
+    expect_equal(nrow(search_row), 1)
+    detail <- get_variable_detail(search_row$phv_id[1], con = con)
+
+    expect_equal(search_row$dataset_description[1], "Visit 1 derived variables")
+    expect_equal(detail$variable$dataset_description[1], "Visit 1 derived variables")
+  })
+})
+
 test_that("get_variable_detail errors clearly on an unknown phv_id", {
   with_temp_catalog({
     ingest_study(fixture_dir(), "phs000280.v9.p3", source = "local")

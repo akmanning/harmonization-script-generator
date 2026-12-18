@@ -23,7 +23,7 @@ search_variables <- function(query = NULL, study_accession = NULL, dataset_acces
   if (own_con) on.exit(DBI::dbDisconnect(con), add = TRUE)
 
   sql <- "
-    SELECT v.*, d.name AS dataset_name
+    SELECT v.*, d.name AS dataset_name, d.description AS dataset_description
     FROM variables v
     JOIN datasets d ON d.accession = v.dataset_accession
     WHERE 1 = 1
@@ -55,7 +55,11 @@ search_variables <- function(query = NULL, study_accession = NULL, dataset_acces
   res <- DBI::dbGetQuery(con, full_sql, params = c(params, list(limit + 1L)))
 
   if (nrow(res) > limit) {
-    count_sql <- sub("SELECT v\\.\\*, d\\.name AS dataset_name", "SELECT COUNT(*) AS n", sql)
+    count_sql <- sub(
+      "SELECT v\\.\\*, d\\.name AS dataset_name, d\\.description AS dataset_description",
+      "SELECT COUNT(*) AS n",
+      sql
+    )
     total <- DBI::dbGetQuery(
       con, count_sql, params = if (length(params) > 0) params else NULL
     )$n
@@ -85,7 +89,8 @@ get_variable_detail <- function(phv_id, con = NULL) {
 
   variable <- DBI::dbGetQuery(
     con,
-    "SELECT v.*, d.name AS dataset_name, d.study_accession AS dataset_study_accession
+    "SELECT v.*, d.name AS dataset_name, d.description AS dataset_description,
+            d.study_accession AS dataset_study_accession
      FROM variables v JOIN datasets d ON d.accession = v.dataset_accession
      WHERE v.phv_id = ?;",
     params = list(phv_id)
@@ -114,10 +119,10 @@ list_datasets <- function(study_accession = NULL, con = NULL) {
   if (own_con) con <- open_catalog_db()
   if (own_con) on.exit(DBI::dbDisconnect(con), add = TRUE)
   if (is.null(study_accession)) {
-    DBI::dbGetQuery(con, "SELECT accession, name FROM datasets ORDER BY name;")
+    DBI::dbGetQuery(con, "SELECT accession, name, description FROM datasets ORDER BY name;")
   } else {
     DBI::dbGetQuery(
-      con, "SELECT accession, name FROM datasets WHERE study_accession = ? ORDER BY name;",
+      con, "SELECT accession, name, description FROM datasets WHERE study_accession = ? ORDER BY name;",
       params = list(study_accession)
     )
   }

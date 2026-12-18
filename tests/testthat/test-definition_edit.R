@@ -1,11 +1,13 @@
 # Target-editor definition CRUD helpers (definition_edit.R).
 
 fake_detail <- function(var_name = "BMI01", type = "decimal", units = "Kg/(m2)",
-                        description = "Body mass index", enums = NULL) {
+                        description = "Body mass index", enums = NULL,
+                        dataset_description = "Anthropometry") {
   list(
     variable = data.frame(
       phv_id = "phv00203163.v4.p3", phv_base = "phv00203163",
       dataset_accession = "pht004032.v4", dataset_name = "ANTA",
+      dataset_description = dataset_description,
       study_accession = "phs000280.v9.p3",
       var_name = var_name, description = description, type = type, units = units,
       stringsAsFactors = FALSE
@@ -98,6 +100,7 @@ test_that("mapping_row_from_detail emits exactly the mapping CSV columns", {
   expect_equal(nrow(row), 1)
   expect_equal(row$variable_accession, "phv00203163.v4.p3")
   expect_equal(row$dataset_accession, "pht004032.v4")
+  expect_equal(row$dataset_description, "Anthropometry")
   expect_equal(row$variable_name, "BMI01")
   expect_equal(row$final_variable_name, "BMI_E4")
   expect_equal(row$source_type, "dbgap_variable")
@@ -149,6 +152,7 @@ test_that("derived_mapping_rows mirrors the ARIC multi-source convention (milest
   # then one helper per source: full metadata, blank final fields, resolvable note
   expect_equal(rows$source_type[2:3], c("helper", "helper"))
   expect_equal(rows$variable_name[2:3], c("GTAA1AHM", "GTAA3AHM"))
+  expect_true(all(rows$dataset_description[2:3] == "Anthropometry"))
   expect_true(all(is.na(rows$final_variable_name[2:3])))
   expect_equal(rows$note[2], "Input to derived TwohrG_E4; extracted as GTAA1AHM_derive_TwohrG_E4")
   expect_true(all(rows$category == "Glycemic_variables"))
